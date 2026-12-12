@@ -1,0 +1,38 @@
+/* Watchlist page + the Watch toggle on token cards. Prefix: wt- */
+.wt { display: grid; gap: 20px; }
+.wt > *, .wt-card > * { min-width: 0; }
+.wt-card { padding: 20px; display: grid; gap: 14px; }
+.wt-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.wt-note, .wt-foot { color: var(--text-secondary); max-width: 70ch; }
+.wt-note { margin: 0; }
+.wt-foot { margin: 0; font-size: 13px; }
+.wt-meta { color: var(--text-tertiary); font-size: 13px; }
+.wt-count { color: var(--text-tertiary); font-weight: 400; font-size: 14px; margin-inline-start: 6px; }
+.wt-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.wt-btn { flex: none; align-self: start; margin-inline-start: auto; }
+
+.wt-badge, .sidebar-badge {
+  display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; font-weight: 650;
+  background: var(--brand-gradient); color: var(--brand-fg);
+}
+.sidebar-badge { margin-inline-start: auto; }
+
+.wt-items, .wt-alerts { list-style: none; margin: 0; padding: 0; display: grid; }
+.wt-item { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr) auto; align-items: center; gap: 8px 16px; padding: 12px 0; }
+.wt-item + .wt-item, .wt-alert + .wt-alert { border-top: 1px solid var(--border-subtle); }
+.wt-item-id { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.wt-item-facts { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 16px; }
+.wt-item-actions { display: flex; align-items: center; gap: 6px; }
+
+.wt-alert { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; padding: 12px 0; color: var(--text-secondary); }
+.wt-alert p { margin: 0; overflow-wrap: anywhere; }
+.wt-alert strong { color: var(--text-primary); }
+.wt-alert--critical > svg, .wt-alert--critical .wt-sev { color: var(--risk-severe-fg); }
+.wt-alert--warning > svg, .wt-alert--warning .wt-sev { color: var(--risk-caution-fg); }
+.wt-sev { font-size: 12px; font-weight: 650; margin-inline-start: 6px; }
+.wt-alert--new p:nth-child(2) { color: var(--text-primary); }
+
+@media (max-width: 640px) {
+  .wt-item { grid-template-columns: minmax(0, 1fr) auto; }
+  .wt-item-facts { grid-column: 1 / -1; grid-row: 2; }
+}

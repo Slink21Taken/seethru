@@ -1,0 +1,441 @@
+/* ==========================================================================
+   SENTINEL DESIGN SYSTEM — tokens.css
+   Single source of truth for every colour, size, space and motion value.
+   Imported ONCE from main.jsx, before index.css / app.css. Nothing else
+   may define a :root custom property (news.css keeps its own --nv-* aliases
+   on .nv-root, built from these).
+
+   LOOK: "midnight ink" blue-black surfaces, electric-violet brand with cyan
+   as the secondary highlight, desert-gold used ONLY for the UAE & MENA lens.
+   DARK IS THE DEFAULT, ALWAYS (crypto lives in dark mode). Light is opt-in:
+   <html data-theme="light">, set by the toggle in the top bar and persisted
+   in localStorage ("sentinel-theme"). We do NOT follow prefers-color-scheme.
+
+   HOUSE RULES
+   - Token names are APPEND-ONLY. Never rename or remove one (the news UI and
+     the QA suite consume them via var(--…)). Add new names; alias old ones.
+   - Colour roles, not colour names. In the LIGHT theme the numbered scales
+     keep their ROLE, not their lightness:
+         x-400  readable text/accent colour on a surface
+         x-500  solid fill (gauge, dot, bar)
+         x-600  hover / pressed fill
+         x-900  tinted background behind x-400 text
+     so `background: var(--green-900); color: var(--green-400)` is an AA chip
+     in BOTH themes.
+   - Risk colours (mint / amber / orange / coral) are SEMANTIC. The brand
+     (violet + cyan) never says anything about risk, and a risk colour is never
+     used for chrome. Gold means "UAE & MENA" and nothing else.
+   - Sentinel never says "safe". Use verified / unverified / partially verified
+     for data quality and "risk signals" for scores.
+
+   TOKEN INDEX
+   Surfaces   --surface-base|sunken|raised|overlay|hover   --surface-glass
+   Borders    --border-subtle|default|strong
+   Text       --text-primary|secondary|tertiary|inverse|link
+   Brand      --brand-300|400|500|600|900  --brand-fg  --brand-gradient
+              --brand-gradient-vivid (decorative violet->cyan)  --brand-glow
+              --focus-ring   (legacy alias: --accent-lime)
+   Cyan       --cyan-300|400|500|900   (secondary highlight, live dot, focus)
+   Gold       --gold-300|400|500|900  --uae-fg|bg|border  (UAE & MENA only)
+   Action     --action-bg|bg-hover|fg  (primary button)
+   Status     --good|caution|danger|info|neutral  -fg / -bg / -border
+              green-/amber-/orange-/red- 100|400|500|600|900
+   Risk band  --risk-low|caution|elevated|high|severe  (fill)
+              --risk-*-fg (text)   --risk-*-bg (tint)   --risk-track
+   Verified   --completeness-neutral  --completeness-neutral-bg
+   Type       --font-ui --font-mono --font-display --font-serif(alias)
+              --text-{display-xl|display-lg|display-sm|heading-lg|heading-sm|
+              body-lg|body-sm|caption|label|mono-lg|mono-sm|mono-xs}-{size|line|weight}
+   Space      --space-1 … --space-24 (4px base)  --card-padding(-desktop)
+              --card-gap  --section-gap(-desktop)
+   Radius     --radius-xs|sm|md|lg|xl|full
+   Elevation  --shadow-sm|md|lg   --shadow-inset  --shadow-glow  --glow-violet
+   Texture    --texture-noise  --texture-grid
+   Motion     --ease-out|in-out|spring   --dur-fast|base|slow
+   Layout     --sidebar-width --topbar-height --ticker-height --content-max
+              --content-wide --z-sticky|overlay|drawer|toast  (mobile: 800px)
+
+   PRIMITIVE CLASSES (index.css)
+   Type       .text-display-xl|lg|sm .text-heading-lg|sm .text-body-lg|sm
+              .text-caption .text-label .text-mono-lg|sm|xs
+              .text-primary|secondary|tertiary  .eyebrow  .tnum  .serif(alias)
+   Controls   .btn .btn-primary|secondary|ghost .btn-sm  .icon-btn  .input
+   Surfaces   .card  .panel  .banner(.banner--neutral|error|info|warn)
+   Feedback   .skeleton  .spinner  .live-dot  .sr-only
+   Chips      .chip-ticker ($TICKER)  .chip-addr  .status-chip--good|bad|flag|unavailable|info
+              .completeness-badge
+   Content    .prose (markdown)  — also exported as <Prose> (components/Prose.jsx)
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Surfaces: midnight ink, layered ---------------------------------- */
+  --surface-base: #0a0b14;
+  --surface-sunken: #06070f;
+  --surface-raised: #11121f;
+  --surface-overlay: #181a2b;
+  --surface-hover: #212439;
+  --surface-glass: rgba(12, 13, 24, 0.74);
+
+  /* ---- Borders ---------------------------------------------------------- */
+  --border-subtle: #1f2238;
+  --border-default: #2d3150;
+  --border-strong: #42486d;
+
+  /* ---- Text ------------------------------------------------------------- */
+  --text-primary: #eeeffa;
+  --text-secondary: #a9adcb;
+  --text-tertiary: #8e92b4;
+  --text-inverse: #0a0b14;
+  --text-link: #b7a3ff;
+
+  /* ---- Brand: electric violet (+ cyan highlight) ------------------------- */
+  --brand-300: #cdbeff;
+  --brand-400: #a88bff;
+  --brand-500: #8b66ff;
+  --brand-600: #6e48f0;
+  --brand-900: #1c1640;
+  --brand-fg: #ffffff; /* text on --brand-gradient / --action-bg fills */
+  --brand-gradient: linear-gradient(135deg, #7b58f8 0%, #5b3be0 100%);
+  --brand-gradient-vivid: linear-gradient(135deg, #c3adff 0%, #8b66ff 48%, #2fd0ea 115%);
+  --brand-glow: rgba(139, 102, 255, 0.32);
+  --focus-ring: #5ee1f5;
+  --action-bg: #7b58f8;
+  --action-bg-hover: #6a45f0;
+  --action-fg: #ffffff;
+
+  /* Legacy name from the first design pass; resolves to the brand accent. */
+  --accent-lime: var(--brand-400);
+
+  /* ---- Cyan: secondary highlight (live dot, focus ring, glows) ----------- */
+  --cyan-300: #8cecfc;
+  --cyan-400: #3dd9f0;
+  --cyan-500: #19c2e0;
+  --cyan-900: #072f3a;
+
+  /* ---- Desert gold: ONLY the UAE & MENA lens ----------------------------- */
+  --gold-300: #f3d699;
+  --gold-400: #e5bc6a;
+  --gold-500: #d0a04a;
+  --gold-900: #2b2210;
+  --uae-fg: var(--gold-400);
+  --uae-bg: var(--gold-900);
+  --uae-border: rgba(229, 188, 106, 0.34);
+
+  /* ---- Status / risk palette (semantic, never decoration) ---------------- */
+  --green-100: #d9f8ea;
+  --green-400: #4de3a8;
+  --green-500: #2bd38c;
+  --green-600: #1fb574;
+  --green-900: #0b2e25;
+
+  --amber-100: #fdf0c9;
+  --amber-400: #fbc450;
+  --amber-500: #f5b029;
+  --amber-600: #d79410;
+  --amber-900: #342609;
+
+  --orange-100: #fde9d6;
+  --orange-400: #ff9a4d;
+  --orange-500: #ff7f2a;
+  --orange-600: #ea6410;
+  --orange-900: #3a1d0a;
+
+  --red-100: #ffe1e5;
+  --red-400: #ff7a8a;
+  --red-500: #ff4d6a;
+  --red-600: #e5334f;
+  --red-900: #3a0f1c;
+
+  /* Semantic roles built from the scales above */
+  --good: var(--green-500);
+  --good-fg: var(--green-400);
+  --good-bg: var(--green-900);
+  --good-border: rgba(77, 227, 168, 0.3);
+
+  --caution: var(--orange-500);
+  --caution-fg: var(--orange-400);
+  --caution-bg: var(--orange-900);
+  --caution-border: rgba(255, 154, 77, 0.32);
+
+  --danger: var(--red-500);
+  --danger-fg: var(--red-400);
+  --danger-bg: var(--red-900);
+  --danger-border: rgba(255, 122, 138, 0.34);
+
+  --info: var(--brand-500);
+  --info-fg: var(--brand-400);
+  --info-bg: var(--brand-900);
+  --info-border: rgba(168, 139, 255, 0.34);
+
+  --neutral-fg: var(--text-tertiary);
+  --neutral-bg: var(--surface-overlay);
+  --neutral-border: var(--border-default);
+
+  /* Risk bands (score 0-100, higher = more risk signals). 5 bands. */
+  --risk-low: #3ddc97;
+  --risk-caution: #f5b93a;
+  --risk-elevated: #ff8f3d;
+  --risk-high: #ff6b57;
+  --risk-severe: #ff4d6d;
+  --risk-low-fg: #4de3a8;
+  --risk-caution-fg: #fbc450;
+  --risk-elevated-fg: #ff9a4d;
+  --risk-high-fg: #ff7d68;
+  --risk-severe-fg: #ff7a8a;
+  --risk-low-bg: var(--green-900);
+  --risk-caution-bg: var(--amber-900);
+  --risk-elevated-bg: var(--orange-900);
+  --risk-high-bg: #3d1a14;
+  --risk-severe-bg: var(--red-900);
+  --risk-track: #1d2038;
+
+  /* Data-completeness ("verified"): deliberately NOT a risk colour */
+  --completeness-neutral: #9db4e8;
+  --completeness-neutral-bg: #121a30;
+
+  /* ---- Typography ------------------------------------------------------- */
+  --font-ui: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Noto Sans Arabic', sans-serif;
+  --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
+  --font-display: 'Bricolage Grotesque', 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-display); /* legacy alias: the serif was retired */
+  --font-body: var(--font-ui);
+
+  /* Type scale: never use a size outside this list. */
+  --text-display-xl-size: clamp(40px, 5.4vw, 66px);
+  --text-display-xl-line: 0.98;
+  --text-display-xl-weight: 800; /* set in --font-display, tracking -0.035em */
+
+  --text-display-lg-size: 40px;
+  --text-display-lg-line: 46px;
+  --text-display-lg-weight: 750;
+
+  --text-display-sm-size: 28px;
+  --text-display-sm-line: 34px;
+  --text-display-sm-weight: 750;
+
+  --text-heading-lg-size: 22px;
+  --text-heading-lg-line: 28px;
+  --text-heading-lg-weight: 700;
+
+  --text-heading-sm-size: 17px;
+  --text-heading-sm-line: 24px;
+  --text-heading-sm-weight: 600;
+
+  --text-body-lg-size: 16px;
+  --text-body-lg-line: 24px;
+  --text-body-lg-weight: 400;
+
+  --text-body-sm-size: 14px;
+  --text-body-sm-line: 20px;
+  --text-body-sm-weight: 400;
+
+  --text-caption-size: 12px;
+  --text-caption-line: 16px;
+  --text-caption-weight: 450;
+
+  --text-label-size: 12px;
+  --text-label-line: 16px;
+  --text-label-weight: 600;
+  --text-label-tracking: 0.08em;
+
+  --text-mono-lg-size: 20px;
+  --text-mono-lg-line: 28px;
+  --text-mono-lg-weight: 500;
+
+  --text-mono-sm-size: 13px;
+  --text-mono-sm-line: 20px;
+  --text-mono-sm-weight: 400;
+
+  --text-mono-xs-size: 12px;
+  --text-mono-xs-line: 16px;
+  --text-mono-xs-weight: 400;
+
+  /* ---- Spacing: every margin/padding/gap must be one of these ------------ */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --space-24: 96px;
+
+  --card-padding: var(--space-5);
+  --card-padding-desktop: var(--space-6);
+  --card-gap: var(--space-4);
+  --section-gap: var(--space-8);
+  --section-gap-desktop: var(--space-10);
+
+  /* ---- Radius ----------------------------------------------------------- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-full: 9999px;
+
+  /* ---- Elevation: three levels + inset + brand glow ---------------------- */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.34);
+  --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.56);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.045);
+  --shadow-glow: 0 0 0 1px var(--info-border), 0 10px 40px var(--brand-glow);
+  --glow-violet: 0 0 28px rgba(139, 102, 255, 0.35);
+
+  /* ---- Texture: subtle grain + blueprint grid (theme-aware) -------------- */
+  --texture-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .075 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --texture-grid: rgba(139, 102, 255, 0.07);
+
+  /* ---- Motion ----------------------------------------------------------- */
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 420ms;
+
+  /* ---- Layout ----------------------------------------------------------- */
+  --sidebar-width: 280px;
+  --topbar-height: 60px;
+  --ticker-height: 34px;
+  --content-max: 980px;
+  --content-wide: 1320px;
+  --z-sticky: 20;
+  --z-overlay: 40;
+  --z-drawer: 50;
+  --z-toast: 60;
+
+  /* ---- Legacy aliases (first-generation index.css names) ----------------- */
+  --bg: var(--surface-base);
+  --surface: var(--surface-raised);
+  --panel: var(--surface-overlay);
+  --panel-border: var(--border-default);
+  --text: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --text-dim: var(--text-tertiary);
+  --green: var(--green-400);
+  --green-dim: var(--green-900);
+  --red: var(--red-400);
+  --red-dim: var(--red-900);
+  --amber: var(--amber-400);
+  --amber-dim: var(--amber-900);
+  --radius: var(--radius-sm);
+}
+
+/* ==========================================================================
+   LIGHT THEME: opt-in only (html[data-theme="light"]), never automatic.
+   Same roles, same names; values re-tuned so every text pair is AA.
+   ========================================================================== */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --surface-base: #f5f4fb;
+  --surface-sunken: #e9e8f4;
+  --surface-raised: #ffffff;
+  --surface-overlay: #efeef8;
+  --surface-hover: #e6e4f4;
+  --surface-glass: rgba(255, 255, 255, 0.8);
+
+  --border-subtle: #e3e2f0;
+  --border-default: #cfcde3;
+  --border-strong: #adaacb;
+
+  --text-primary: #12122a;
+  --text-secondary: #4a4a68;
+  --text-tertiary: #61617f;
+  --text-inverse: #ffffff;
+  --text-link: #5232cc;
+
+  --brand-300: #9d85f5;
+  --brand-400: #5b34d6;
+  --brand-500: #6f4bef;
+  --brand-600: #5a38d6;
+  --brand-900: #ece7ff;
+  --brand-fg: #ffffff;
+  --brand-gradient: linear-gradient(135deg, #7452f2 0%, #5a38d6 100%);
+  --brand-gradient-vivid: linear-gradient(135deg, #7f5cf6 0%, #6a45ea 52%, #0b86a4 120%);
+  --brand-glow: rgba(111, 75, 239, 0.22);
+  --focus-ring: #5b34d6;
+  --action-bg: #5a38d6;
+  --action-bg-hover: #4a2bbd;
+  --action-fg: #ffffff;
+
+  --cyan-300: #5fd1e6;
+  --cyan-400: #08667b;
+  --cyan-500: #0e9bb8;
+  --cyan-900: #ddf6fb;
+
+  --gold-300: #b8862a;
+  --gold-400: #7a5410;
+  --gold-500: #b8862a;
+  --gold-900: #fbf0d8;
+  --uae-border: rgba(122, 84, 16, 0.34);
+
+  --green-100: #14532d;
+  --green-400: #0f6b47;
+  --green-500: #1fae78;
+  --green-600: #0f8a5b;
+  --green-900: #daf5ea;
+
+  --amber-100: #5b4300;
+  --amber-400: #7a5600;
+  --amber-500: #c48f0e;
+  --amber-600: #a87a0b;
+  --amber-900: #fcf0cc;
+
+  --orange-100: #7c2d12;
+  --orange-400: #a3480a;
+  --orange-500: #ea6a12;
+  --orange-600: #c2410c;
+  --orange-900: #fde9d8;
+
+  --red-100: #7f1d1d;
+  --red-400: #b3213d;
+  --red-500: #e0334f;
+  --red-600: #b91c3a;
+  --red-900: #fde1e6;
+
+  --good-border: rgba(15, 107, 71, 0.3);
+  --caution-border: rgba(163, 72, 10, 0.3);
+  --danger-border: rgba(179, 33, 61, 0.3);
+  --info-border: rgba(91, 52, 214, 0.28);
+
+  --risk-low: #1fae78;
+  --risk-caution: #d4a52a;
+  --risk-elevated: #f0821f;
+  --risk-high: #e2512f;
+  --risk-severe: #d62a49;
+  --risk-low-fg: #0f6b47;
+  --risk-caution-fg: #7a5600;
+  --risk-elevated-fg: #a3480a;
+  --risk-high-fg: #b03a22;
+  --risk-severe-fg: #b3213d;
+  --risk-high-bg: #fde3dc;
+  --risk-track: #dcdaee;
+
+  --completeness-neutral: #2f4f8a;
+  --completeness-neutral-bg: #e4ebf8;
+
+  --shadow-sm: 0 1px 2px rgba(30, 24, 70, 0.08);
+  --shadow-md: 0 8px 22px rgba(30, 24, 70, 0.1);
+  --shadow-lg: 0 22px 56px rgba(30, 24, 70, 0.16);
+  --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --glow-violet: 0 0 28px rgba(111, 75, 239, 0.22);
+
+  --texture-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --texture-grid: rgba(90, 56, 214, 0.07);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0.01ms;
+    --dur-base: 0.01ms;
+    --dur-slow: 0.01ms;
+  }
+}

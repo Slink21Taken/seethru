@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Sentinel — Verified crypto news &amp; token risk checks</title>
+    <meta
+      name="description"
+      content="Sentinel is an AI agent that cross-checks crypto news across 20+ independent outlets and verifies tokens on-chain with a deterministic risk score. Every claim shows its sources."
+    />
+    <meta name="application-name" content="Sentinel" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#0a0b14" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sentinel" />
+    <meta property="og:title" content="Sentinel — Verified crypto news &amp; token risk checks" />
+    <meta
+      property="og:description"
+      content="An AI agent that aggregates news from 20+ outlets and verifies tokens with DexScreener, Helius, Birdeye, Solscan and GoPlus. Never “safe” — only verified or unverified."
+    />
+    <meta property="og:image" content="/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Sentinel — verification agent for crypto news and tokens" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sentinel — Verified crypto news &amp; token risk checks" />
+    <meta
+      name="twitter:description"
+      content="Cross-checked news from 20+ outlets and on-chain token verification, with every source shown."
+    />
+    <meta name="twitter:image" content="/og-image.png" />
+
+    <link rel="preload" href="/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/geist-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/bricolage-grotesque-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+
+    <!-- Dark is the default, always. Light is an opt-in stored by the top-bar toggle.
+         Synchronous external script (public/theme-init.js): runs before first paint,
+         and keeps the production CSP free of 'unsafe-inline' for scripts. -->
+    <script src="/theme-init.js"></script>
+    <style>
+      html { background: #0a0b14; color-scheme: dark; }
+      html[data-theme='light'] { background: #f5f4fb; color-scheme: light; }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Sentinel needs JavaScript enabled to run.</noscript>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

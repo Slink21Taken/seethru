@@ -1,0 +1,13 @@
+{
+  "name": "Sentinel — verified crypto news & token checks",
+  "short_name": "Sentinel",
+  "description": "An AI agent that cross-checks crypto news across 20+ outlets and verifies tokens on-chain.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0b14",
+  "theme_color": "#0a0b14",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
