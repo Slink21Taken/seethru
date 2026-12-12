@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Decrypt</title>
+<item>
+  <title>Spot Bitcoin ETFs see $1.2B of outflows as Bitcoin plunges under $42K</title>
+  <link>https://decrypt.co/300001/spot-bitcoin-etfs-outflows</link>
+  <pubDate>@@RFC_OFFSET:-1h@@</pubDate>
+  <description>Investors pulled money from the funds.</description>
+</item>
+<item>
+  <title>Solana jumps 9% following Firedancer upgrade</title>
+  <link>https://decrypt.co/300002/solana-jumps-firedancer</link>
+  <pubDate>@@RFC:-2h@@</pubDate>
+  <description>Solana price rallied after the upgrade went live.</description>
+</item>
+</channel></rss>

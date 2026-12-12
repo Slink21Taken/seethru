@@ -1,0 +1,38 @@
+# Render Blueprint for the Sentinel API (the site itself is deployed on Vercel from frontend/).
+# Dashboard: New > Blueprint > pick this repository. Values marked "sync: false" are asked for there and never stored in git.
+#
+# FREE vs PAID matters here:
+#   free         sleeps after 15 minutes without visitors (about a minute to wake) and loses its files on every restart, so
+#                background alerts cannot run and saved tokens would disappear. The watchlist is therefore switched off below.
+#   0.5c-512mb   ($7/month when checked on 12 Dec 2026) stays awake. To turn the watchlist on: change `plan`, delete the
+#                SENTINEL_WATCH entry, and uncomment WATCH_DB and the disk.
+services:
+  - type: web
+    name: sentinel-api
+    runtime: python
+    plan: free
+    region: frankfurt            # closest to the UAE of Render's regions; cannot be changed later
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --workers 1 --proxy-headers --forwarded-allow-ips='*' --no-access-log --timeout-graceful-shutdown 20
+    healthCheckPath: /ready
+    envVars:
+      - key: SENTINEL_ENV
+        value: prod
+      - key: SENTINEL_AGENT      # without this the site falls back to the old version with no agent
+        value: "1"
+      - key: SENTINEL_WATCH
+        value: "0"
+      # - key: WATCH_DB
+      #   value: /var/data/watch.db
+      - key: ALLOWED_ORIGINS     # https://<your-app>.vercel.app, no trailing slash
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: HELIUS_API_KEY
+        sync: false
+      - key: BIRDEYE_API_KEY
+        sync: false
+    # disk:
+    #   name: sentinel-data
+    #   mountPath: /var/data
+    #   sizeGB: 1

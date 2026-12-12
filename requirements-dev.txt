@@ -1,0 +1,5 @@
+# Local development / CI only -- NOT installed on Render.
+-r requirements.txt
+pytest==9.2.0
+# Telegram collector (tg_collector.py / run.py). Not part of the deployed API.
+Telethon==1.45.0

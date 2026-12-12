@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<channel><title>Cointelegraph.com News</title><link>https://cointelegraph.com</link>
+<item>
+  <title>Bitcoin ETFs see $1.2 billion outflows as price falls below $42,000</title>
+  <link>https://cointelegraph.com/news/bitcoin-etf-outflows-below-42000?utm_source=rss&amp;utm_medium=feed&amp;fbclid=abc123</link>
+  <pubDate>@@RFC:-2h@@</pubDate>
+  <description><![CDATA[<p>Spot Bitcoin ETFs recorded heavy outflows &amp; the price of BTC slid.</p><p>The post Bitcoin ETFs see outflows appeared first on <a href="https://cointelegraph.com">Cointelegraph</a>.</p>]]></description>
+</item>
+<item>
+  <title>Solana (SOL) jumps 9% after Firedancer upgrade</title>
+  <link>https://cointelegraph.com/news/solana-jumps-firedancer</link>
+  <pubDate>@@RFC:-3h@@</pubDate>
+  <description>&lt;p&gt;Solana rallied as the &lt;b&gt;Firedancer&lt;/b&gt; client went live on mainnet.&lt;/p&gt;</description>
+</item>
+<item>
+  <title>NEAR announces new partnership with regional bank</title>
+  <link>https://cointelegraph.com/news/near-announces-partnership</link>
+  <pubDate>@@RFC:-4h@@</pubDate>
+  <description>The firm said it would expand to three new cities.</description>
+</item>
+<item>
+  <title>Bad link item that must be dropped</title>
+  <link>javascript:alert(1)</link>
+  <pubDate>@@RFC:-4h@@</pubDate>
+  <description>nothing</description>
+</item>
+<item>
+  <title>Ancient story outside any sensible window about bitcoin</title>
+  <link>https://cointelegraph.com/news/ancient</link>
+  <pubDate>@@RFC:-200h@@</pubDate>
+  <description>old</description>
+</item>
+</channel></rss>

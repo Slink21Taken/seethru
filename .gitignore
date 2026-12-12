@@ -1,0 +1,40 @@
+# Secrets & credentials -- never commit
+.env
+.env.*
+!.env.example
+*.session
+*.session-journal
+*.pem
+*.key
+
+# Local data & logs
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+collector.log
+actualcollector.log
+*.log
+news_cache*/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# Local backups / scratch
+*.tgz
+*.tar.gz
+.DS_Store

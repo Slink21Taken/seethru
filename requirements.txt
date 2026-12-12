@@ -1,0 +1,12 @@
+# Sentinel API -- RUNTIME dependencies only (what Render installs).
+# Exact versions the offline suite (800+ tests) was developed and run against
+# (Python 3.12). Transitive deps are left to the resolver; bump deliberately and
+# re-run `pytest` + bench/run_bench.py before deploying.
+fastapi==0.163.0
+uvicorn==0.54.0
+pydantic==2.14.1
+python-dotenv==1.2.4
+requests==2.34.2
+httpx==0.28.1
+groq==1.7.0
+feedparser==6.0.14

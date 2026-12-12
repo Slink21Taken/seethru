@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Press Releases</title>
+<item>
+  <title>SEC delays decision on spot Solana ETF applications</title>
+  <link>https://www.sec.gov/newsroom/press-releases/2026-130</link>
+  <pubDate>@@RFC_TZ:-6h:-0500@@</pubDate>
+  <description>The Commission extended the review period for crypto asset products.</description>
+</item>
+<item>
+  <title>SEC charges Nasdaq for failure to comply with listing rule</title>
+  <link>https://www.sec.gov/newsroom/press-releases/2026-122</link>
+  <pubDate>@@RFC:-6h@@</pubDate>
+  <description>Listing rule compliance matter.</description>
+</item>
+</channel></rss>

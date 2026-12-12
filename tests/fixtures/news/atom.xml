@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom"><title>Atom outlet</title>
+<entry><title>Ethereum developers schedule the next mainnet upgrade</title><link href="https://atom.example.org/eth-upgrade"/><id>urn:1</id>
+<updated>@@ISO_OFFSET:-2h:+04:00@@</updated><summary type="html">&lt;p&gt;The Ethereum &amp;amp; Foundation team set a date.&lt;/p&gt;</summary></entry>
+</feed>

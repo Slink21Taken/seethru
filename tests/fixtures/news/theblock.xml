@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>The Block</title>
+<item>
+  <title>Bitcoin ETFs bleed $1.2 billion as BTC drops below $42,000</title>
+  <link>https://www.theblock.co/post/400001/bitcoin-etfs-bleed</link>
+  <pubDate>@@RFC:-90m@@</pubDate>
+  <description>Fund flows turned sharply negative.</description>
+</item>
+<item>
+  <title>Bitcoin ETFs lose $2 billion as BTC drops below $45,000 last month</title>
+  <link>https://www.theblock.co/post/399000/bitcoin-etfs-lose-last-month</link>
+  <pubDate>@@RFC:-50h@@</pubDate>
+  <description>A different, older episode with different numbers.</description>
+</item>
+</channel></rss>

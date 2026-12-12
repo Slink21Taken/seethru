@@ -1,0 +1,295 @@
+split,label,chain,address,detail,source
+dev,scam,ethereum,0x52bab62dc91e37810a483c49876ba411b288d873,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xdc2431fd21b15e3854d41c4b9b122a3a39161c47,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x5f44892bc4430039a935166f4e08137341fb6401,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x2f4155d63c2a9a176a10e4e28e917563d0882483,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x14d6350e6cd20a6f8d40651766792bc2ea367aa0,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xa48a36d94024f861b453267468b9096e4a3eb8be,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xba1ed22c69ad00739ee2b4abd70e270be9e87ee2,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xe10781729130753f60784badae2373ad647f2608,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xcc2b04e0687c98a44fd8d5ba1c9320bdc48c3981,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x35acaf423c512052b3be35fa278c3c01c2249eb0,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x7704442e1005b9ab403463ed85e2fb24761a8738,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xb552898c907a70c3311f085a4372d3f9a3eb10b7,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xbe152d374cbeeb1dfba8f0d96e7399376061c682,Fee,Sun et al. 2024
+dev,scam,ethereum,0x842e5f159f67b44c0ebb9018c4a5817bba298c1c,Fee,Sun et al. 2024
+dev,scam,bsc,0x1c5E99C04A1FCC474cDFDEC39b80aDD760c0C713,Combination,Sun et al. 2024
+dev,scam,ethereum,0x090b01bccdfd66189a76182c83126fff81ec3a25,Fee,Sun et al. 2024
+dev,scam,ethereum,0x692b6db503d5eae98f8674c5437d27b5559e39ca,Fee,Sun et al. 2024
+dev,scam,ethereum,0xabcb4793ecce5db06977a6271eea13d46fe7d1b5,Fee,Sun et al. 2024
+dev,scam,ethereum,0x4c5265e635a4c84fa2fb4e0b05cc830486863be9,Fee,Sun et al. 2024
+dev,scam,ethereum,0x11d8391748a8b4a89da486b5b326c994996fc045,Fee,Sun et al. 2024
+dev,scam,ethereum,0xe24dad3fa490cd927b8578cde14a25803d0da3bf,Fee,Sun et al. 2024
+dev,scam,bsc,0x20Ad08F1261eDe735F9295DA675a5d969Cd3f072,Token Generation,Sun et al. 2024
+dev,scam,bsc,0xca02674492fca4fce86121e237a49b6a422dc09c,Token Generation,Sun et al. 2024
+dev,scam,ethereum,0xb9a9786d3965a11b941af91eb674c31c5083a30a,Fee,Sun et al. 2024
+dev,scam,ethereum,0xc43e92c3496a2d9c8993e8001ffe4b8d6f0972af,Fee,Sun et al. 2024
+dev,established,bsc,0x000ae314e2a2172a039b26378814c252734f556a,ASTER,CoinGecko market-cap rank 63
+dev,established,ethereum,0x7420b4b9a0110cdc71fb720908340c03f9bc03ec,JASMY,CoinGecko market-cap rank 184
+dev,established,bsc,0x5a110fc00474038f6c02e89c707d638602ea44b5,USDF,CoinGecko market-cap rank 202
+dev,established,ethereum,0x5086bf358635b81d8c47c66d1c8b9e567db70c72,REUSD,CoinGecko market-cap rank 145
+dev,established,ethereum,0xe4880249745eac5f1ed9d8f7df844792d560e750,USTBL,CoinGecko market-cap rank 152
+dev,established,bsc,0x80f1ff15b887cb19295d88c8c16f89d47f6d8888,COCO,CoinGecko market-cap rank 210
+dev,established,ethereum,0x4a220e6096b25eadb88358cb44068a3248254675,QNT,CoinGecko market-cap rank 46
+dev,established,arbitrum,0x0a1a1a107e45b7ced86833863f482bc5f4ed82ef,USDAI,CoinGecko market-cap rank 189
+dev,established,bsc,0x924fa68a0fc644485b8df8abfa0a41c2e7744444,币安人生,CoinGecko market-cap rank 98
+dev,established,bsc,0x02fca66c1d1afb4e2a7884261eb00f63598a7436,NVDAB,CoinGecko market-cap rank 146
+dev,established,solana,BPxxfRCXkUVhig4HS1Lh7kZqV6SPJhzfEk4x6fVBjPCy,BP,CoinGecko market-cap rank 169
+dev,established,ethereum,0x73a15fed60bf67631dc6cd7bc5b6e8da8190acf5,USD0,CoinGecko market-cap rank 91
+dev,established,ethereum,0x00f3c42833c3170159af4e92dbb451fb3f708917,ICP,CoinGecko market-cap rank 69
+dev,established,ethereum,0xe28b3b32b6c345a34ff64674606124dd5aceca30,INJ,CoinGecko market-cap rank 95
+dev,established,solana,BNpRagRShfkNd9hg3QRDWuJADH7j187jViNTnHMvhWL5,OZA,CoinGecko market-cap rank 245
+dev,established,bsc,0x1f12b85aac097e43aa1555b2881e98a51090e9a6,GENIUS,CoinGecko market-cap rank 244
+dev,established,solana,KMNo3nJsBXfcpJTVhZcXLW7RmTwTt4GVFE7suUBo9sS,KMNO,CoinGecko market-cap rank 213
+dev,established,ethereum,0x95ad61b0a150d79219dcf64e1e6cc01f0b64c4ce,SHIB,CoinGecko market-cap rank 41
+dev,established,ethereum,0xe7c3d8c9a439fede00d2600032d5db0be71c3c29,JPYC,CoinGecko market-cap rank 248
+dev,established,ethereum,0x0cb6d03b0ac88a463f67b7ad99f9f3ec4678092e,SOFID,CoinGecko market-cap rank 76
+dev,established,ethereum,0x056b269eb1f75477a8666ae8c7fe01b64dd55ecc,USD3,CoinGecko market-cap rank 217
+dev,established,bsc,0x444045b0ee1ee319a660a5e3d604ca0ffa35acaa,BTW,CoinGecko market-cap rank 24
+dev,established,ethereum,0x6982508145454ce325ddbe47a25d4ec3d2311933,PEPE,CoinGecko market-cap rank 49
+dev,established,bsc,0x80f3d493ebce97e343c53d29a137942416b4ffc0,CRCLB,CoinGecko market-cap rank 206
+dev,established,bsc,0x61a10e8556bed032ea176330e7f17d6a12a10000,UUSD,CoinGecko market-cap rank 229
+dev,scam,ethereum,0xefbfc3f373c9cc5c0375403177d71bcc387d3597,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xc67979670b43b38c0242624258268c2d66e2ca57,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x405abb86a3ac4a890636065c50398bb092991062,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xb58f4ca7f61ba2195611e183a255e90a90e15d79,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x8d2574eb205d3e02a821fdf247ea55a2272f9b06,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x7ffc2bd9431b059c509b45b33e77852d47de827d,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xfcaed20ebcd6bcfc6555e4505b386693522d7e4f,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x01e39271d33342f9167f948a5c9e67f004bf802d,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xba004be7f55c6125c62f26fd0fa4ada5e2b0458b,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x37a04cfb860962c5a1ec3b4b4b91b1d31418b528,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x3de3ab5a62526bebdc369abe44b463c5c9437a44,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x4ddd9cf6bc4b77bb30b9a5f5483ed695b04a34bf,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xe673fb2b9ac1d915f6bdc61c9d3f8a7b80c89552,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x811b783c762d7635a6c1dc58fb62bfaa61092f32,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x4f3e8d76bb858e8340d30033ebdd486f4fb994e6,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x5aa88d2901c68fda244f1d0584400368d2c8e739,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x9cc97bb9f30df3c333a5b3fbd80bdabec52d4da8,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xf2d04eb59795e3e6ede21aac43e47c5425e3554a,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x307ff2dfb72a9c61aa5129958144568a4a1f54c0,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x8ec7740a73b1bf8d72d471dfe63a34f81f50a118,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x0441565683ff13b25b8fc8728d7487e8b3fa7d12,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xa370d750995d198834df49191893aa4aa44742af,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x8d227a42ad2d6967afda9e22d21ed5ed6519bfa7,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xe6b430e688b76ac89588c587cf8d35e96df88b15,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xb3eff655e1113fd510edf7ed94be2b0ee217cd3d,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x8c1bad96e0d048872cd4cc7577d4170b4516b594,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x45178d7217d5308121702646e27443c808ed3bbf,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x9239411c92851ea2a4ed91a7e61acb68411f0728,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0xa558fe9a36213b39c57989e4a38f1f2b33cedd5d,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x80270d569a0a0b23f7e0c9f1dfcf471a87d22678,Transaction Limitation,Sun et al. 2024
+dev,scam,ethereum,0x1af0b9c47e5d5e33c2eeb8f75657c9b6a4747251,Fee,Sun et al. 2024
+dev,scam,ethereum,0x144461ba378e25cf141df22ac73bcc27318ab359,Fee,Sun et al. 2024
+dev,scam,ethereum,0xa64f0e7b592228cdf74083e382516b8e32d846e8,Fee,Sun et al. 2024
+dev,scam,bsc,0x9B1188e01B45a283CdE53888ED1558FB6f9ae692,Token Generation,Sun et al. 2024
+dev,scam,ethereum,0x5882a0ed80ca3dc839e58d10f022408c74c9890e,Fee,Sun et al. 2024
+dev,scam,ethereum,0xd48e9c729e0f747c7740c8e498fd72d8442bfa87,Fee,Sun et al. 2024
+dev,scam,ethereum,0x631f4ee65c42e2d745d83cb667a956ac049f6adf,Fee,Sun et al. 2024
+dev,scam,ethereum,0x27f69cceada2ec66b164af620e4f845394fe8972,Fee,Sun et al. 2024
+dev,scam,ethereum,0x1e0f20bde7faa6cf09bd3006285439d7e356addb,Fee,Sun et al. 2024
+dev,scam,ethereum,0x7e91ae4ff590038bfdace5b7c656bb9667986b4c,Fee,Sun et al. 2024
+dev,scam,ethereum,0xe1d1dc4d645af1b4fd2b2b47c4b70d5b2d53e298,Fee,Sun et al. 2024
+dev,scam,ethereum,0xfded68b1821d10d2f66824804abe0dbd5a866969,Fee,Sun et al. 2024
+dev,scam,ethereum,0x2604fa406be957e542beb89e6754fcde6815e83f,Token Generation,Sun et al. 2024
+dev,scam,ethereum,0x8ba9c4f29781b132f15f4b67d3aaa1a995aa9ac8,Fee,Sun et al. 2024
+dev,scam,ethereum,0x4f7d317737b4256fb4ac361b2162461da6b6b667,Fee,Sun et al. 2024
+dev,scam,bsc,0xcb6CD204D783DC8d66896A6DEf5867d332228D7b,Combination,Sun et al. 2024
+dev,scam,ethereum,0x2396fbc0e2e3ae4b7206ebdb5706e2a5920349cb,Destroy Token,Sun et al. 2024
+dev,scam,bsc,0x5B162A19E04D2Fa4BBB5707674C8C3CdB0aE9673,Token Generation,Sun et al. 2024
+dev,scam,bsc,0x448F861728F4Ed28914f42B4C8C0ff70b8bD637B,Combination,Sun et al. 2024
+dev,scam,ethereum,0xf4134146af2d511dd5ea8cdb1c4ac88c57d60404,Token Generation,Sun et al. 2024
+dev,scam,bsc,0x4eB0bcccedcBB3fF5C13879d86bbC0F5B1579F1D,Token Generation,Sun et al. 2024
+dev,scam,bsc,0x22a681b2b57050Ab42cb4a426d56A733c6ca859A,Token Distribution,Sun et al. 2024
+dev,scam,ethereum,0xe90d751093cf626cd9b89dc06a5002ae55ba0fcd,Fee,Sun et al. 2024
+dev,scam,ethereum,0xf2680ac4b924642163bd700a8ce88e8fe29eba94,Fee,Sun et al. 2024
+dev,scam,ethereum,0x0b187097b8f273f9bfe556a7fc9aee6f99897c8c,Fee,Sun et al. 2024
+dev,scam,ethereum,0x003950eb83350938f09cdd36f495ba3bb5403715,Fee,Sun et al. 2024
+dev,scam,bsc,0x8ed9C7E4D8DfE480584CC7EF45742ac302bA27D7,Combination,Sun et al. 2024
+dev,scam,bsc,0x7c8ffcfEFFf2e62A77BfA82bDba730cC0e8129CF,Unverified contract,Sun et al. 2024
+dev,scam,ethereum,0x716314375c5015dfd5327a122853cc392ca6afb6,Fee,Sun et al. 2024
+dev,scam,ethereum,0x4c1cdef065c27dd08037d693c512bb7ed4c38f17,Token Generation,Sun et al. 2024
+dev,established,ethereum,0x58d97b57bb95320f9a05dc918aef65434969c2b2,MORPHO,CoinGecko market-cap rank 66
+dev,established,ethereum,0x5f7827fdeb7c20b443265fc2f40845b715385ff2,EURCV,CoinGecko market-cap rank 150
+dev,established,bsc,0x011ebe7d75e2c9d1e0bd0be0bef5c36f0a90075f,STABLE,CoinGecko market-cap rank 124
+dev,established,ethereum,0xfe0c30065b384f05761f15d0cc899d4f9f9cc0eb,ETHFI,CoinGecko market-cap rank 106
+dev,established,bsc,0xe6df05ce8c8301223373cf5b969afcb1498c5528,KOGE,CoinGecko market-cap rank 167
+dev,established,ethereum,0xc944e90c64b2c07662a292be6244bdf05cda44a7,GRT,CoinGecko market-cap rank 165
+dev,established,polygon,0xac0f66379a6d7801d7726d5a943356a172549adb,GEOD,CoinGecko market-cap rank 176
+dev,established,ethereum,0x0000000000085d4780b73119b644ae5ecd22b376,TUSD,CoinGecko market-cap rank 94
+dev,established,ethereum,0x5a0f93d040de44e78f251b03c43be9cf317dcf64,JAAA,CoinGecko market-cap rank 85
+dev,established,ethereum,0xfc82bb4ba86045af6f327323a46e80412b91b27d,PROM,CoinGecko market-cap rank 240
+dev,established,ethereum,0x6b175474e89094c44da98b954eedeac495271d0f,DAI,CoinGecko market-cap rank 21
+dev,established,arbitrum,0xc845b2894dbddd03858fd2d643b4ef725fe0849d,NVDAX,CoinGecko market-cap rank 190
+dev,established,ethereum,0x0f5d2fb29fb7d3cfee444a200298f468908cc942,MANA,CoinGecko market-cap rank 231
+dev,established,ethereum,0x118b70df4f06fa5678e7d543e6066e028c8ea0c0,KITE,CoinGecko market-cap rank 151
+dev,established,solana,JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN,JUP,CoinGecko market-cap rank 82
+dev,established,ethereum,0x56072c95faa701256059aa122697b133aded9279,SKY,CoinGecko market-cap rank 64
+dev,established,ethereum,0xfaba6f8e4a5e8ab82f62fe7c39859fa577269be3,ONDO,CoinGecko market-cap rank 62
+dev,established,bsc,0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82,CAKE,CoinGecko market-cap rank 99
+dev,established,ethereum,0x666d875c600aa06ac1cf15641361dec3b00432ef,BTSE,CoinGecko market-cap rank 135
+dev,established,solana,ZBCNpuD7YMXzTHB2fhGkGi78MNsHGLRXUhRewNRm9RU,ZBCN,CoinGecko market-cap rank 181
+dev,established,ethereum,0x1f9840a85d5af5bf1d1762f925bdaddc4201f984,UNI,CoinGecko market-cap rank 35
+dev,established,ethereum,0xa0b73e1ff0b80914ab6fe0444e65848c4c34450b,CRO,CoinGecko market-cap rank 43
+dev,established,solana,4eDf52YYzL6i6gbZ6FXqrLUPXbtP61f1gPSFM66M4XHe,SOON,CoinGecko market-cap rank 170
+dev,established,ethereum,0x455e53cbb86018ac2b8092fdcd39d8444affc3f6,POL,CoinGecko market-cap rank 79
+dev,established,ethereum,0x54d2252757e1672eead234d27b1270728ff90581,BGB,CoinGecko market-cap rank 67
+dev,established,ethereum,0x64aa3364f17a4d01c6f1751fd97c2bd3d7e7f1d5,OHM,CoinGecko market-cap rank 131
+dev,established,ethereum,0x45804880de22913dafe09f4980848ece6ecbaf78,PAXG,CoinGecko market-cap rank 47
+dev,established,ethereum,0x6de037ef9ad2725eb40118bb1702ebb27e4aeb24,RENDER,CoinGecko market-cap rank 86
+dev,established,ethereum,0x6985884c4392d348587b19cb9eaaf157f13271cd,ZRO,CoinGecko market-cap rank 100
+dev,established,bsc,0x8888cef3923385c7f90ade66d09f41fb16668888,PREDICT,CoinGecko market-cap rank 188
+dev,established,ethereum,0x61ec85ab89377db65762e234c946b5c25a56e99e,HTX,CoinGecko market-cap rank 59
+dev,established,solana,DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263,BONK,CoinGecko market-cap rank 157
+dev,established,solana,EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm,WIF,CoinGecko market-cap rank 214
+dev,established,ethereum,0x43415eb6ff9db7e26a15b704e7a3edce97d31c4e,USTB,CoinGecko market-cap rank 73
+dev,established,base,0x182fa643e5f29d5eca75e7b9cf9336a3fe4620b2,O,CoinGecko market-cap rank 216
+dev,established,ethereum,0x57e114b691db790c35207b2e685d4a43181e6061,ENA,CoinGecko market-cap rank 53
+dev,established,ethereum,0x11eef04c884e24d9b7b4760e7476d06ddf797f36,MX,CoinGecko market-cap rank 186
+dev,established,ethereum,0x38eeb52f0771140d10c4e9a9a72349a329fe8a6a,APYUSD,CoinGecko market-cap rank 201
+dev,established,arbitrum,0x912ce59144191c1204e64559fe8253a0e49e6548,ARB,CoinGecko market-cap rank 78
+dev,established,ethereum,0x9f6f3991d525015a6f8caf062c83b62fd3ac4436,OUSD,CoinGecko market-cap rank 50
+dev,established,ethereum,0x76a0e27618462bdac7a29104bdcfff4e6bfcea2d,SOSO,CoinGecko market-cap rank 225
+dev,established,bsc,0x0eb3a705fc54725037cc9e008bdede697f62f335,ATOM,CoinGecko market-cap rank 88
+dev,established,solana,HZ1JovNiVvGrGNiiYvEozEVgZ58xaU3RKwX8eACQBCt3,PYTH,CoinGecko market-cap rank 109
+dev,established,ethereum,0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9,AAVE,CoinGecko market-cap rank 52
+dev,established,ethereum,0xfa2b947eec368f42195f24f36d2af29f7c24cec2,USDF,CoinGecko market-cap rank 48
+dev,established,ethereum,0xfa1c09fc8b491b6a4d3ff53a10cad29381b3f949,FF,CoinGecko market-cap rank 163
+dev,established,ethereum,0xe0f63a424a4439cbe457d80e4f4b51ad25b2c56c,SPX,CoinGecko market-cap rank 130
+dev,established,ethereum,0x99991c6aabba5a096f24f250b73580f5179b9999,CAP,CoinGecko market-cap rank 142
+dev,established,arbitrum,0xfdd22ce6d1f66bc0ec89b20bf16ccb6670f55a5a,THBILL,CoinGecko market-cap rank 204
+dev,established,ethereum,0x1abaea1f7c830bd89acc67ec4af516284b1bc33c,EURC,CoinGecko market-cap rank 92
+dev,established,ethereum,0xc18360217d8f7ab5e7c516566761ea12ce7f9d72,ENS,CoinGecko market-cap rank 205
+dev,established,ethereum,0x3c3a81e81dc49a522a592e7622a7e711c06bf354,MNT,CoinGecko market-cap rank 71
+dev,established,ethereum,0x66730c91e5c3132811b1dcad8becabbdec644394,AXYC,CoinGecko market-cap rank 223
+dev,established,ethereum,0xaa7a9ca87d3694b5755f213b5d04094b8d0f0a6f,TRAC,CoinGecko market-cap rank 239
+dev,established,ethereum,0x7ddc52c4de30e94be3a6a0a2b259b2850f421989,GOMINING,CoinGecko market-cap rank 182
+dev,established,ethereum,0x44ff8620b8ca30902395a7bd3f2407e1a091bf73,VIRTUAL,CoinGecko market-cap rank 155
+dev,established,ethereum,0x75231f58b43240c9718dd58b4967c5114342a86c,OKB,CoinGecko market-cap rank 42
+dev,established,ethereum,0x198d14f2ad9ce69e76ea330b374de4957c3f850a,NFT,CoinGecko market-cap rank 159
+dev,established,ethereum,0xaea46a60368a7bd060eec7df8cba43b7ef41ad85,FET,CoinGecko market-cap rank 143
+dev,established,ethereum,0x514910771af9ca656af840dff83e8264ecf986ca,LINK,CoinGecko market-cap rank 17
+test,scam,ethereum,0x71b7ecd719612fb89717c588683814b86bc27637,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x33e0973883df118acd32dc6d9b94d7968acae109,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xf667c465e54e24a92e986625c3e0f87418e68d47,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xf5b1d75f4415f853fef2466a5ab8e412d593dd44,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xf246122b1e742b9aa599a100a6c032d1a25ea624,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xd518db222f37f9109db8e86e2789186c7e340f12,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xe657877c09f6780ead2d9199ad07a81e13682779,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x6882f1cd5efd09713387fded3c73d3d5511dc739,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xdc7b1007e9093edbb58491e264fdc5aed2919560,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x4bb58e2cf39a207d55dce2d831894df0ff230a47,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x96830139e44251ddbe3d1c4c4110262b47cf6d34,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x8b471803a85c6ca0030dc598ab9c55d259613ec4,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x23a29db31d0b1e176789043a21313590ce43a784,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x97c041ac152d7ccb4d21cb2ee87e504ddd148c34,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x4689a4e169eb39cc9078c0940e21ff1aa8a39b9c,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x62f24bbc4a8abfbac46302e61419abe6a6a2884b,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x4a73d9fe078fa67601047f88c3e6c270602e5709,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xd9b201d337cb0c8c17dce8e51a27d90266a357c3,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x967921cf90c5536fa8f528ce17201a5cbb346b23,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0x444fd826977d02a509c28d3cdfab853ac196199f,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xd774e680bf391cfc75ba6d247e85c22e788b3d0d,Transaction Limitation,Sun et al. 2024
+test,scam,ethereum,0xafaefa2a7c7aab9f8b047268500035514487ef0a,Destroy Token,Sun et al. 2024
+test,scam,ethereum,0x4876c5892d975780405f1b73802221b2850feb8e,Combination,Sun et al. 2024
+test,scam,ethereum,0xd0d932c9f78583d297e487a7965223d0fe1008c8,Destroy Token,Sun et al. 2024
+test,scam,ethereum,0xe053cf2bc6dd5e3e773f23606846859eddfe4925,Fee,Sun et al. 2024
+test,scam,ethereum,0x9446630dd2a964f5b4c7bb75ceb1cd7f8287fd2e,Fee,Sun et al. 2024
+test,scam,bsc,0x2b3559c3DBdB294cbb71f2B30a693F4C6be6132d,Funds Manipulation,Sun et al. 2024
+test,scam,ethereum,0x574f84108a98c575794f75483d801d1d5dc861a5,Destroy Token,Sun et al. 2024
+test,scam,ethereum,0xce98d137fb73ca45b681ca0c256a3f346fd38c64,Fee,Sun et al. 2024
+test,scam,bsc,0x9639d76092b2ae074a7e2d13ac030b4b6a0313ff,External Call,Sun et al. 2024
+test,scam,ethereum,0x0cb8d0b37c7487b11d57f1f33defa2b1d3cfccfe,Destroy Token,Sun et al. 2024
+test,scam,ethereum,0x05c9b6764a153faf4262d3885a845af694775953,Combination,Sun et al. 2024
+test,scam,ethereum,0x0e54bd9494f5bf00b1513874f9170e64e2b5c868,Fee,Sun et al. 2024
+test,scam,bsc,0x18b4Dddb5F93F483d4236679481350f0Ead05EA5,Token Generation,Sun et al. 2024
+test,scam,ethereum,0x10923783734b12d0b56187f772cfd808dfd8c5ad,Fee,Sun et al. 2024
+test,scam,bsc,0xced59c3249f20ca36fba764bfdd9d94f471b3154,Token Generation,Sun et al. 2024
+test,scam,bsc,0x14ac066ac2CD24CBdE31f78659c11F13aB61E4e7,LP Drain,Sun et al. 2024
+test,scam,ethereum,0x70e753f8ebcfc7d004a485ec75ee767b969e9557,Fee,Sun et al. 2024
+test,scam,ethereum,0xaACdc87429Bacc2F99Ffe78AD498C60a6108c9B3,External Call,Sun et al. 2024
+test,scam,ethereum,0x3f41f6ff370a764f4dd3eee7b5b8ec76cfbb6b91,Fee,Sun et al. 2024
+test,scam,ethereum,0xcbeaec699431857fdb4d37addbbdc20e132d4903,Destroy Token,Sun et al. 2024
+test,scam,ethereum,0x09fc992fd3a99826c691d0cd51a04b8168c4e3a6,Fee,Sun et al. 2024
+test,scam,ethereum,0xd4c435f5b09f855c3317c8524cb1f586e42795fa,Destroy Token,Sun et al. 2024
+test,drained,solana,E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,EALPaQ84HvxSQJeLcA62yLfL4EeVdSAgpaHVQt7VD7sX,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,7VCTBTTy27dK6hi9xGVG3tmS99v9LyYGmnbCJBKnpump,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,E77GiFNMWUjY6cr7YSDdn15SjUQjwH8Q11kR4fX8dQX1,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,Bp1S7HAZ9iqRA7YxtKczRkccyFZR15D59SFzGqW5f7YQ,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,5yoznT9DMcjzmP5wSwkcyAq6VcGygeWyg26VX9NFR7fD,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,SX1xrvpaRA3Uwja3hUXVFNfFdhPfQEEPDcoSFJZ48hK,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,HJky1RTQk94paUXiw4iVkavkRNBvjSxhbQD62he91aa9,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,D2kVpU44McxeS848Nopzx8SbgCcfPHYUxBoeaWWePfye,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,57Ec5E7tUzE8JvuTC7tUXdZCg9cWU8NJR4vAvRSToFFx,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,LM2Rs7DJfpqis4AuFp7ntkBxtY7ktHtLd2cYCmFPQLU,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,CEGoqc2cznCnCBzhqwSXKnwP3g3ygfnfDnopHzzJiwY3,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,FQ32Asn6CkLj3uNdz6ie4NGDPj176YyuoQKj29xPpump,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,DPCLd3o919WUHUCKegUstVk3hgmtUMZWRP7u1ymDxjzV,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,5csrsap3ZXUP3kpti8cAPSvZ3EnJDpBDVY3ByVdD4xQ9,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,g3fRmFuw37jnWwZsBeVLP8mCrTrg27YPCMuFQ5cnrs2,pool fully removed within 3 days,SolRPDS 2025
+test,drained,solana,7Bgnc2qnzzpGvm7NwQSRJ6KT69t3YsBXK6uMVVEV3CPx,pool fully removed within 3 days,SolRPDS 2025
+test,established,ethereum,0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206,NEXO,CoinGecko market-cap rank 90
+test,established,ethereum,0xb8c77482e45f1f44de1745f52c74426c631bdd52,BNB,CoinGecko market-cap rank 5
+test,established,solana,GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm,AUTO,CoinGecko market-cap rank 246
+test,established,ethereum,0xe66747a101bff2dba3697199dcce5b743b454759,GT,CoinGecko market-cap rank 75
+test,established,solana,DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5,DBR,CoinGecko market-cap rank 247
+test,established,bsc,0x4b0f1812e5df2a09796481ff14017e6005508003,TWT,CoinGecko market-cap rank 227
+test,established,ethereum,0x119dd7daff816f29d7ee47596ae5e4bdc4299165,NOPAL,CoinGecko market-cap rank 158
+test,established,solana,72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu,USDGO,CoinGecko market-cap rank 60
+test,established,ethereum,0x98a878b1cd98131b271883b390f68d2c90674665,APXUSD,CoinGecko market-cap rank 120
+test,established,ethereum,0x163f8c2467924be0ae7b5347228cabf260318753,WLD,CoinGecko market-cap rank 72
+test,established,ethereum,0x07041776f5007aca2a54844f50503a18a72a8b68,USAT,CoinGecko market-cap rank 133
+test,established,solana,CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp,CARDS,CoinGecko market-cap rank 200
+test,established,solana,XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1,CRCLX,CoinGecko market-cap rank 224
+test,established,solana,2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv,PENGU,CoinGecko market-cap rank 141
+test,established,ethereum,0xc669928185dbce49d2230cc9b0979be6dc797957,BTT,CoinGecko market-cap rank 105
+test,established,bsc,0xfe930c2d63aed9b82fc4dbc801920dd2c1a3224f,NIGHT,CoinGecko market-cap rank 81
+test,established,ethereum,0x5a98fcbea516cf06857215779fd812ca3bef1b32,LDO,CoinGecko market-cap rank 168
+test,established,base,0x19cf86d38ae55d1dc08f50588f11b6acc297f977,ALFW,CoinGecko market-cap rank 211
+test,established,ethereum,0x925206b8a707096ed26ae47c84747fe0bb734f59,WBT,CoinGecko market-cap rank 16
+test,established,ethereum,0xca14007eff0db1f8135f4c25b34de49ab0d42766,STRK,CoinGecko market-cap rank 114
+test,established,solana,6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG,USX,CoinGecko market-cap rank 149
+test,established,ethereum,0xd533a949740bb3306d119cc777fa900ba034cd52,CRV,CoinGecko market-cap rank 139
+test,established,ethereum,0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78,CHFAU,CoinGecko market-cap rank 175
+test,established,ethereum,0x1b19c19393e2d034d8ff31ff34c81252fcbbee92,OUSG,CoinGecko market-cap rank 112
+test,established,solana,CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH,CASH,CoinGecko market-cap rank 183
+test,established,ethereum,0x853d955acef822db058eb8505911ed77f175b99e,FRAX,CoinGecko market-cap rank 132
+test,established,ethereum,0x56ba8b58b7d1f6d384a1c4dd553f39ebc8741b8e,KAG,CoinGecko market-cap rank 164
+test,established,ethereum,0x1dd91a111606382b77a917633ed90feaf25e0f76,MGLO,CoinGecko market-cap rank 125
+test,established,ethereum,0xf939e0a03fb07f59a73314e73794be0e57ac1b4e,CRVUSD,CoinGecko market-cap rank 193
+test,established,ethereum,0xda5e1988097297dcdc1f90d4dfe7909e847cbef6,WLFI,CoinGecko market-cap rank 153
+test,established,bsc,0xaf48b7e315a52518cfbf7d96c455d9dfad94cb48,IOST,CoinGecko market-cap rank 724
+test,established,bsc,0xa3f020a5c92e15be13caf0ee5c95cf79585eecc9,ELF,CoinGecko market-cap rank 482
+test,established,base,0x9470ef4e54520f0369ac850e239205bacf27008a,SN120,CoinGecko market-cap rank 568
+test,established,ethereum,0x1f573d6fb3f13d689ff844b4ce37794d79a7ff1c,BNT,CoinGecko market-cap rank 740
+test,established,ethereum,0xa27ec0006e59f245217ff08cd52a7e8b169e62d2,AZTEC,CoinGecko market-cap rank 473
+test,established,ethereum,0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f,SNX,CoinGecko market-cap rank 297
+test,established,ethereum,0xa2085073878152ac3090ea13d1e41bd69e60dc99,ELG,CoinGecko market-cap rank 307
+test,established,polygon,0xe6a537a407488807f0bbeb0038b79004f19dddfb,BRLA,CoinGecko market-cap rank 315
+test,established,ethereum,0x050362ab1072cb2ce74d74770e22a3203ad04ee5,MUON,CoinGecko market-cap rank 597
+test,established,ethereum,0x8457ca5040ad67fdebbcc8edce889a335bc0fbfb,ALT,CoinGecko market-cap rank 535
+test,established,bsc,0x8b9ee39195ea99d6ddd68030f44131116bc218f6,PEAQ,CoinGecko market-cap rank 368
+test,established,bsc,0x7fd94b91dc084ff75e63e373578c9312107eb64b,CRABAI,CoinGecko market-cap rank 717
+test,established,bsc,0x79270684b422f44af5f82c52eac7078eaca5f30f,JETT,CoinGecko market-cap rank 539
+test,established,ethereum,0x216b3643ff8b7bb30d8a48e9f1bd550126202add,ACU,CoinGecko market-cap rank 396
+test,established,ethereum,0x7a58c0be72be218b41c608b7fe7c5bb630736c71,PEOPLE,CoinGecko market-cap rank 679
+test,established,ethereum,0x2103e845c5e135493bb6c2a4f0b8651956ea8682,XAUM,CoinGecko market-cap rank 308
+test,established,ethereum,0x238a700ed6165261cf8b2e544ba797bc11e466ba,MF-ONE,CoinGecko market-cap rank 300
+test,established,arbitrum,0xd3ea09206d4a76361e369e16b4ff37a89838623d,FXNW,CoinGecko market-cap rank 430
+test,established,ethereum,0xe76c6c83af64e4c60245d8c7de953df673a7a33d,RAIL,CoinGecko market-cap rank 344
+test,established,ethereum,0x7c135549504245b5eae64fc0e99fa5ebabb8e35d,FIDD,CoinGecko market-cap rank 369
+test,established,ethereum,0xdd629e5241cbc5919847783e6c96b2de4754e438,MTBILL,CoinGecko market-cap rank 374
+test,established,ethereum,0xa0c56a8c0692bd10b3fa8f8ba79cf5332b7107f9,MERL,CoinGecko market-cap rank 459
+test,established,ethereum,0xe5e0b73380181273abcfd88695f52c4d0c825661,ICNT,CoinGecko market-cap rank 312
+test,established,bsc,0xe87afb3076aeb0f9b14e368de8145ae6a2826a14,MSTRB,CoinGecko market-cap rank 642
+test,established,solana,METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m,MPLX,CoinGecko market-cap rank 699
+test,established,base,0xf4d97f2da56e8c3098f3a8d538db630a2606a024,DIEM,CoinGecko market-cap rank 295
+test,established,ethereum,0x7743e50f534a7f9f1791dde7dcd89f7783eefc39,FXSAVE,CoinGecko market-cap rank 655
+test,established,ethereum,0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e,USUAL,CoinGecko market-cap rank 700
+test,established,solana,orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE,ORCA,CoinGecko market-cap rank 314
+test,established,ethereum,0x01791f726b4103694969820be083196cc7c045ff,YB,CoinGecko market-cap rank 695

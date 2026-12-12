@@ -1,0 +1,4 @@
+{"posts":[
+ {"post":{"id":1,"name":"Dubai VARA publishes new rulebook for virtual assets","url":"https://gulfnews.com/business/vara-rulebook-9","ap_id":"https://lemmy.world/post/1","published":"@@ISO:-2h@@","body":"discussion","removed":false,"deleted":false,"nsfw":false},"community":{"title":"Cryptocurrency"},"counts":{"score":10}},
+ {"post":{"id":2,"name":"Removed post that must be skipped","url":"https://example.com/x","ap_id":"https://lemmy.world/post/2","published":"@@ISO:-2h@@","removed":true,"deleted":false,"nsfw":false},"community":{"title":"Cryptocurrency"},"counts":{"score":1}}
+]}

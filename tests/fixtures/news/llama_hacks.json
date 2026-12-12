@@ -1,0 +1,4 @@
+[
+ {"date":@@EPOCH:-30h@@,"name":"PEAKDEFI","classification":"Protocol Logic","technique":"Reward Logic Flaw","amount":33820,"chain":["Ethereum"],"source":"","description":"An attacker exploited a referral flaw."},
+ {"date":@@EPOCH:-3000h@@,"name":"OldHack","amount":5,"chain":["Solana"],"source":"https://example.com/old","description":"old"}
+]

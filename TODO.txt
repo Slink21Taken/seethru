@@ -1,0 +1,239 @@
+SENTINEL - AUDIT + TODO
+Last updated 2026-12-12, after the second audit. [x] = done.
+
+Priority:  P0 = must do before submitting    P1 = strongly improves the entry    P2 = nice to have
+Effort:    S = under 1 hour    M = half a day    L = 1 day or more
+Evidence:  [RAN] = reproduced by running it    [READ] = found by reading code    [WEB] = from the web
+
+
+================================================================================
+0. CURRENT STATE
+================================================================================
+WORKING
+  - 818 offline tests pass (13 live tests not run). Lint clean. Frontend production build OK.
+  - Checked live: agent, token cards, sell test, news, watchlist, alert scheduler, Arabic answers (headless Chromium).
+  - Second audit: 270+ tokens and 60+ news and agent questions, from blue chips to fresh launches and known scams.
+
+ACCURACY, measured 2026-12-12 on 124 tokens not used for tuning (bench/RESULTS_test.md):
+  - Reported scams flagged:                    36/44 = 82%
+  - Scams or drained tokens shown as low risk:  0/64
+  - Established tokens wrongly flagged:        17/60 = 28%   (7/30 = 23% among the 250 largest coins)  <- still too high
+  - Do scores predict which new launches collapse? UNKNOWN: only 3 of 44 collapsed within an hour. Re-check after some days.
+
+NOT TESTED
+  - A real Vercel or Render deploy, real phones, Safari/Firefox, many users at once.
+  - Real Telegram alert delivery (needs your bot token; tested with a fake Telegram only).
+  - Arabic wording by a native speaker.
+
+
+================================================================================
+1. COMPETITION REQUIREMENTS
+================================================================================
+Assumed: "Create AI Agents Championship", Dubai Chamber of Digital Economy. CONFIRM this is yours.
+  https://www.dubaichamberdigital.com/en/create-ai-agents
+  https://www.dubaichamberdigital.com/en/create-ai-agents-register-your-interest   (form + terms)
+
+[ ] P0 S  Register now. Official page says registration closes January 2027 with no exact day; one
+          secondary site says December. Every team member registers individually (max 6). [WEB]
+[ ] P0 S  Pick a category. Suggestion: Best Business ("improve services, operations, decision-making").
+          Pitch: due-diligence and news-verification agent for exchanges, compliance teams and funds.
+          If the lead applicant is under 21 at registration, consider Best Youth instead. [WEB]
+[ ] P0 M  Pitch deck, in English. Source document is ready (features, problem, novelty, proof, slide plan). [WEB]
+[ ] P0 M  Demo video, in English. No official length found; aim for 2-3 minutes. Record it early as a
+          backup in case a live demo hits rate limits. [WEB]
+[ ] P0 M  Summary report explaining the idea and what each component does (Terms 2.3). [WEB]
+[ ] P0 M  Proof of "customer need, business potential and measurable impact" (the official "Validate"
+          step). You have none yet. Talk to 5-10 target users, collect quotes, and add a price model.
+          No scoring criteria are published. [WEB]
+[ ] P1 S  Be ready to prove originality: the agent "must not be copied or taken from an existing
+          repository". Keep real commit history from today on, and list third-party code and fonts. [WEB]
+[ ] P1 S  Keep describing it as a prototype / early MVP; fully commercialised products are excluded.
+          Winners need a Dubai company with a trade licence; finalists attend in person (May 2027). [WEB]
+
+
+================================================================================
+2. P0 - DEPLOYMENT BLOCKERS
+================================================================================
+[ ] P0 S  Turn the agent ON. SENTINEL_AGENT=1 is not in .env, and without it /agent/* returns 404 and the
+          UI silently uses the old non-agent flow. You would be submitting without the agent. [RAN]
+[ ] P0 S  API on Render: New > Blueprint > this repo. render.yaml (new) sets build and start commands and asks for the keys:
+            ALLOWED_ORIGINS=https://<your-app>.vercel.app
+            GROQ_API_KEY, HELIUS_API_KEY, BIRDEYE_API_KEY
+            LLM_DAILY_TOKEN_BUDGET=<n>   (optional; unset = no daily limit)
+          Do NOT set TELEGRAM_API_ID / TELEGRAM_API_HASH there; the API does not need them.
+[ ] P0 S  DECISION: Render free or $7/month. Free sleeps after 15 minutes (about a minute to wake) and loses its files, so
+          background alerts cannot run and saved tokens vanish; the watchlist is switched OFF in render.yaml for that reason.
+          For judging, use the paid plan with a 1 GB disk: the three lines to change are explained in render.yaml.
+[x] railway.json removed, render.yaml added, Vercel security rule and env docs switched to Render.
+[ ] P1 S  Telegram alerts: create a bot with @BotFather, then set TELEGRAM_BOT_TOKEN and TELEGRAM_BOT_USERNAME.
+          Until then alerts only show in the app.
+[ ] P0 M  GoPlus allows only about 10 keyless calls a minute for the WHOLE server. Over that, holder, tax and
+          honeypot checks show as unavailable and EVM tokens as "partially verified". Answers are now cached for
+          10 minutes, which helps. Get GoPlus API credentials and wire them into goplus.py before judging. [RAN]
+[ ] P0 S  Vercel: Root Directory = frontend, and VITE_API_BASE=https://<your-api>.onrender.com
+          If it is missing, the live site calls <your-vercel-host>:8000 and every request fails. Make the
+          build fail when it is unset (frontend/vite.config.js, frontend/src/api.js). [READ]
+[ ] P0 S  Deploy order: Render first (get URL) -> Vercel with that URL -> set ALLOWED_ORIGINS -> redeploy.
+[ ] P0 S  If you use a custom API domain, add it to connect-src in frontend/vercel.json. The CSP only
+          allows https://*.onrender.com, so the browser would block it. [READ]
+[ ] P0 S  git init in this folder (it is not a repo yet). Before the first push run `git status` and check
+          that no .env, *.session, *.db or *.log is staged. sentinel_collector.session is a Telegram LOGIN;
+          collector.log is 199 MB, above GitHub's 100 MB file limit.
+[x] Root README.md, frontend/README.md and DEMO_GUIDE.md written.
+[ ] P1 S  Add the live link and a screenshot or GIF to README.md.
+[ ] P0 S  Plan LLM capacity. The notes in .env.example say 8,000 tokens/min and 1,000 requests/day. One
+          compound question used 4,609 tokens, so about 1-2 of those per minute for ALL visitors, and
+          only 1 agent run at a time. Use a paid Groq tier for judging, then raise
+          SENTINEL_AGENT_CONCURRENCY (max 4). [RAN]
+
+
+================================================================================
+3. P0 - WRONG RESULTS
+================================================================================
+[x] Sell pressure, liquidity and volume are now summed over all sampled pools. BONK went from 20 to about 5.
+[x] CORRECTION to the first audit: WIF's 65 was only partly the pool problem. Sentinel also called the real WIF
+    "likely a clone" (+35) because the rule needed 10x the next token's volume and it had 7.9x. Fixed; WIF is now 3.
+[x] Sell/buy tax, closed source, hidden owner and similar owner powers are scored.
+[x] Honeypot, sell tax of 50% or more, non-transferable or frozen-by-default tokens score at least 90.
+[x] Agent cache key includes the conversation, so answers no longer leak between users.
+[x] Arabic questions get Arabic answers; safety, advice and prompt-injection filters understand Arabic.
+[x] Junk pools can no longer raise the score of a token with deep liquidity.
+[x] FOUND WHILE FIXING: GoPlus answers "too many requests" with HTTP 200. Sentinel read that as "no data for this
+    token" and cached it, so honeypot checks silently went blind under load. Now reported as an outage.
+[x] A blacklist function nobody can call any more (ownership renounced) is no longer charged. PEPE is now 0.
+
+SECOND AUDIT (done)
+[x] $TRUMP verified a FAKE first (high wash-traded volume, $1,602 liquidity). Ranking now needs volume AND liquidity.
+[x] Pasting the address of a fake gave no warning (a fake USDC scored 5, "verified"). Now flagged by address, name and symbol.
+[x] Searching USDC / USDT listed only look-alikes. The issuers' own contracts now come first.
+[x] Invented liquidity was believed (a one-day-old token with "$2.0 billion"). New staged-market check.
+[x] New sell test: simulates a sale by real holders. It also overrules wrong honeypot flags (SAND).
+[x] Regulated stablecoins and staking tokens scored too high (USDG 85 -> 28, wstETH 65 -> 15).
+[x] "Sell pressure" is only charged when the price really falls. Tokens without any market get no score instead of a low one.
+[x] News: price pages dropped, reposts never count as confirmation, wrong UAE / regulation labels and sentiment fixed, one launch
+    told five ways is grouped better, "Fed" understood, unrelated search-engine matches limited.
+[x] Agent: refuses buy/sell advice in fixed words, says when a question is off-topic, uses macro news for "why did it move".
+
+[ ] P0 M  28% of established tokens are still flagged. Typical: exchange and issuer tokens with strong owner powers or a few large
+          wallets (GT, WBT, NIGHT, AUTO, USDGO). Those powers are real, so decide whether to soften the score or add a separate
+          "issuer-controlled" label. Tune on the dev split, then draw a NEW test split (new SEED in bench/build_tokens.py).
+[ ] P1 S  The sell test called 1 of 30 established tokens unsellable (ACU). Find out why.
+[ ] P1 M  Re-check the 44 fresh launches after a few days to see whether high scores predicted collapses.
+[ ] P1 S  Ask a native Arabic speaker to review lang.py and a few real answers.
+[x] Tokens with no market carry no score. Tokens with no data at all still carry a number in the API (the UI hides it).
+
+
+================================================================================
+4. P1 - SECURITY, RELIABILITY, PRIVACY
+================================================================================
+[ ] P1 S  Rate limit depends on a header the caller may control: the app trusts the FIRST X-Forwarded-For value, and changing it
+          gave 14/14 requests through, versus 4/14 normally. [RAN locally] Render's docs do not say whether it replaces that
+          header. [WEB] Repeat the test on the deployed URL before judging.
+[ ] P1 S  GROQ_API_KEYS (the key pool in .env.example) does not work in the API: llm_client.py only reads
+          GROQ_API_KEY. With only the pool set, every LLM call fails while /ready says all is fine.
+          Implement it or delete it. Check Groq's rules first: limits may be per organisation. [RAN]
+[ ] P2 S  Add GROQ_API_KEYS to the log-redaction list in safety.py (ADMIN_TOKEN and the bot token are done). [READ]
+[ ] P1 S  If the LLM is down, follow-ups lose context: fallback.py sends only the raw question, so "compare
+          it with WIF" forgets what "it" is. Pass entities through. [READ]
+[ ] P1 S  React error boundary: there is none, so one render error blanks the whole page. [READ]
+[ ] P1 S  Make /ready do a cached check that the Groq key works; today it only checks that one exists. [RAN]
+[ ] P1 S  Uptime monitor on /ready plus error tracking (e.g. Sentry free tier) during the judging period.
+[ ] P1 M  Privacy page. Questions go to Groq, addresses go to DexScreener/Helius/GoPlus/Birdeye, and prod
+          logs store IPs. The rules require protecting personal data. State what is sent and for how long
+          it is kept; consider hashing IPs. [READ + WEB]
+[ ] P1 S  Visible "not financial advice" line and short terms of use, linked from every page.
+[ ] P2 S  Run pip-audit, and pin transitive Python deps with a lock file.
+[ ] P2 S  API root "/" returns a bare 404. Return name, status and a link to the app. [RAN]
+
+
+================================================================================
+5. FEATURES TO ADD (ordered by value for this competition)
+================================================================================
+[x] Holder concentration, LP lock and owner powers: on every token card, in the score and in the agent's evidence.
+[ ] P1 L  Claim Check: "is this true?" -> supported / contradicted / not enough evidence, with sources.
+          verify_claim and /claims/* are mentioned in the contract, the UI labels and prod.py but DO NOT
+          EXIST. Asked "Did Binance get a full licence from ADGM?", the agent could only say recent news
+          does not confirm it. [RAN]
+[x] UAE licence lookup (agent tool check_uae_licence): VARA's licensed register + its list of unlicensed firms.
+[ ] P0 S  DECISION FOR YOU: the live lookup is OFF. VARA's website terms allow copying only for "personal
+          non-commercial use", so email info@vara.ae for permission, then set UAE_REGISTER_LIVE=1. While off, the agent
+          says "not checked" and links the official registers. Do not demo it as live before you have the answer.
+[ ] P2 M  ADGM and DFSA are only linked: ADGM's robots.txt excludes its API and DFSA refuses automated requests. Ask
+          them for data access.
+[x] Watchlist + alerts: saved tokens are re-checked about every 15 minutes, each change is confirmed by a second check,
+    alerts appear in the app, as browser notifications and (once you add a bot) on Telegram.
+    Limits: 10 tokens per browser, 60 different tokens in total, because of the GoPlus limit above.
+[x] Accuracy benchmark: bench/run_bench.py, with scam labels from published research. Results in section 0.
+[x] Solana tokens added to it (20 drained pools from SolRPDS). Their labels are "suspected", not proven.
+[ ] P1 M  Shareable report: a permanent link and PDF per check, with evidence, time and score breakdown.
+          Useful for compliance teams; only copy-as-text/Markdown exists now.
+[ ] P1 M  Arabic interface with right-to-left layout and a language switch. index.html is fixed to en/ltr.
+[ ] P2 M  Public API with keys + one-page docs. Supports the Business category and a pricing story.
+[ ] P2 M  Score history chart per token (needs the same database as the watchlist).
+[ ] P2 S  Thumbs up/down on answers, stored, so you can show real usage and quality numbers.
+[ ] P2 M  Browser extension or Telegram bot that checks an address where people actually see it.
+[ ] P2 M  Clear "unsupported chain" message, then more chains (Tron first; its addresses are currently
+          treated as Solana). [READ: QA_REPORT s.4]
+
+
+================================================================================
+6. FRONTEND POLISH
+================================================================================
+[ ] P1 S  Remove the Solscan claim from the og:description in frontend/index.html. SidebarInfo.jsx itself
+          says Solscan is not used. Also drop SOLSCAN_API_KEY from .env.example and /ready. [READ]
+[ ] P1 S  You undersell yourself: the UI says "20+ outlets" in 5+ places, but 83 sources are enabled. Use
+          the live number from /sources, worded as "80+ sources" (some are search feeds/APIs). [RAN]
+[ ] P1 S  og:image and twitter:image are relative paths; many sites then show no preview. Use the full
+          https:// URL and add og:url + canonical. [READ]
+[ ] P1 S  Hide "Telegram channel feed is offline" messages in production. The collector is not deployed, so
+          that feed will always be empty and it looks broken. [RAN]
+[ ] P1 M  Test on real iPhone Safari, Android Chrome and Firefox. Only Chromium was tested before.
+[ ] P2 S  JS bundle is 562 KB (170 KB gzipped). Lazy-load the News view and the markdown renderer. [RAN]
+[ ] P2 S  Add 192px and 512px PNG icons to site.webmanifest so the app installs properly. [READ]
+
+
+================================================================================
+7. DESIGN IDEAS - NOT STARTED, DO NOT START WITHOUT A GO-AHEAD
+================================================================================
+Parked on purpose. The current design works; these would make it stronger. Agree on a direction first.
+
+[ ] P1 M  Token card: lead with the one sentence that matters ("Copy of a bigger token", "Holders cannot sell"), details below.
+[ ] P1 M  Clearer verdicts at a glance: one visual language for verified / partial / no market / copy / cannot sell.
+[ ] P1 S  Token check with several results: show the real token large, the copies as a compact list under it.
+[ ] P1 M  Landing view: show one real example result, so a first-time visitor understands the product in five seconds.
+[ ] P1 S  Page titles are missing on the Watchlist and after a search; results start without a heading.
+[ ] P2 M  Agent trace: a simple timeline a non-technical judge can follow during the demo.
+[ ] P2 S  Less competing for attention: ticker tape, glow effects and badges all sit above the answer.
+[ ] P2 M  Phone layout pass: card spacing, holder bars, long reasons.
+[ ] P2 S  Light theme and contrast check on the new holder, sell-test and alert elements.
+[ ] P2 M  Charts: score history, holder share, liquidity over time (needs stored history).
+[ ] P2 M  Matching look for site, pitch deck and demo video: logo, colours, type.
+
+
+================================================================================
+8. REPO CLEAN-UP
+================================================================================
+[x] README, demo guide, frontend README, private paths removed from docs.
+[ ] P1 S  LICENSE file. Decide first: public repo with a licence, or private repo shared with judges.
+[ ] P1 M  GitHub Actions: pytest + lint + frontend build on every push.
+[ ] P1 S  Move non-deployed scripts to scripts/ or leave them out: run.py, tg_collector.py, test.py, semantics.py,
+          run_query.py*, test_birdeye.sh. run.py also lists the Telegram channels you monitor.
+          (*app.py imports run_query.py, so move its shared functions first.)
+[ ] P2 S  Move API_CONTRACT.md and QA_REPORT.md to docs/. QA_REPORT.md describes the state of 6 December.
+[ ] P2 S  Trim the long "PATCHED this pass" history in app.py, orchestrate.py and score.py; judges may read it.
+          Rename call_solscan_creator_history (it uses Helius) and the "cryptopanic" tool (it uses RSS).
+[ ] P2 S  Replace deprecated @app.on_event("startup") with a lifespan handler.
+[ ] P2 M  Automated browser test for the main flows (none in the repo).
+
+
+================================================================================
+9. SUGGESTED ORDER
+================================================================================
+  1. Register, confirm the competition, pick the category            (section 1)
+  2. Email VARA about the register; get GoPlus credentials           (sections 2 and 5)
+  3. git init, README, deploy, test the live URL                     (sections 2 and 8)
+  4. Decide how to treat issuer-controlled tokens (28% false alarms) (section 3)
+  5. User interviews, deck, demo video, summary report               (section 1)
+  6. Freeze the code and rehearse on the live URL
+
+  If time is short: do 1, 3, 4 and 5. A correct, deployed agent with a clear video beats more features.
