@@ -1,4 +1,4 @@
-# Render Blueprint for the Sentinel API (the site itself is deployed on Vercel from frontend/).
+# Render Blueprint for the Seethru API (the site itself is deployed on Vercel from frontend/).
 # Dashboard: New > Blueprint > pick this repository. Values marked "sync: false" are asked for there and never stored in git.
 #
 # FREE vs PAID matters here:

@@ -1,4 +1,4 @@
-"""Sentinel's own sell simulation: reading node replies, the verdict rules, and how the score uses it."""
+"""Seethru's own sell simulation: reading node replies, the verdict rules, and how the score uses it."""
 import pytest
 
 import orchestrate as orch

@@ -273,7 +273,7 @@ def _rss_mb() -> float | None:
 
 async def ready() -> dict:
     """Readiness: the service is up and tells you what it is degraded on.
-    Never fails just because a free-tier provider is missing -- Sentinel is
+    Never fails just because a free-tier provider is missing -- Seethru is
     designed to degrade to its deterministic pipeline."""
     llm_keys = bool(os.environ.get("GROQ_API_KEYS") or os.environ.get("GROQ_API_KEY"))
     sources = None

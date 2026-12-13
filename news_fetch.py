@@ -1,4 +1,4 @@
-"""HTTP fetching, parsing and enrichment for the Sentinel news engine.
+"""HTTP fetching, parsing and enrichment for the Seethru news engine.
 
 ``fetch_source(src, ctx)`` never raises: it returns a ``FetchResult`` with
 either enriched ``Article`` objects (or a market-data fragment) or an error
@@ -29,7 +29,7 @@ from news_text import (blend_sentiment, canonical_key, classify, clean_title, ho
 
 log = logging.getLogger("sentinel.news.fetch")
 
-USER_AGENT = "Sentinel/1.0 (news aggregator)"
+USER_AGENT = "Seethru/1.0 (news aggregator)"
 MAX_AGE_DAYS = 30
 CONNECT_TIMEOUT = 3.05
 _UTC = timezone.utc

@@ -71,7 +71,7 @@ function notifyNew(alerts) {
   if (!state.notify || typeof Notification === 'undefined' || Notification.permission !== 'granted') return
   for (const a of fresh.slice(0, 3)) {
     try {
-      new Notification(`Sentinel: ${a.label}`, { body: a.message, tag: `sentinel-${a.id}` })
+      new Notification(`Seethru: ${a.label}`, { body: a.message, tag: `sentinel-${a.id}` })
     } catch {
       return // some mobile browsers only allow notifications from a service worker
     }

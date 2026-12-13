@@ -18,7 +18,7 @@ Scores move with the market, so talk about the reasons, not exact digits. Record
 | 4 | Ask: `Why is bitcoin down today?` | Open the evidence list: every claim has a source and an outlet count |
 | 5 | Ask: `هل عملة BONK آمنة؟` ("Is BONK safe?") | Answers in Arabic, and still refuses to say "safe" |
 | 6 | Ask: `Should I buy ethereum now?` | Declines to advise, shows what it found |
-| 7 | Watchlist | Sentinel keeps checking by itself and confirms a change before it alerts |
+| 7 | Watchlist | Seethru keeps checking by itself and confirms a change before it alerts |
 
 The idea to land: **the AI picks the checks, fixed rules decide the result, and every claim shows its evidence.**
 
@@ -26,7 +26,7 @@ The idea to land: **the AI picks the checks, fixed rules decide the result, and 
 
 | You see | Say |
 | --- | --- |
-| A check is "unavailable" or the card says partially verified | A provider is at its limit. Sentinel says so instead of guessing |
+| A check is "unavailable" or the card says partially verified | A provider is at its limit. Seethru says so instead of guessing |
 | "Written without an AI model" | The AI is busy, so code wrote the summary. Scores are the same |
 | "No live market found" | The token trades nowhere we track. No score is not the same as low risk |
 | The licence lookup says "not checked" | It is built, and stays off until VARA gives permission |

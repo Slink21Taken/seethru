@@ -1,4 +1,4 @@
-"""Sentinel news engine -- aggregation, clustering and ranking.
+"""Seethru news engine -- aggregation, clustering and ranking.
 
 Public API (see API_CONTRACT.md section 1):
 

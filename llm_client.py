@@ -1,5 +1,5 @@
 """
-llm_client.py -- the single place Sentinel talks to Groq.
+llm_client.py -- the single place Seethru talks to Groq.
 
 Verified against the project's free-tier key on 2026-12-06 (models.list +
 one tiny JSON-mode call each): ``openai/gpt-oss-120b``, ``openai/gpt-oss-20b``

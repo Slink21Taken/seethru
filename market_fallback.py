@@ -36,7 +36,7 @@ GT_BASE = "https://api.geckoterminal.com/api/v2"
 BIRDEYE_BASE = "https://public-api.birdeye.so"
 REQUEST_TIMEOUT_SECONDS = 6
 
-# Sentinel chain name -> the provider's own network id (both lists checked live 2026-12-13).
+# Seethru chain name -> the provider's own network id (both lists checked live 2026-12-13).
 GT_NETWORK = {"solana": "solana", "ethereum": "eth", "bsc": "bsc", "base": "base", "arbitrum": "arbitrum",
               "polygon": "polygon_pos", "optimism": "optimism", "avalanche": "avax"}
 GT_NETWORK_TO_CHAIN = {v: k for k, v in GT_NETWORK.items()}

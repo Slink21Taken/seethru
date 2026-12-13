@@ -1,8 +1,8 @@
-# Sentinel
+# Seethru
 
 **The second opinion you get before you trust a crypto token or a headline.**
 
-Sentinel is an AI agent that checks tokens, crypto news and UAE regulation, in English and Arabic. It shows the evidence behind
+Seethru is an AI agent that checks tokens, crypto news and UAE regulation, in English and Arabic. It shows the evidence behind
 every answer and never calls anything safe. Built for the Create AI Agents Championship in Dubai. Prototype, not financial advice.
 
 ## What it does
@@ -83,7 +83,7 @@ The false alarms are mostly tokens whose issuer keeps strong control or that a f
 - Data comes from free plans of DexScreener, GeckoTerminal, GoPlus (about 10 checks a minute), Helius, Birdeye, public blockchain
   nodes and Groq.
 - DexScreener and GeckoTerminal limit requests per IP address, and hosts like Render share outbound addresses between customers.
-  On Render, DexScreener answered every request with HTTP 429. When it fails, Sentinel asks GeckoTerminal and Birdeye (keyed, so
+  On Render, DexScreener answered every request with HTTP 429. When it fails, Seethru asks GeckoTerminal and Birdeye (keyed, so
   its limit is per account) together, labels every figure with its provider, and marks the check "partially verified". See
   [the fallback benchmark](bench/RESULTS_market_fallback.md) for how the scores compare.
 

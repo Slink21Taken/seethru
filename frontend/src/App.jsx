@@ -71,7 +71,7 @@ export default function App() {
   }, [])
 
   useEffect(() => {
-    document.title = `${current.label} · Sentinel`
+    document.title = `${current.label} · Seethru`
   }, [current.label])
 
   // Drawer: Esc closes, focus moves in on open and back to the menu button.
@@ -119,10 +119,10 @@ export default function App() {
         </button>
         <span className="topbar-brand">
           <LogoMark size={26} />
-          <span className="topbar-brand-name">Sentinel</span>
+          <span className="topbar-brand-name">Seethru</span>
         </span>
         <div className="topbar-context">
-          <span className="topbar-crumb">Sentinel</span>
+          <span className="topbar-crumb">Seethru</span>
           <Icon name="chevron-right" size={14} className="topbar-sep" />
           <span className="topbar-title" aria-current="page">{current.label}</span>
           <span className="topbar-blurb">{current.blurb}</span>
@@ -141,7 +141,7 @@ export default function App() {
       <aside
         id="sidebar"
         className={`sidebar ${drawerOpen ? 'sidebar--open' : ''}`}
-        aria-label="Sentinel navigation"
+        aria-label="Seethru navigation"
         inert={isMobile && !navOpen}
       >
         <div className="sidebar-top">
@@ -190,7 +190,7 @@ export default function App() {
         </div>
 
         <p className="sidebar-footer">
-          Sentinel never calls anything “safe”. Results are verified, partially verified or unverified, and a risk score
+          Seethru never calls anything “safe”. Results are verified, partially verified or unverified, and a risk score
           counts signals, not certainty.
         </p>
       </aside>

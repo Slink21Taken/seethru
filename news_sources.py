@@ -1,4 +1,4 @@
-"""Data-driven source registry for the Sentinel news engine.
+"""Data-driven source registry for the Seethru news engine.
 
 Every entry was probed live (2026-12-06) from the deployment machine.  Dead /
 blocked sources are kept in the registry as ``enabled=False`` with the reason,

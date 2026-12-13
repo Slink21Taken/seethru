@@ -273,7 +273,7 @@ def test_regulator_topics_are_not_crypto_gated():
     assert match_score(expand_query("ADGM"), "ADGM proposes wage compensation for penalised employees", "", [], []) > 0
 
 
-# ------------------------------------------------------------- briefing: hostile feed content is data, never Sentinel's voice
+# ------------------------------------------------------------- briefing: hostile feed content is data, never Seethru's voice
 
 import json as _json
 

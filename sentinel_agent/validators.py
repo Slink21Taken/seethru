@@ -126,7 +126,7 @@ def safety_problems(text: str, candidates: list[dict]) -> list[str]:
                          ") although some checked data is incomplete; say verified / partially verified / unverified instead")
     probs += check_for_scale_violations(checked)
     if _ADVICE.search(checked):
-        probs.append("gives buy/sell advice, which Sentinel never does")
+        probs.append("gives buy/sell advice, which Seethru never does")
     probs += _overclaims_verified(checked, candidates)
     return probs
 
@@ -274,8 +274,8 @@ def verification_block(candidates: list[dict], ledger: Ledger, *, arabic: bool =
     if not lines:
         return ""
     if arabic:
-        return "**فحوص Sentinel** (محسوبة بقواعد ثابتة، وليس بالذكاء الاصطناعي):\n" + "\n".join(lines)
-    return "**Sentinel checks** (computed by Sentinel's rules, not by the AI):\n" + "\n".join(lines)
+        return "**فحوص Seethru** (محسوبة بقواعد ثابتة، وليس بالذكاء الاصطناعي):\n" + "\n".join(lines)
+    return "**Seethru checks** (computed by Seethru's rules, not by the AI):\n" + "\n".join(lines)
 
 
 _ASKS_ADVICE = re.compile(
@@ -286,11 +286,11 @@ _ASKS_ADVICE = re.compile(
 
 def advice_notice(query: str, *, arabic: bool = False) -> str:
     """First line of the answer when someone asks whether to buy or sell. Written by code: headlines such as "weekly buy signal"
-    must not read as Sentinel's recommendation. Empty for every other question."""
+    must not read as Seethru's recommendation. Empty for every other question."""
     if not _ASKS_ADVICE.search(lang.normalize_arabic(query or "")):
         return ""
-    return ("لا يقدّم Sentinel نصائح شراء أو بيع. إليك ما وجدته الفحوص والمصادر فقط.\n\n" if arabic else
-            "**Sentinel does not give buy or sell advice.** This is only what its checks and sources show.\n\n")
+    return ("لا يقدّم Seethru نصائح شراء أو بيع. إليك ما وجدته الفحوص والمصادر فقط.\n\n" if arabic else
+            "**Seethru does not give buy or sell advice.** This is only what its checks and sources show.\n\n")
 
 
 def default_suggestions(candidates: list[dict], used_tools: list[str], *, arabic: bool = False) -> list[str]:
@@ -324,8 +324,8 @@ def compose_deterministic(query: str, ledger: Ledger, candidates: list[dict], *,
         lines = [f"- {r.text} [{r.id}]" for r in others[:10]]
         parts.append(("**النتائج** (النصوص الأصلية بالإنجليزية)\n" if arabic else "**Findings**\n") + "\n".join(lines))
     if not parts:
-        parts.append("لم يتمكن Sentinel من جمع أي دليل لهذا السؤال. ألصق عنوان عقد أو اكتب رمزًا مثل $BONK، أو اسأل عن موضوع إخباري."
-                     if arabic else "Sentinel could not collect any evidence for that question. Paste a contract address or type a ticker "
+        parts.append("لم يتمكن Seethru من جمع أي دليل لهذا السؤال. ألصق عنوان عقد أو اكتب رمزًا مثل $BONK، أو اسأل عن موضوع إخباري."
+                     if arabic else "Seethru could not collect any evidence for that question. Paste a contract address or type a ticker "
                      "like $BONK to verify a token, or ask about a news topic.")
     claims = [{"text": r.text, "evidence_ids": [r.id]} for r in ledger.rows
               if r.kind in ("token_fact", "news_summary", "news_story", "comparison", "market", "register")][:MAX_CLAIMS]

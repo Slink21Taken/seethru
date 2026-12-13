@@ -1,4 +1,4 @@
-"""Text utilities for the Sentinel news engine: HTML stripping, URL
+"""Text utilities for the Seethru news engine: HTML stripping, URL
 canonicalisation, date parsing, title tokenisation / similarity, crypto-aware
 sentiment, category classification and theme detection.
 

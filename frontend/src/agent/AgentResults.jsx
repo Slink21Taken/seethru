@@ -43,10 +43,10 @@ function RateLimitNotice({ error, endedAt, onRetry }) {
   const remaining = useCountdown(deadline)
   const waiting = deadline != null && remaining > 0
   const busy = error.kind === 'busy'
-  const title = busy ? 'Sentinel is busy right now' : 'Slow down for a moment'
+  const title = busy ? 'Seethru is busy right now' : 'Slow down for a moment'
   const body = busy
     ? 'Other checks are using all the capacity at the moment. Nothing was lost; your question was not run.'
-    : 'Sentinel limits how often the AI agent can run so everyone gets a turn. Your question was not run.'
+    : 'Seethru limits how often the AI agent can run so everyone gets a turn. Your question was not run.'
   return (
     <div className="banner banner--warn ag-limit" role="status">
       <AgentIcon name="timer" size={18} />

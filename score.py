@@ -583,7 +583,7 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
         extra["recognised_asset"] = stable
         reasons.append(
             f"recognised {stable['symbol']} stablecoin ({stable['issuer']}): the issuer holds mint/freeze authority "
-            f"by design, so that is not counted as a rug signal; issuer, reserve and de-peg risk are not assessed by Sentinel"
+            f"by design, so that is not counted as a rug signal; issuer, reserve and de-peg risk are not assessed by Seethru"
         )
 
     security_result = tool_results.get("goplus_solana") or tool_results.get("goplus") or {}
@@ -752,7 +752,7 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
     power = ESTABLISHED_POWER_FACTOR if discounted else 1
     note = ESTABLISHED_NOTE if discounted else ""
     unsellable: list[str] = []
-    # --- Sentinel's own sell test (EVM): a read-only simulation with real holders, see sell_test.py ---
+    # --- Seethru's own sell test (EVM): a read-only simulation with real holders, see sell_test.py ---
     sale_result = tool_results.get("sell_test") or {}
     sale = (sale_result.get("data") or {}) if sale_result.get("status") == "ok" and not stable else {}
     if sale.get("verdict") == "blocked":
@@ -887,7 +887,7 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
         # left there is nothing to sell into, and a low number would be the one thing a reader remembers.
         extra["no_market"] = True
         final_score = None
-        reasons.append("no live market found on any exchange Sentinel tracks, so there is no score: contract checks alone cannot show whether it can be sold")
+        reasons.append("no live market found on any exchange Seethru tracks, so there is no score: contract checks alone cannot show whether it can be sold")
     return ScoreResult(
         risk_score=final_score,
         bucket="risk_scored",

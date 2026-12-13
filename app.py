@@ -1,5 +1,5 @@
 """
-app.py -- FastAPI backend for Sentinel's UI.
+app.py -- FastAPI backend for Seethru's UI.
 
 Exposes the retrieve -> orchestrate -> score -> (cluster bump) -> synthesize
 pipeline as HTTP endpoints, plus a raw feed over sentinel.db for the
@@ -165,7 +165,7 @@ SSE_HEADERS = {
 
 import prod  # production guard rails (rate limits, CORS lockdown, /ready); permissive in dev
 
-app = FastAPI(title="Sentinel API", **prod.docs_kwargs())
+app = FastAPI(title="Seethru API", **prod.docs_kwargs())
 
 
 @app.on_event("startup")
@@ -1312,12 +1312,12 @@ async def _score_stream(candidates: list[dict], request: Request | None,
 
 
 GREETING_ANSWER = (
-    "Hi, I'm Sentinel. Paste a token contract address (Solana or an EVM chain) or type a ticker like $BONK and I will "
+    "Hi, I'm Seethru. Paste a token contract address (Solana or an EVM chain) or type a ticker like $BONK and I will "
     "verify it against market and on-chain data, or ask me about a crypto story and I will cross-check it across news "
     "outlets. I report what was verified and what could not be checked; I never call a token \"safe\"."
 )
 TOKEN_HELP_ANSWER = (
-    "Sentinel could not find a contract address or an exact token ticker/name in that text. Paste a contract address "
+    "Seethru could not find a contract address or an exact token ticker/name in that text. Paste a contract address "
     "(Solana, or an EVM chain such as Ethereum, Base or BNB Chain) or type a ticker like $BONK."
 )
 
@@ -1426,14 +1426,14 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
         if token_intent and route.kind == "token_ticker":
             where = search_provider_label(route.ticker)
             if search_down:
-                msg = (f"DexScreener, GeckoTerminal and Birdeye could not be reached, so Sentinel cannot look up \"{route.ticker}\" "
+                msg = (f"DexScreener, GeckoTerminal and Birdeye could not be reached, so Seethru cannot look up \"{route.ticker}\" "
                        f"by ticker right now. That is an outage, not a finding about the token. Try again in a moment, or paste "
                        f"the contract address.")
             elif suggestions:
                 near = "; ".join(
                     f"{x.get('ticker') or '?'} ({x.get('name') or 'unnamed'}, {x.get('chain')})" for x in suggestions)
                 msg = (f"No token has exactly the ticker or name \"{route.ticker}\" on {where}. Closest matches: {near}. "
-                       f"Sentinel will not guess which one you meant -- pick one below, or paste the contract address.")
+                       f"Seethru will not guess which one you meant -- pick one below, or paste the contract address.")
             else:
                 msg = (f"No token matching \"{route.ticker}\" was found on {where} (searched Solana and the main EVM "
                        f"chains). Check the spelling, or paste the contract address to scan it directly.")
@@ -1480,7 +1480,7 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
     for c in scored_candidates:
         if c.get("resolved_from_pair"):
             warnings.append(f"The address you pasted ({c['resolved_from_pair'][:6]}...{c['resolved_from_pair'][-4:]}) is a "
-                            f"DexScreener trading-pair address, not a token address; Sentinel verified the pair's base token instead.")
+                            f"DexScreener trading-pair address, not a token address; Seethru verified the pair's base token instead.")
     yield finish({**synthesis, "warnings": warnings, "candidates": scored_candidates})
 
 

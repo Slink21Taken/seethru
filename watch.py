@@ -1,7 +1,7 @@
 """
-watch.py -- saved tokens that Sentinel re-checks by itself, with alerts when something gets worse.
+watch.py -- saved tokens that Seethru re-checks by itself, with alerts when something gets worse.
 
-This is the part of Sentinel that acts without being asked: a background thread re-runs the normal verification pipeline
+This is the part of Seethru that acts without being asked: a background thread re-runs the normal verification pipeline
 (no LLM, so it costs no model quota) for every saved token and compares the result with that token's baseline.
 
 Alert rules (all computed in code, all in ``compare``): holders may no longer be able to sell, mint/freeze authority is
@@ -256,7 +256,7 @@ def _apply(chain: str, address: str, snap: dict | None, now: float) -> None:
                 failures = row["failures"] + 1
                 db.execute("UPDATE watches SET failures = ?, due_at = ? WHERE list_id = ? AND chain = ? AND address = ?",
                            (failures, now + interval_seconds(), *key))
-                found = ([{"kind": "unchecked", "severity": "info", "message": "Sentinel could not get data for this token several times in a row. "
+                found = ([{"kind": "unchecked", "severity": "info", "message": "Seethru could not get data for this token several times in a row. "
                            "That may be a provider outage; it is not a finding about the token."}] if failures == FAILURES_BEFORE_NOTICE else [])
             else:
                 base = json.loads(row["baseline"])
@@ -275,7 +275,7 @@ def _apply(chain: str, address: str, snap: dict | None, now: float) -> None:
                 db.execute("INSERT INTO alerts (list_id, chain, address, label, kind, severity, message, created_at) VALUES (?,?,?,?,?,?,?,?)",
                            (row["list_id"], chain, address, row["label"], a["kind"], a["severity"], a["message"], now))
                 if row["chat_id"]:
-                    outbox.append((row["chat_id"], f"Sentinel alert: {row['label']} ({chain})\n{a['message']}\n{address}\n\nNot financial advice. Send /stop to unlink."))
+                    outbox.append((row["chat_id"], f"Seethru alert: {row['label']} ({chain})\n{a['message']}\n{address}\n\nNot financial advice. Send /stop to unlink."))
             if found:
                 db.execute("DELETE FROM alerts WHERE list_id = ? AND id NOT IN (SELECT id FROM alerts WHERE list_id = ? ORDER BY id DESC LIMIT ?)",
                            (row["list_id"], row["list_id"], MAX_ALERTS_KEPT))
@@ -339,14 +339,14 @@ def poll_telegram(now: float | None = None) -> None:
                     if code:
                         db.execute("UPDATE lists SET chat_id = ? WHERE id = ?", (chat_id, code["list_id"]))
                         db.execute("DELETE FROM link_codes WHERE code = ?", (start.group(1),))
-                        reply = "Linked. Alerts for your Sentinel watchlist will arrive here. Send /stop to unlink."
+                        reply = "Linked. Alerts for your Seethru watchlist will arrive here. Send /stop to unlink."
                     else:
-                        reply = "That link has expired. Open your Sentinel watchlist and choose Connect Telegram again."
+                        reply = "That link has expired. Open your Seethru watchlist and choose Connect Telegram again."
                 elif text == "/stop":
                     db.execute("UPDATE lists SET chat_id = NULL WHERE chat_id = ?", (chat_id,))
                     reply = "Unlinked. You will not get any more alerts here."
                 elif text.startswith("/start"):
-                    reply = "Open your Sentinel watchlist and choose Connect Telegram to link this chat."
+                    reply = "Open your Seethru watchlist and choose Connect Telegram to link this chat."
         if reply:
             _telegram_send(chat_id, reply)
 
@@ -458,10 +458,10 @@ def add_watch(ref: TokenRef, x_watch_key: str | None = Header(None)):
     if len(mine) >= MAX_PER_LIST:
         raise HTTPException(status_code=409, detail=f"A watchlist holds up to {MAX_PER_LIST} tokens. Remove one first.")
     if not known and total >= MAX_TOKENS_TOTAL:
-        raise HTTPException(status_code=503, detail="Sentinel is watching as many tokens as it can right now. Please try again later.")
+        raise HTTPException(status_code=503, detail="Seethru is watching as many tokens as it can right now. Please try again later.")
     scored = check(ref.chain, ref.address)
     if scored is None:
-        raise HTTPException(status_code=422, detail="Sentinel got no data for that contract, so there is nothing to compare later checks with.")
+        raise HTTPException(status_code=422, detail="Seethru got no data for that contract, so there is nothing to compare later checks with.")
     snap = json.dumps(snapshot(scored))
     label = clean_text(scored.get("ticker"), max_len=24).lstrip("$") or f"{ref.address[:6]}...{ref.address[-4:]}"
     now = time.time()

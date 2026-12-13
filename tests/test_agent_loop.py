@@ -52,7 +52,7 @@ def test_done_payload_contract(client, world, llm, agent_on):
     assert {"steps", "max_steps", "tool_calls", "tokens", "max_tokens", "elapsed_ms"} <= set(a["budget"])
     assert a["budget"]["tokens"] > 0 and a["budget"]["tool_calls"] == 2                  # tokens measured via track_usage
     # risk score / verification label are copied from the card by CODE, never from model prose
-    assert "risk score 0/100 (higher = riskier); verified" in done["answer"] and "Sentinel checks" in done["answer"]
+    assert "risk score 0/100 (higher = riskier); verified" in done["answer"] and "Seethru checks" in done["answer"]
     assert done["briefing"]["source"] in ("agent", "extractive") and done["stories"]
 
 
@@ -160,7 +160,7 @@ def test_fast_lane_with_llm_down_still_answers_deterministically(client, world, 
 def test_greeting_costs_nothing(client, world, llm, agent_on):
     _, ev = stream(client, "hello")
     done = done_of(ev)
-    assert llm.total_calls == 0 and done["agent"]["mode"] == "fast_lane" and "Sentinel" in done["answer"]
+    assert llm.total_calls == 0 and done["agent"]["mode"] == "fast_lane" and "Seethru" in done["answer"]
     assert world.orch_calls == [] and world.news_calls == []
 
 

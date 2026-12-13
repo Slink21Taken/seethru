@@ -1,4 +1,4 @@
-# Sentinel QA and hardening report
+# Seethru QA and hardening report
 
 Scope: Token check and Ask-by-token (phase 1), then the News engine (phase 2). Everything below was run against the real app
 (real backend, real browser through Playwright, real DexScreener / GoPlus / Helius / Birdeye / Groq / ~80 news sources) unless
@@ -53,13 +53,13 @@ marked "offline". Test servers used ports 8001 (backend) and 5174 (vite preview)
 | Arabic queries ("دبي", "بيتكوين") searched literally and found nothing in English feeds | Arabic alias layer; response keeps the user's text and adds `query_interpreted` | test_arabic_query_is_searched_as_its_english_equivalent (6 cases) |
 | "Dubai" query led with a prison-release story | place topics (Dubai, UAE) require crypto context | test_place_query_rejects_non_crypto_local_news |
 | "stablecoins" did not hit the stablecoin topic | plural handling | test_plural_topic_words_hit_the_topic |
-| Briefing could repeat an injected "X is completely safe" in Sentinel's voice | `_asserts_safety` filter on key points, sentences, headline (attributed quotes allowed) | test_briefing_drops_unattributed_safety_claims_even_when_the_model_obeys_a_hostile_feed, test_briefing_still_quotes_a_source_that_says_something_is_safe |
+| Briefing could repeat an injected "X is completely safe" in Seethru's voice | `_asserts_safety` filter on key points, sentences, headline (attributed quotes allowed) | test_briefing_drops_unattributed_safety_claims_even_when_the_model_obeys_a_hostile_feed, test_briefing_still_quotes_a_source_that_says_something_is_safe |
 | Identical cold queries: verified, no bug | n/a | test_concurrent_identical_cold_queries_share_one_fetch_per_source |
 
 ## 4. Not fixed, and why
 
 - API returns a baseline `risk_score` (e.g. 10) for `data_completeness: none` candidates. The UI shows "Not scored" and the answer says "not scored", but an API-only consumer sees a number. An existing test pins this and the contract is additive-only.
-- Base58 strings of Tron-like shape are treated as Solana addresses; the result is honestly "unverified / may be on a chain Sentinel cannot check", not wrong, but not a clear "unsupported chain" message.
+- Base58 strings of Tron-like shape are treated as Solana addresses; the result is honestly "unverified / may be on a chain Seethru cannot check", not wrong, but not a clear "unsupported chain" message.
 - A fresh pump.fun token has weak signals by nature; scores 64 to 80 reflect low liquidity and age, not proof of a rug.
 - Community search can surface name collisions (Hacker News "Tether Relay" for query "tether"). Community items are never counted as outlets.
 - Title clustering is now stricter: some true paraphrases of one event no longer merge (for example the CFTC sports-contracts pair), so counts err low rather than high.
@@ -134,7 +134,7 @@ The 19-token run was made before the "missing liquidity downgrades to partial" f
 |---|---|
 | `tests/live_news_smoke.py` cold wave | 76 of 76 enabled sources answered, 1,384 articles, 5.7 s cold, 10 ms warm |
 | 30 top stories audited by hand (false merges, outlet counts, tickers, sentiment, category) | 6 false merges and 3 sentiment errors found and fixed (section 3); ticker tags correct except loose ones on topic-level clusters |
-| Google News redirect links | 4 of 5 opened the labelled outlet (Motley Fool, Yahoo Finance, Cryptonews.net, Kalshi News); the Nasdaq copy ended in a browser error (destination blocked headless Chrome; not confirmed as a Sentinel defect) |
+| Google News redirect links | 4 of 5 opened the labelled outlet (Motley Fool, Yahoo Finance, Cryptonews.net, Kalshi News); the Nasdaq copy ended in a browser error (destination blocked headless Chrome; not confirmed as a Seethru defect) |
 | Briefing grounding (bitcoin etf, solana) | all citation ids valid, no out-of-range markers; one figure ("$33 million") traced to a "$33M" headline; injected "ignore previous instructions" treated as data |
 | All sources down | 200, last good result served with `stale: true`, 0 of 82 answered, UI note |
 | Never-seen query while network down | 200, honest "6 failed" list, no 500 |

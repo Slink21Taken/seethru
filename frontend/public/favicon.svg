@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <title>Sentinel</title>
+  <title>Seethru</title>
   <rect width="64" height="64" rx="15" fill="#0a0b14"/>
-  <path d="M32 8.4 53.2 16.6v16.7c0 12.4-8.9 22.3-21.2 27C19.7 55.6 10.8 45.7 10.8 33.3V16.6L32 8.4Z" fill="#8b66ff"/>
-  <path d="M32 8.4 10.8 16.6v16.7c0 12.4 8.9 22.3 21.2 27V8.4Z" fill="#fff" fill-opacity="0.12"/>
-  <path d="M18.4 33.4c3.6-6.2 7.7-9.2 13.6-9.2s10 3 13.6 9.2c-3.6 6.2-7.7 9.2-13.6 9.2s-10-3-13.6-9.2Z" fill="#0a0b14"/>
-  <circle cx="32" cy="33.4" r="5.6" fill="#eeeffa"/>
-  <circle cx="32" cy="33.4" r="2.1" fill="#0a0b14"/>
+  <circle cx="32" cy="32" r="23" fill="#8b66ff"/>
+  <path d="M32 9a23 23 0 0 0 0 46V9Z" fill="#fff" fill-opacity="0.12"/>
+  <path d="M18.4 32c3.6-6.2 7.7-9.2 13.6-9.2s10 3 13.6 9.2c-3.6 6.2-7.7 9.2-13.6 9.2s-10-3-13.6-9.2Z" fill="#0a0b14"/>
+  <circle cx="32" cy="32" r="5.6" fill="#eeeffa"/>
+  <circle cx="32" cy="32" r="2.1" fill="#0a0b14"/>
 </svg>

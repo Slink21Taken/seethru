@@ -15,7 +15,7 @@ export default function FollowUpContext({ conversation, onClear, showHint }) {
     return (
       <p className="ag-ctx ag-ctx-hint">
         <AgentIcon name="reply" size={14} />
-        Tip: after an answer, ask a follow-up such as “compare it with BONK”. Sentinel remembers the last token for this tab.
+        Tip: after an answer, ask a follow-up such as “compare it with BONK”. Seethru remembers the last token for this tab.
       </p>
     )
   }

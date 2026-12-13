@@ -1,5 +1,5 @@
 """
-Build bench/tokens.csv: labelled tokens for the accuracy benchmark. Labels come from OTHER people's work, never from Sentinel
+Build bench/tokens.csv: labelled tokens for the accuracy benchmark. Labels come from OTHER people's work, never from Seethru
 or from the providers it queries.
 
   scam            Sun et al., "SoK: Comprehensive Analysis of Rug Pull Causes, Datasets, and Detection Tools" (arXiv 2403.16082),

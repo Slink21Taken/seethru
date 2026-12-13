@@ -1,4 +1,4 @@
-# Sentinel accuracy benchmark (test split)
+# Seethru accuracy benchmark (test split)
 
 Run 2026-12-12 18:10 UTC with live data, once, with the rules frozen beforehand. Flagged = score above 35 ("Elevated" and worse).
 
@@ -51,4 +51,4 @@ Run 2026-12-12 18:10 UTC with live data, once, with the rules frozen beforehand.
 - Scam labels: Sun et al. (arXiv 2403.16082), Ethereum and BSC incidents from 2020 to 2023. Most of these tokens no longer trade.
 - Drained labels: SolRPDS (CC BY 4.0), Solana pools of 2024 that were emptied within three days. Suspected, not proven, rug pulls.
 - Established = listed on CoinGecko with a supported contract. It is not a claim that they carry no risk.
-- Scores are live, so a later run can differ. GoPlus may know some of these scams already; its flags are one of Sentinel's inputs.
+- Scores are live, so a later run can differ. GoPlus may know some of these scams already; its flags are one of Seethru's inputs.

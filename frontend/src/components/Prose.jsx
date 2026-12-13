@@ -1,4 +1,4 @@
-// Markdown renderer with Sentinel typography. Use anywhere LLM / backend
+// Markdown renderer with Seethru typography. Use anywhere LLM / backend
 // markdown is shown (answers, briefing summaries). Links open in a new tab and
 // only http(s) hrefs are rendered as links; tables scroll instead of
 // overflowing the layout.

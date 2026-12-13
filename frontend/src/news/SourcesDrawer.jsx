@@ -83,7 +83,7 @@ export default function SourcesDrawer({ open, onClose, coverage, sources, status
               <h2 className="nv-drawer-title" id="nv-drawer-title">
                 Sources &amp; coverage
               </h2>
-              <p className="nv-quiet">Every outlet Sentinel checks, and what happened the last time.</p>
+              <p className="nv-quiet">Every outlet Seethru checks, and what happened the last time.</p>
             </div>
             <button type="button" className="nv-icon-btn" onClick={onClose} aria-label="Close sources panel">
               <CloseIcon width={18} height={18} />

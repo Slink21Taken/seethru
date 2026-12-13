@@ -105,14 +105,14 @@ Assumed: "Create AI Agents Championship", Dubai Chamber of Digital Economy. CONF
 3. P0 - WRONG RESULTS
 ================================================================================
 [x] Sell pressure, liquidity and volume are now summed over all sampled pools. BONK went from 20 to about 5.
-[x] CORRECTION to the first audit: WIF's 65 was only partly the pool problem. Sentinel also called the real WIF
+[x] CORRECTION to the first audit: WIF's 65 was only partly the pool problem. Seethru also called the real WIF
     "likely a clone" (+35) because the rule needed 10x the next token's volume and it had 7.9x. Fixed; WIF is now 3.
 [x] Sell/buy tax, closed source, hidden owner and similar owner powers are scored.
 [x] Honeypot, sell tax of 50% or more, non-transferable or frozen-by-default tokens score at least 90.
 [x] Agent cache key includes the conversation, so answers no longer leak between users.
 [x] Arabic questions get Arabic answers; safety, advice and prompt-injection filters understand Arabic.
 [x] Junk pools can no longer raise the score of a token with deep liquidity.
-[x] FOUND WHILE FIXING: GoPlus answers "too many requests" with HTTP 200. Sentinel read that as "no data for this
+[x] FOUND WHILE FIXING: GoPlus answers "too many requests" with HTTP 200. Seethru read that as "no data for this
     token" and cached it, so honeypot checks silently went blind under load. Now reported as an outage.
 [x] A blacklist function nobody can call any more (ownership renounced) is no longer charged. PEPE is now 0.
 

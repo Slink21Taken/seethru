@@ -1,4 +1,4 @@
-// "Watch" toggle on a token card: Sentinel keeps re-checking the token and raises an alert when something gets worse.
+// "Watch" toggle on a token card: Seethru keeps re-checking the token and raises an alert when something gets worse.
 
 import Icon from '../components/Icon'
 import { addToken, isWatched, removeToken, tokenId, useWatch } from './watchStore'

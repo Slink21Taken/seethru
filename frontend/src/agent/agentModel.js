@@ -856,7 +856,7 @@ function finish(state, data, at) {
 function connectionLost(state, data, at) {
   const status = finite(data?.status)
   const retryAfter = nonNeg(data?.retryAfter)
-  const message = cleanText(data?.message, 240) || 'The connection to Sentinel was lost.'
+  const message = cleanText(data?.message, 240) || 'The connection to Seethru was lost.'
   let kind = data?.kind === 'rate_limit' || status === 429 ? 'rate_limit' : data?.kind === 'busy' || status === 503 ? 'busy' : null
   if (!kind && (status === 404 || status === 405 || status === 501 || data?.kind === 'unexpected')) kind = 'unavailable'
   const content = hasContent(state)

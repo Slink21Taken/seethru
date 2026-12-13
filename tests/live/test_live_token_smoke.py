@@ -30,7 +30,7 @@ def _server_up():
     try:
         requests.get(f"{BASE}/health", timeout=3).raise_for_status()
     except Exception:
-        pytest.skip(f"no Sentinel backend reachable at {BASE}")
+        pytest.skip(f"no Seethru backend reachable at {BASE}")
 
 
 def scan(query, mode="token"):

@@ -22,7 +22,7 @@ const MODE_COPY = {
     eyebrow: 'Token verification',
     heading: 'Is it the real token, and can holders sell it?',
     lede:
-      'Paste a contract address (Solana or an EVM chain such as Ethereum, Base or BNB Chain), a DexScreener link or a ticker. Sentinel reads the market, the contract’s rules, owner powers and holders, tests whether real holders can sell, and flags copies of better-known tokens. Fixed rules set the 0 to 100 score, and every point shows its reason.',
+      'Paste a contract address (Solana or an EVM chain such as Ethereum, Base or BNB Chain), a DexScreener link or a ticker. Seethru reads the market, the contract’s rules, owner powers and holders, tests whether real holders can sell, and flags copies of better-known tokens. Fixed rules set the 0 to 100 score, and every point shows its reason.',
     placeholder: 'Contract address, link or ticker, e.g. BONK',
     action: 'Verify',
     working: 'Verifying…',
@@ -41,14 +41,14 @@ const MODE_COPY = {
         text: 'what do you know about POPCAT',
       },
     ],
-    zero: 'No token matched that input. Try the full contract address, or the exact ticker. Sentinel will not guess.',
+    zero: 'No token matched that input. Try the full contract address, or the exact ticker. Seethru will not guess.',
     help: 'Tip: paste the full contract address to check one exact token. Tickers are shared by many clones.',
   },
   general: {
-    eyebrow: 'Ask Sentinel',
+    eyebrow: 'Ask Seethru',
     heading: 'A second opinion before you trust a token or a headline.',
     lede:
-      'Ask about a token, a company or a crypto story, in English or Arabic. Sentinel decides which checks to run, runs them, and answers with a source behind each claim. It never calls anything safe.',
+      'Ask about a token, a company or a crypto story, in English or Arabic. Seethru decides which checks to run, runs them, and answers with a source behind each claim. It never calls anything safe.',
     placeholder: 'Ask about a token, address or story',
     action: 'Ask',
     working: 'Working…',
@@ -439,7 +439,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
                   </li>
                 ))}
               </ul>
-              <ul className="pillars" aria-label="What Sentinel checks">
+              <ul className="pillars" aria-label="What Seethru checks">
                 {PILLARS.map((p) => (
                   <li key={p.label} className="pillar">
                     <Icon name={p.icon} size={18} />
@@ -497,7 +497,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
                   <header className="answer-head">
                     <span className="answer-badge">
                       <Icon name={noCandidates ? 'info' : 'sparkle'} size={14} />
-                      {noCandidates ? 'Sentinel' : result?.summary_source === 'deterministic' ? 'Data summary' : 'AI summary'}
+                      {noCandidates ? 'Seethru' : result?.summary_source === 'deterministic' ? 'Data summary' : 'AI summary'}
                     </span>
                     <span className="answer-note">
                       {noCandidates

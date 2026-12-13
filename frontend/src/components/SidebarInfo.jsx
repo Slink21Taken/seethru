@@ -1,4 +1,4 @@
-// Static sidebar panels explaining what Sentinel actually does. Not navigation:
+// Static sidebar panels explaining what Seethru actually does. Not navigation:
 // they fill the sidebar with the real pitch and the real data sources.
 import Icon from './Icon'
 

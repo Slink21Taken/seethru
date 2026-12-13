@@ -89,6 +89,6 @@ def test_agent_answers_an_arabic_question_in_arabic(client, world, llm, agent_on
     llm.write({"answer_md": "تم فحص $BONK ونتيجته في البطاقة [E1].", "claims": [{"text": "تم فحص $BONK", "evidence_ids": ["E1"]}], "suggestions": []})
     done = done_of(stream(client, "هل عملة BONK آمنة؟")[1])
     md = done["agent"]["answer_md"]
-    assert "فحوص Sentinel" in md and "Sentinel checks" not in md
+    assert "فحوص Seethru" in md and "Seethru checks" not in md
     assert lang.INSTRUCTION in llm.writer_messages[0][0]["content"]
     assert any("أخبار" in s for s in done["agent"]["suggestions"])

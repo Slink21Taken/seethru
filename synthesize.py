@@ -61,7 +61,7 @@ conversational answer.
 
 Rules you must follow:
 1. Every candidate has a "data_completeness" field: "complete", "partial", or "none". \
-NEVER call any candidate "safe" -- Sentinel only reports "verified" (every check returned \
+NEVER call any candidate "safe" -- Seethru only reports "verified" (every check returned \
 data) or "unverified"/"partially verified". NEVER use "clean", "looks good", "legit", \
 "trustworthy" or similar UNLESS data_completeness is "complete", and even then say only \
 what the checks found. If it is "partial" or "none", you MUST say the data is \
@@ -98,7 +98,7 @@ transactions, not a calendar window -- so older creator activity beyond that tra
 is not covered). Present it as "other tokens from this creator look abandoned" or similar, not \
 as "the creator is a confirmed scammer."
 9. If a candidate has "recognised_asset", say it is a recognised issuer-backed stablecoin whose issuer \
-holds mint/freeze authority by design, and that Sentinel does not assess issuer, reserve or de-peg risk.
+holds mint/freeze authority by design, and that Seethru does not assess issuer, reserve or de-peg risk.
 10. A token's own name or ticker may contain words such as "Safe" -- that is just its name, never an \
 assessment. Never describe any token as "no risk", "low risk" (unless data_completeness is "complete"), \
 "risk-free" or "safe"; describe what the checks found and whether the data is verified.
@@ -168,11 +168,11 @@ def _format_candidate_for_prompt(scored_candidate: dict[str, Any]) -> dict[str, 
         # "10/100" next to it reads as "low risk". There is nothing to score.
         risk_score = None
         unverified_note = ("No source returned data for this token (no DEX listing found). It may not exist, may not "
-                           "trade yet, or may be on a chain Sentinel cannot check. State plainly that it is UNVERIFIED "
+                           "trade yet, or may be on a chain Seethru cannot check. State plainly that it is UNVERIFIED "
                            "and has NO score.")
 
     if score.get("no_market"):
-        unverified_note = ("No live market was found on any exchange Sentinel tracks, so there is NO score and there may be nowhere to "
+        unverified_note = ("No live market was found on any exchange Seethru tracks, so there is NO score and there may be nowhere to "
                            "sell it. Say that plainly; it does not mean low risk.")
 
     out = {
@@ -275,7 +275,7 @@ def check_for_scale_violations(synthesis_text: str) -> list[str]:
 
 
 # Affirmative "this is fine" language. Two tiers:
-#  - HARD: words Sentinel must never use about ANY token, verified or not
+#  - HARD: words Seethru must never use about ANY token, verified or not
 #    ("safe", "risk-free", "rug-proof", "guaranteed"). The product only ever
 #    says verified / unverified.
 #  - SOFT: words that are acceptable only for data_completeness == "complete"
@@ -374,7 +374,7 @@ def check_for_safe_claims(synthesis_text: str) -> list[str]:
     words = sorted({m.group(0).lower() for m in hits})
     return [
         "possible safety claim: output uses " + ", ".join(f"'{w}'" for w in words) +
-        " -- Sentinel never certifies a token as safe, only verified/unverified"
+        " -- Seethru never certifies a token as safe, only verified/unverified"
     ]
 
 
@@ -417,8 +417,8 @@ def check_for_completeness_violations(
 
 
 SAFETY_NOTE = (
-    "\n\n> Sentinel note: a risk score or a verification result is not a safety guarantee. "
-    "Sentinel only reports what its checks found (verified / unverified), never that a token is safe."
+    "\n\n> Seethru note: a risk score or a verification result is not a safety guarantee. "
+    "Seethru only reports what its checks found (verified / unverified), never that a token is safe."
 )
 
 
@@ -507,7 +507,7 @@ def deterministic_answer(user_query: str, scored_candidates: list[dict[str, Any]
         if rs is None or (completeness == "none" and c.get("claim_type") == "contract_address"):
             head += " -- not scored; no live market was found, so there may be nowhere to sell it." if score.get("no_market") else f" -- not scored; {status}."
             if completeness == "none":
-                head += " It may not exist, may not trade on a DEX yet, or may be on a chain Sentinel cannot check."
+                head += " It may not exist, may not trade on a DEX yet, or may be on a chain Seethru cannot check."
         else:
             head += f" -- risk score {rs}/100 (higher = riskier); {status}."
         lines.append(head)
@@ -638,7 +638,7 @@ def synthesize(
         # Replace the model's prose with the data-only summary (it cannot say it), and say why.
         answer = deterministic_answer(user_query, scored_candidates)
         source = "deterministic"
-        new_warnings.append("The AI summary used wording Sentinel does not allow (a safety claim for data that is "
+        new_warnings.append("The AI summary used wording Seethru does not allow (a safety claim for data that is "
                             "not fully verified); showing a summary generated directly from the verification data instead.")
     warnings += new_warnings
     if any("safety" in w or "completeness" in w for w in new_warnings):

@@ -1,6 +1,6 @@
 """Coin / entity alias tables, ticker extraction and query expansion.
 
-Part of the Sentinel news engine (see API_CONTRACT.md section 1).
+Part of the Seethru news engine (see API_CONTRACT.md section 1).
 
 Design notes
 ------------

@@ -10,7 +10,7 @@ the normal pipeline once (DexScreener path, with GoPlus / Helius / sell test), a
 Birdeye's records. Everything is saved to bench/market_fallback_raw.json.
 
 report: score each token four ways from the SAME contract data, changing only the market source:
-    dexscreener      what Sentinel does today (the reference)
+    dexscreener      what Seethru does today (the reference)
     merged           GeckoTerminal + Birdeye, as orchestrate.py does when DexScreener fails
     geckoterminal    GeckoTerminal alone (Birdeye down or no key)
     birdeye          Birdeye alone (GeckoTerminal rate-limited)

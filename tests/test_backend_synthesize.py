@@ -93,7 +93,7 @@ def test_deterministic_answer_uses_verified_vocabulary_and_no_safe_words():
 
 def test_violating_model_output_gets_warning_and_note():
     out = syn.synthesize("q", [_c()], llm_call_fn=lambda m: "BONK is safe, go ahead.")
-    assert out["warnings"] and "Sentinel note" in out["answer"]
+    assert out["warnings"] and "Seethru note" in out["answer"]
 
 
 def test_prompt_is_bounded_and_drops_events():

@@ -47,7 +47,7 @@ def test_generic_user_agent_and_timeouts(monkeypatch):
     s = use(monkeypatch, FakeSession(FakeResp(200, b"ok")))
     assert nf.http_get("https://a.test/feed", timeout=6, max_bytes=1000) == b"ok"
     assert s.calls[0][1]["timeout"] == (3.05, 6) and s.calls[0][1]["stream"] is True
-    assert nf.USER_AGENT == "Sentinel/1.0 (news aggregator)"
+    assert nf.USER_AGENT == "Seethru/1.0 (news aggregator)"
 
 
 def test_response_size_cap(monkeypatch):

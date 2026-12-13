@@ -1,4 +1,4 @@
-# Sentinel API -- RUNTIME dependencies only (what Render installs).
+# Seethru API -- RUNTIME dependencies only (what Render installs).
 # Exact versions the offline suite (800+ tests) was developed and run against
 # (Python 3.12). Transitive deps are left to the resolver; bump deliberately and
 # re-run `pytest` + bench/run_bench.py before deploying.

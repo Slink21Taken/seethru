@@ -220,7 +220,7 @@ export default function NewsView() {
 
               {state.data?.stats?.windowWidened && state.data.windowHours > h && (
                 <p className="nv-quiet nv-widened" role="status">
-                  Only a few stories matched in the last {formatWindow(h)}, so Sentinel widened this search to the last{' '}
+                  Only a few stories matched in the last {formatWindow(h)}, so Seethru widened this search to the last{' '}
                   {formatWindow(state.data.windowHours)}.
                 </p>
               )}

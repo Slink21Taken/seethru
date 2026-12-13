@@ -527,8 +527,8 @@ def _run_uae_licence(args: UaeLicenceArgs) -> ToolOutcome:
             lines.append(f"{ref(rid)} {text}")
         summaries.append(f"{name}: " + {"listed": "on VARA's register", "warned": "on VARA's unlicensed list", "not_found": "not found on VARA's register",
                                          "not_checked": "not checked (live lookup is off)"}.get(status, "register unavailable"))
-    for reg in uae_register.OFFICIAL_REGISTERS[2:]:          # the regulators Sentinel does not read
-        rid = sink.add("tool_status", "check_uae_licence", f"Sentinel did not look at the {reg['name']}, so there is no finding either way from it.", url=reg["url"])
+    for reg in uae_register.OFFICIAL_REGISTERS[2:]:          # the regulators Seethru does not read
+        rid = sink.add("tool_status", "check_uae_licence", f"Seethru did not look at the {reg['name']}, so there is no finding either way from it.", url=reg["url"])
         lines.append(f"{ref(rid)} not checked: {reg['name']}")
     ok = failed < len(args.companies)
     return ToolOutcome(ok=ok, observation="\n".join(lines), evidence=sink.rows, summary=" · ".join(summaries),

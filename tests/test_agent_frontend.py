@@ -583,7 +583,7 @@ out.html = (await collect((cb) => A.streamAgent({ query: 'x' }, cb))).events
 console.log(JSON.stringify(out))""")
     assert [e[0] for e in res["closed"]] == ["agent_step", "connection-error"] and res["closed"][1][1]["kind"] == "closed"
     assert "agent finished" in res["closed"][1][1]["message"]
-    assert res["network"] == [["connection-error", {"message": "Could not reach the Sentinel service. Check your connection (or that the server is running) and try again.", "kind": "network"}]]
+    assert res["network"] == [["connection-error", {"message": "Could not reach the Seethru service. Check your connection (or that the server is running) and try again.", "kind": "network"}]]
     assert res["html"][0][1]["kind"] == "unexpected"  # an SPA host answering with index.html is "no agent here", not a stream
 
 

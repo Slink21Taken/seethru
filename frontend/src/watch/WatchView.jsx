@@ -1,4 +1,4 @@
-// The Watchlist page: saved tokens, the alerts Sentinel raised about them, and where alerts are delivered.
+// The Watchlist page: saved tokens, the alerts Seethru raised about them, and where alerts are delivered.
 
 import { useEffect } from 'react'
 import Icon from '../components/Icon'

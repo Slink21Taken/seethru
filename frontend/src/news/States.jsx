@@ -87,7 +87,7 @@ export function ErrorPanel({ error, onRetry }) {
   return (
     <div className="nv-error" role="alert">
       {offline ? <WifiOffIcon width={28} height={28} className="nv-error-icon" /> : <AlertIcon width={28} height={28} className="nv-error-icon" />}
-      <h3 className="nv-empty-title">{offline ? 'Couldn’t reach the Sentinel backend' : 'The news service had a problem'}</h3>
+      <h3 className="nv-empty-title">{offline ? 'Couldn’t reach the Seethru backend' : 'The news service had a problem'}</h3>
       <p className="nv-empty-text">
         {error?.message || 'Something went wrong while loading the briefing.'} Nothing here has been made up to fill the gap. Check that the
         backend is running, then try again.

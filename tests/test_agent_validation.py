@@ -78,7 +78,7 @@ def test_safety_claims_are_rejected(text):
 
 
 def test_negated_and_attributed_safety_wording_is_not_an_assertion():
-    assert check(reply("Sentinel does not call WIF safe; its data is partially verified [E1].")).ok
+    assert check(reply("Seethru does not call WIF safe; its data is partially verified [E1].")).ok
     assert check(reply("WIF cannot be called safe because its data is incomplete [E1].")).ok
 
 
@@ -186,7 +186,7 @@ def test_two_bad_outputs_fall_back_to_deterministic_composition(client, world, l
     a = done["agent"]
     assert llm.writer_calls == 2 and a["fallback"] == "validation" and a["confidence"] is None and a["mode"] == "agent"
     assert done["summary_source"] == "deterministic" and "E99" not in done["answer"]
-    assert "risk score 0/100" in done["answer"] and "failed Sentinel's validation" in " ".join(done["warnings"])
+    assert "risk score 0/100" in done["answer"] and "failed Seethru's validation" in " ".join(done["warnings"])
     assert not v.safety_problems(done["answer"], done["candidates"])
 
 

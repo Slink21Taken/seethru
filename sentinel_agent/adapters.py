@@ -388,12 +388,12 @@ def evidence_from_candidate(sink: RowSink, c: dict) -> tuple[list[str], str]:
             break
 
     if unscored and score.get("no_market"):
-        text = (f"{label}{where}: not scored; no live market was found on any exchange Sentinel tracks, so there may be nowhere to sell it. "
+        text = (f"{label}{where}: not scored; no live market was found on any exchange Seethru tracks, so there may be nowhere to sell it. "
                 f"That is not the same as low risk.")
         digest = f"{label}{where}: not scored, no live market found"
     elif unscored:
         text = (f"{label}{where}: not scored; {VERIFICATION_PHRASE['none']}. It may not exist, may not trade on a DEX yet, "
-                f"or may be on a chain Sentinel cannot check.")
+                f"or may be on a chain Seethru cannot check.")
         digest = f"{label}{where}: not scored, unverified (no data)"
     else:
         text = f"{label}{where}: risk score {rs}/100 (higher = riskier); {VERIFICATION_PHRASE.get(completeness, 'unverified')}."

@@ -195,7 +195,7 @@ export function useNewsBriefing() {
           if (!live() || err?.name === 'AbortError') return
           const message = err?.status
             ? `The backend answered HTTP ${err.status}.`
-            : streamMessage || 'Could not reach the Sentinel backend.'
+            : streamMessage || 'Could not reach the Seethru backend.'
           dispatch({ type: 'fatal', runId, message, status: err?.status })
         })
     }

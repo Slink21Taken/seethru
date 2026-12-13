@@ -38,7 +38,7 @@ OFFICIAL_REGISTERS = [
     {"id": "adgm", "name": "ADGM FSRA public register (Abu Dhabi Global Market)", "url": "https://www.adgm.com/public-registers/fsra"},
     {"id": "dfsa", "name": "DFSA public register (DIFC)", "url": "https://www.dfsa.ae/public-register/firms"},
 ]
-_USER_AGENT = "Sentinel/1.0 (licence lookup)"
+_USER_AGENT = "Seethru/1.0 (licence lookup)"
 _TIMEOUT_SECONDS = 15
 _MAX_BYTES = 4_000_000
 _MIN_REGISTER_ROWS = 10           # fewer means the page layout changed: an outage, never "nobody is licensed"

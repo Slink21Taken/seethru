@@ -117,7 +117,7 @@ def test_greeting_in_ask_mode_gets_a_welcome_not_a_news_search(client, sse, pipe
     """Live: 'hello' returned a news briefing about Celine Dion's 'Hello London' tagline."""
     _, done = go(client, sse, "/query/stream", q)
     assert done["ok"] is True and done["candidates"] == []
-    assert "Sentinel" in done["answer"] and "contract address" in done["answer"] and "stories" not in done
+    assert "Seethru" in done["answer"] and "contract address" in done["answer"] and "stories" not in done
 
 
 def test_greeting_in_token_mode_does_not_search_dexscreener_for_the_word_hello(client, sse, pipe):

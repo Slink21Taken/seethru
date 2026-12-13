@@ -312,8 +312,8 @@ def test_violating_llm_answer_is_replaced_by_the_data_only_summary():
     assert out["summary_source"] == "deterministic"
     assert "no-risk" not in out["answer"].lower() and "no‑risk" not in out["answer"]
     assert "is safe, a verified" not in out["answer"]
-    assert any("wording Sentinel does not allow" in w for w in out["warnings"])
-    assert "Sentinel note" in out["answer"]
+    assert any("wording Seethru does not allow" in w for w in out["warnings"])
+    assert "Seethru note" in out["answer"]
 
 
 def test_token_named_safe_something_is_not_a_false_positive():

@@ -1,5 +1,5 @@
 """
-Accuracy benchmark: run Sentinel's real verification pipeline (live providers, no LLM) over bench/tokens.csv.
+Accuracy benchmark: run Seethru's real verification pipeline (live providers, no LLM) over bench/tokens.csv.
 
     python bench/run_bench.py --split test          # ~15 minutes: GoPlus allows about 10 keyless calls a minute
 
@@ -43,7 +43,7 @@ def healthy_market() -> dict:
 def evaluate(row: dict) -> dict:
     cand = {"claim_type": "contract_address", "ticker": None, "contract_address": row["address"], "chain": normalize_chain(row["chain"]),
             "summary": "benchmark", "source": "bench"}
-    for _ in range(4):           # a rate-limited check says nothing about Sentinel's accuracy: wait and ask again
+    for _ in range(4):           # a rate-limited check says nothing about Seethru's accuracy: wait and ask again
         result = orchestrate_candidate(cand, helius_api_key=os.environ.get("HELIUS_API_KEY")).to_dict()
         if all(t["status"] == "ok" for t in result["tool_results"].values()):
             break
@@ -81,7 +81,7 @@ def report(rows: list[dict], split: str) -> str:
     cleared = [r for r in good if r["sell_test"] in ("blocked", "sellable", "mixed")]
     big = [r for r in good if int(r["source"].split()[-1]) <= 250]
     lines = [
-        f"# Sentinel accuracy benchmark ({split} split)", "",
+        f"# Seethru accuracy benchmark ({split} split)", "",
         f"Run {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC with live data. Flagged = score above {FLAG_ABOVE} (\"Elevated\" and worse).", "",
         "| Question | Result |", "|---|---|",
         f"| Reported scams flagged (Ethereum, BSC) | {rate(sum(map(flagged, by['scam'])), len(by['scam']))} |",
@@ -102,7 +102,7 @@ def report(rows: list[dict], split: str) -> str:
               "- Scam labels: Sun et al. (arXiv 2403.16082), Ethereum and BSC incidents from 2020 to 2023. Most of these tokens no longer trade.",
               "- Drained labels: SolRPDS (CC BY 4.0), Solana pools of 2024 that were emptied within three days. Suspected, not proven, rug pulls.",
               "- Established = listed on CoinGecko with a supported contract. It is not a claim that they carry no risk.",
-              "- Scores are live, so a later run can differ. GoPlus may know some of these scams already; its flags are one of Sentinel's inputs."]
+              "- Scores are live, so a later run can differ. GoPlus may know some of these scams already; its flags are one of Seethru's inputs."]
     return "\n".join(lines) + "\n"
 
 

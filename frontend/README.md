@@ -1,4 +1,4 @@
-# Sentinel website
+# Seethru website
 
 React 19 + Vite. No UI library; design tokens live in `src/tokens.css`.
 

@@ -13,7 +13,7 @@ This is a deliberately tiny, auditable allow-list keyed by (chain, address);
 it only changes how three signals are *interpreted* (authority held by issuer,
 trade-direction pressure, young-pair noise) and always says so in the reasons.
 It is NOT a safety certificate: issuer, reserve and de-peg risk are outside
-what Sentinel checks, and the reasons say that too.
+what Seethru checks, and the reasons say that too.
 """
 
 from __future__ import annotations

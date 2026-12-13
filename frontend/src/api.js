@@ -80,7 +80,7 @@ export function streamQuery(mode, query, onEvent) {
     // Native EventSource error (connection lost, server unreachable) --
     // distinct from a backend-emitted "error" event, which arrives as
     // structured JSON above. This is the raw-network-failure case.
-    onEvent('connection-error', { message: 'Could not reach the Sentinel service. Check your connection (or that the server is running) and try again.' })
+    onEvent('connection-error', { message: 'Could not reach the Seethru service. Check your connection (or that the server is running) and try again.' })
     finish()
   }
 
@@ -398,7 +398,7 @@ export function streamAgent(body, onEvent) {
       friendlyHttp: true,
       idleMs: 60_000,
       unfinishedMessage: 'The connection closed before the agent finished.',
-      unreachableMessage: 'Could not reach the Sentinel service. Check your connection (or that the server is running) and try again.',
+      unreachableMessage: 'Could not reach the Seethru service. Check your connection (or that the server is running) and try again.',
     },
     onEvent,
   )
@@ -426,7 +426,7 @@ export async function watchRequest(path, key, { method = 'GET', body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new Error('Could not reach the Sentinel service. Check your connection and try again.')
+    throw new Error('Could not reach the Seethru service. Check your connection and try again.')
   }
   if (!res.ok) {
     const { detail } = await readHttpFailure(res)

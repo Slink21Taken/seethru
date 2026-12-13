@@ -57,7 +57,7 @@ const TOOL_ROLES = {
   helius: 'On-chain authorities',
   goplus: 'Contract security',
   goplus_solana: 'Holders and liquidity lock',
-  sell_test: 'Sentinel simulates a sale with real holders',
+  sell_test: 'Seethru simulates a sale with real holders',
   birdeye_meme_info: 'Launch info',
   solscan_creator_history: 'Deployer history',
   cryptopanic: 'Outlet cross-check',
@@ -232,21 +232,21 @@ function verdictFor(score) {
     return {
       band: 'unscored',
       title: 'No live market found',
-      sub: 'This token is not trading on any exchange Sentinel tracks, so there may be nowhere to sell it. There is no score, and “no score” is not “no risk”.',
+      sub: 'This token is not trading on any exchange Seethru tracks, so there may be nowhere to sell it. There is no score, and “no score” is not “no risk”.',
     }
   }
   if (value == null || bucket === 'unscored' || bucket === 'informational') {
     return {
       band: 'unscored',
       title: bucket === 'informational' ? 'News item, not a token risk assessment' : 'Not scored',
-      sub: 'Sentinel only scores claims it can verify against data.',
+      sub: 'Seethru only scores claims it can verify against data.',
     }
   }
   if (completeness === 'none') {
     return {
       band: 'unscored',
       title: 'Unverified',
-      sub: 'No source returned data about this token (no DEX listing found). It may not exist, may not trade yet, or may be on a chain Sentinel cannot check. There is no score, and “no data” is not “no risk”.',
+      sub: 'No source returned data about this token (no DEX listing found). It may not exist, may not trade yet, or may be on a chain Seethru cannot check. There is no score, and “no data” is not “no risk”.',
     }
   }
   const band = riskBand(value)

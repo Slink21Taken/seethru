@@ -1,5 +1,5 @@
 """
-Shared pytest fixtures for the Sentinel backend suite.
+Shared pytest fixtures for the Seethru backend suite.
 
 Guarantees (every test, automatically):
   * OFFLINE: any socket connection to a non-loopback host raises, so a test
