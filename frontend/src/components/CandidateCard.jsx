@@ -359,7 +359,7 @@ function MarketSnapshot({ dex }) {
               {key === 'liquidity_usd' ? 'Liquidity' : key === 'volume_h24' ? '24h volume' : key === 'market_cap' ? 'Market cap' : 'Price'}:{' '}
               {Object.entries(values)
                 .filter(([, v]) => v != null)
-                .map(([p, v]) => `${fmtUsdCompact(v)} (${PROVIDERS[p] ?? p})`)
+                .map(([p, v]) => `${key === 'price_usd' ? fmtPrice(v) : fmtUsdCompact(v)} (${PROVIDERS[p] ?? p})`)
                 .join(' vs ')}
               .
             </span>

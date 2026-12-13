@@ -104,6 +104,7 @@ claim_type handling:
 
 from __future__ import annotations
 
+import math
 import time as _time
 from dataclasses import dataclass, field
 from typing import Any
@@ -122,7 +123,19 @@ def label_for_provider(name: str | None) -> str:
 def _usd(value: float | None) -> str:
     if value is None:
         return "unknown"
-    return f"${value / 1e6:,.2f}M" if value >= 1e6 else f"${value:,.0f}"
+    if value >= 1e6:
+        return f"${value / 1e6:,.2f}M"
+    return f"${value:,.2f}" if value < 10 else f"${value:,.0f}"      # "$0.11", not "$0", for a drained pool
+
+
+def _price(value: float | None) -> str:
+    """A token price with enough digits to read: "$0.000042", "$0.00000000625" (a plain "$0" hid a 6,700x disagreement)."""
+    if value is None:
+        return "unknown"
+    if value >= 1 or value <= 0:
+        return f"${value:,.2f}"
+    digits = min(12, max(4, 2 - math.floor(math.log10(value))))
+    return f"${value:.{digits}f}".rstrip("0")
 
 # ---- Tunable weights / thresholds --------------------------------------------
 
@@ -585,7 +598,8 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
             dex_error = (tool_results.get("dexscreener") or {}).get("error") or "unavailable"
             reasons.append(f"DexScreener could not be reached ({dex_error}); market data below is from {provider} instead (neutral)")
             for key, values in (data.get("disagreements") or {}).items():
-                shown = ", ".join(f"{label_for_provider(n)} {_usd(v)}" for n, v in values.items() if v is not None)
+                fmt = _price if key == "price_usd" else _usd
+                shown = ", ".join(f"{label_for_provider(n)} {fmt(v)}" for n, v in values.items() if v is not None)
                 used = label_for_provider((data.get("field_sources") or {}).get(key))
                 reasons.append(f"the providers disagree on {key.replace('_usd', '').replace('_', ' ')} ({shown}); the score uses {used}'s figure (neutral)")
         if not data.get("found"):
@@ -605,7 +619,7 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
                 )
                 score += contrib
                 if round(contrib) > 0:
-                    reasons.append(f"low liquidity (${liquidity:,.0f}) (+{contrib:.0f})")
+                    reasons.append(f"low liquidity ({_usd(liquidity)}) (+{contrib:.0f})")
 
                 if liquidity < LIQUIDITY_NEAR_ZERO_USD:
                     score += WEIGHT_NEAR_ZERO_LIQUIDITY

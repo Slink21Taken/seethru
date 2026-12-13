@@ -3,12 +3,35 @@
 // only http(s) hrefs are rendered as links; tables scroll instead of
 // overflowing the layout.
 
+import { Children, Fragment } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import { safeHttpUrl, textDir } from './format'
 import './prose.css'
 
+// Models put "<br>" inside table cells (a GFM cell cannot hold a newline). Raw HTML stays off, so the tag would show as
+// text: turn it into a real line break inside cells only, without ever rendering HTML.
+const BR = /<br\s*\/?>/i
+
+function withBreaks(children) {
+  return Children.map(children, (child) => {
+    if (typeof child !== 'string' || !BR.test(child)) return child
+    return child.split(new RegExp(BR.source, 'gi')).map((part, i) => (
+      <Fragment key={i}>
+        {i > 0 && <br />}
+        {part}
+      </Fragment>
+    ))
+  })
+}
+
 const COMPONENTS = {
+  td({ children, style }) {
+    return <td style={style}>{withBreaks(children)}</td>
+  },
+  th({ children, style }) {
+    return <th style={style}>{withBreaks(children)}</th>
+  },
   a({ href, children }) {
     const safe = safeHttpUrl(href)
     if (!safe) return <span>{children}</span>

@@ -101,7 +101,13 @@ as "the creator is a confirmed scammer."
 holds mint/freeze authority by design, and that Sentinel does not assess issuer, reserve or de-peg risk.
 10. A token's own name or ticker may contain words such as "Safe" -- that is just its name, never an \
 assessment. Never describe any token as "no risk", "low risk" (unless data_completeness is "complete"), \
-"risk-free" or "safe"; describe what the checks found and whether the data is verified."""
+"risk-free" or "safe"; describe what the checks found and whether the data is verified.
+11. Format: plain markdown, never HTML (no <br>). The reader sees a full card per candidate below your answer, so pick \
+the facts that matter rather than repeating every figure. One candidate: two or three short paragraphs. Several: \
+exactly one bullet per candidate, highest risk first -- bold chain and shortened address (first 6 and last 4 \
+characters, e.g. AejoXu...pump), then score, verification and the one or two reasons that matter most, in one or two \
+sentences -- followed by ONE bottom line for the whole list. No per-candidate bottom lines, no headings, no tables. \
+Stay under 180 words."""
 
 
 def _drop_empty(value: Any) -> Any:
