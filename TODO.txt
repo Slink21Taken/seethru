@@ -181,7 +181,8 @@ SECOND AUDIT (done)
 ================================================================================
 [ ] P1 S  Remove the Solscan claim from the og:description in frontend/index.html. SidebarInfo.jsx itself
           says Solscan is not used. Also drop SOLSCAN_API_KEY from .env.example and /ready. [READ]
-[ ] P1 S  You undersell yourself: the UI says "20+ outlets" in 5+ places, but 83 sources are enabled. Use
+          (og:description fixed in the 2026-12-13 design pass; .env.example and /ready still to do.)
+[x] P1 S  You undersell yourself: the UI says "20+ outlets" in 5+ places, but 83 sources are enabled. Use
           the live number from /sources, worded as "80+ sources" (some are search feeds/APIs). [RAN]
 [ ] P1 S  og:image and twitter:image are relative paths; many sites then show no preview. Use the full
           https:// URL and add og:url + canonical. [READ]
@@ -202,12 +203,16 @@ Parked on purpose. The current design works; these would make it stronger. Agree
 [ ] P1 S  Token check with several results: show the real token large, the copies as a compact list under it.
 [ ] P1 M  Landing view: show one real example result, so a first-time visitor understands the product in five seconds.
 [ ] P1 S  Page titles are missing on the Watchlist and after a search; results start without a heading.
+          (Watchlist has a visible title since 2026-12-13; results after a search still start without one.)
 [ ] P2 M  Agent trace: a simple timeline a non-technical judge can follow during the demo.
-[ ] P2 S  Less competing for attention: ticker tape, glow effects and badges all sit above the answer.
+[x] P2 S  Less competing for attention: ticker tape, glow effects and badges all sit above the answer.
+          (2026-12-13: glows and gradients removed, top-bar pill removed, ticker shows market data only.)
 [ ] P2 M  Phone layout pass: card spacing, holder bars, long reasons.
 [ ] P2 S  Light theme and contrast check on the new holder, sell-test and alert elements.
 [ ] P2 M  Charts: score history, holder share, liquidity over time (needs stored history).
 [ ] P2 M  Matching look for site, pitch deck and demo video: logo, colours, type.
+          Site side done 2026-12-13: Source Serif 4 headings (as in the pitch document), Geist for UI, flat violet
+          logo (#8b66ff) on #0a0b14, new og-image. Use the same in the deck and video.
 
 
 ================================================================================

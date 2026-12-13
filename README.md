@@ -84,4 +84,4 @@ The false alarms are mostly tokens whose issuer keeps strong control or that a f
 ## Credits
 
 Scam labels in `bench/`: [Sun et al.](https://github.com/dianxiang-sun/rug_pull_dataset) (arXiv 2403.16082) and
-[SolRPDS](https://github.com/DeFiLabX/SolRPDS) (CC BY 4.0). Fonts: Geist and Bricolage Grotesque (SIL Open Font License, see `frontend/public/fonts/`).
+[SolRPDS](https://github.com/DeFiLabX/SolRPDS) (CC BY 4.0). Fonts: Geist and Source Serif 4 (SIL Open Font License, see `frontend/public/fonts/`).

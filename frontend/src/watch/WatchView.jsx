@@ -126,8 +126,7 @@ export default function WatchView({ onCheck }) {
   return (
     <div className="wt">
       <header>
-        <p className="eyebrow">Watchlist</p>
-        <h1 className="qp-title-compact">Sentinel keeps checking, so you do not have to.</h1>
+        <h1 className="wt-title text-display-sm">Watchlist</h1>
         <p className="wt-note">
           Saved tokens are re-checked about every {w.limits.interval_minutes} minutes. You get an alert when liquidity drains, the
           risk score jumps, an authority comes back or selling may be blocked. Each change is confirmed by a second check first.

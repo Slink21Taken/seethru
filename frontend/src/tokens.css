@@ -5,8 +5,13 @@
    may define a :root custom property (news.css keeps its own --nv-* aliases
    on .nv-root, built from these).
 
-   LOOK: "midnight ink" blue-black surfaces, electric-violet brand with cyan
-   as the secondary highlight, desert-gold used ONLY for the UAE & MENA lens.
+   LOOK: "midnight ink" blue-black surfaces, a flat violet for actions and
+   the brand mark, desert-gold used ONLY for the UAE & MENA lens. No gradient
+   text, no glows, no decorative washes: colour is solid and means something.
+   Cyan survives only as the keyboard focus ring.
+   TYPE: Source Serif 4 for page headings (the same serif as the pitch deck),
+   Geist for everything else. Geist Mono only for real data: addresses,
+   tickers, prices, timings. Labels are sentence case, never tracked caps.
    DARK IS THE DEFAULT, ALWAYS (crypto lives in dark mode). Light is opt-in:
    <html data-theme="light">, set by the toggle in the top bar and persisted
    in localStorage ("sentinel-theme"). We do NOT follow prefers-color-scheme.
@@ -43,7 +48,8 @@
    Risk band  --risk-low|caution|elevated|high|severe  (fill)
               --risk-*-fg (text)   --risk-*-bg (tint)   --risk-track
    Verified   --completeness-neutral  --completeness-neutral-bg
-   Type       --font-ui --font-mono --font-display --font-serif(alias)
+   Type       --font-ui --font-mono --font-display (compact headings, Geist)
+              --font-serif (page headings, Source Serif 4)
               --text-{display-xl|display-lg|display-sm|heading-lg|heading-sm|
               body-lg|body-sm|caption|label|mono-lg|mono-sm|mono-xs}-{size|line|weight}
    Space      --space-1 … --space-24 (4px base)  --card-padding(-desktop)
@@ -97,9 +103,10 @@
   --brand-600: #6e48f0;
   --brand-900: #1c1640;
   --brand-fg: #ffffff; /* text on --brand-gradient / --action-bg fills */
-  --brand-gradient: linear-gradient(135deg, #7b58f8 0%, #5b3be0 100%);
-  --brand-gradient-vivid: linear-gradient(135deg, #c3adff 0%, #8b66ff 48%, #2fd0ea 115%);
-  --brand-glow: rgba(139, 102, 255, 0.32);
+  /* Legacy names: both "gradients" are now flat fills. */
+  --brand-gradient: linear-gradient(#7b58f8, #7b58f8);
+  --brand-gradient-vivid: linear-gradient(var(--brand-500), var(--brand-500));
+  --brand-glow: rgba(139, 102, 255, 0.28); /* focus halo on inputs only */
   --focus-ring: #5ee1f5;
   --action-bg: #7b58f8;
   --action-bg-hover: #6a45f0;
@@ -198,26 +205,28 @@
   /* ---- Typography ------------------------------------------------------- */
   --font-ui: 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Noto Sans Arabic', sans-serif;
   --font-mono: 'Geist Mono', 'Geist Mono Fallback', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;
-  --font-display: 'Bricolage Grotesque', 'Geist', 'Geist Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-display); /* legacy alias: the serif was retired */
+  /* Compact headings (card titles, story titles) stay in the UI face. */
+  --font-display: var(--font-ui);
+  /* Page headings: one serif, shared with the pitch deck and the demo video. */
+  --font-serif: 'Source Serif 4', 'Source Serif Pro', Georgia, 'Times New Roman', 'Noto Naskh Arabic', serif;
   --font-body: var(--font-ui);
 
   /* Type scale: never use a size outside this list. */
-  --text-display-xl-size: clamp(40px, 5.4vw, 66px);
-  --text-display-xl-line: 0.98;
-  --text-display-xl-weight: 800; /* set in --font-display, tracking -0.035em */
+  --text-display-xl-size: clamp(36px, 4.4vw, 56px);
+  --text-display-xl-line: 1.06;
+  --text-display-xl-weight: 500; /* set in --font-serif, tracking -0.015em */
 
   --text-display-lg-size: 40px;
   --text-display-lg-line: 46px;
-  --text-display-lg-weight: 750;
+  --text-display-lg-weight: 500;
 
   --text-display-sm-size: 28px;
   --text-display-sm-line: 34px;
-  --text-display-sm-weight: 750;
+  --text-display-sm-weight: 600;
 
   --text-heading-lg-size: 22px;
   --text-heading-lg-line: 28px;
-  --text-heading-lg-weight: 700;
+  --text-heading-lg-weight: 600;
 
   --text-heading-sm-size: 17px;
   --text-heading-sm-line: 24px;
@@ -235,10 +244,10 @@
   --text-caption-line: 16px;
   --text-caption-weight: 450;
 
-  --text-label-size: 12px;
-  --text-label-line: 16px;
-  --text-label-weight: 600;
-  --text-label-tracking: 0.08em;
+  --text-label-size: 13px;
+  --text-label-line: 18px;
+  --text-label-weight: 550;
+  --text-label-tracking: 0; /* sentence case, no tracking */
 
   --text-mono-lg-size: 20px;
   --text-mono-lg-line: 28px;
@@ -285,8 +294,8 @@
   --shadow-md: 0 8px 22px rgba(0, 0, 0, 0.42);
   --shadow-lg: 0 22px 56px rgba(0, 0, 0, 0.56);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.045);
-  --shadow-glow: 0 0 0 1px var(--info-border), 0 10px 40px var(--brand-glow);
-  --glow-violet: 0 0 28px rgba(139, 102, 255, 0.35);
+  --shadow-glow: 0 0 0 1px var(--info-border); /* legacy name: no glow any more */
+  --glow-violet: none;
 
   /* ---- Texture: subtle grain + blueprint grid (theme-aware) -------------- */
   --texture-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .075 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
@@ -358,8 +367,8 @@
   --brand-600: #5a38d6;
   --brand-900: #ece7ff;
   --brand-fg: #ffffff;
-  --brand-gradient: linear-gradient(135deg, #7452f2 0%, #5a38d6 100%);
-  --brand-gradient-vivid: linear-gradient(135deg, #7f5cf6 0%, #6a45ea 52%, #0b86a4 120%);
+  --brand-gradient: linear-gradient(#5a38d6, #5a38d6);
+  --brand-gradient-vivid: linear-gradient(var(--brand-500), var(--brand-500));
   --brand-glow: rgba(111, 75, 239, 0.22);
   --focus-ring: #5b34d6;
   --action-bg: #5a38d6;
@@ -426,7 +435,7 @@
   --shadow-md: 0 8px 22px rgba(30, 24, 70, 0.1);
   --shadow-lg: 0 22px 56px rgba(30, 24, 70, 0.16);
   --shadow-inset: inset 0 1px 0 rgba(255, 255, 255, 0.9);
-  --glow-violet: 0 0 28px rgba(111, 75, 239, 0.22);
+  --glow-violet: none;
 
   --texture-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --texture-grid: rgba(90, 56, 214, 0.07);

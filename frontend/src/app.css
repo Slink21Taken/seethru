@@ -10,16 +10,8 @@
   grid-template-rows: auto auto 1fr;
   min-height: 100vh;
   min-height: 100dvh;
-  /* Layers, top to bottom: film grain, grid fade-out, blueprint grid, violet
-     and cyan glows. Purely decorative; text sits on opaque surfaces. */
-  background:
-    var(--texture-noise),
-    radial-gradient(ellipse 80% 60% at 70% 0%, transparent 0%, var(--surface-base) 78%),
-    linear-gradient(var(--texture-grid) 1px, transparent 1px) 0 0 / 44px 44px,
-    linear-gradient(90deg, var(--texture-grid) 1px, transparent 1px) 0 0 / 44px 44px,
-    radial-gradient(760px 420px at 78% -140px, color-mix(in srgb, var(--brand-500) 26%, transparent), transparent 70%),
-    radial-gradient(520px 360px at 8% 96%, color-mix(in srgb, var(--cyan-500) 10%, transparent), transparent 70%),
-    var(--surface-base);
+  /* A plain surface with a faint film grain. No grids, no colour washes. */
+  background: var(--texture-noise), var(--surface-base);
 }
 
 /* ---- Brand lockup ------------------------------------------------------- */
@@ -31,23 +23,11 @@
 }
 
 .logo-word {
-  display: flex;
-  flex-direction: column;
-  font-family: var(--font-display);
-  font-size: 22px;
-  line-height: 22px;
-  font-weight: 800;
-  letter-spacing: -0.035em;
-}
-
-.logo-sub {
-  margin-top: 2px;
-  color: var(--text-tertiary);
-  font-size: 10.5px;
-  line-height: 12px;
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 28px;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
 }
 
 /* ---- Sidebar ------------------------------------------------------------ */
@@ -124,18 +104,9 @@
   color: var(--text-primary);
 }
 
-.sidebar-link:hover svg {
-  transform: scale(1.12);
-}
-
-.sidebar-link svg {
-  transition: transform var(--dur-base) var(--ease-spring), color var(--dur-fast) var(--ease-out);
-}
-
 .sidebar-link--active {
-  background: linear-gradient(90deg, color-mix(in srgb, var(--brand-500) 22%, transparent), var(--info-bg) 70%);
+  background: var(--surface-overlay);
   color: var(--text-primary);
-  box-shadow: inset 0 0 0 1px var(--info-border), 0 0 24px -8px var(--brand-glow);
 }
 
 .sidebar-link--active svg {
@@ -150,8 +121,7 @@
   bottom: 10px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--brand-gradient-vivid);
-  box-shadow: 0 0 12px var(--brand-glow);
+  background: var(--brand-500);
 }
 
 .sidebar-panels {
@@ -168,12 +138,10 @@
 
 .sidebar-panel-title {
   margin: 0 0 var(--space-4);
-  color: var(--text-tertiary);
+  color: var(--text-secondary);
   font-size: var(--text-label-size);
   line-height: var(--text-label-line);
   font-weight: var(--text-label-weight);
-  letter-spacing: var(--text-label-tracking);
-  text-transform: uppercase;
 }
 
 .sidebar-pipeline {
@@ -253,8 +221,7 @@
   border-radius: var(--radius-sm);
   background: var(--surface-overlay);
   color: var(--text-secondary);
-  font-family: var(--font-mono);
-  font-size: var(--text-mono-xs-size);
+  font-size: var(--text-caption-size);
   line-height: 18px;
 }
 
@@ -316,9 +283,7 @@
 
 .topbar-title {
   color: var(--text-primary);
-  font-family: var(--font-display);
-  font-weight: 750;
-  letter-spacing: -0.02em;
+  font-weight: 600;
   white-space: nowrap;
 }
 
@@ -341,32 +306,8 @@
   color: var(--brand-400);
 }
 
-.theme-toggle svg {
-  transition: transform var(--dur-slow) var(--ease-spring);
-}
-
-.theme-toggle:hover svg {
-  transform: rotate(18deg) scale(1.08);
-}
-
-.topbar-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-shrink: 0;
-  padding: 3px var(--space-3) 3px var(--space-2);
-  border: 1px solid var(--info-border);
-  border-radius: var(--radius-full);
-  background: var(--info-bg);
-  color: var(--info-fg);
-  font-size: var(--text-caption-size);
-  line-height: 18px;
-  font-weight: 600;
-}
-
 @media (max-width: 1100px) {
-  .topbar-blurb,
-  .topbar-pill {
+  .topbar-blurb {
     display: none;
   }
 }
@@ -428,10 +369,10 @@
   }
 
   .topbar-brand-name {
-    font-family: var(--font-display);
-    font-size: 19px;
-    font-weight: 800;
-    letter-spacing: -0.035em;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
   }
 
   .topbar-context {

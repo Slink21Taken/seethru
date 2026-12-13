@@ -23,9 +23,9 @@
 }
 
 @font-face {
-  font-family: 'Bricolage Grotesque';
-  src: url('/fonts/bricolage-grotesque-latin-wght-normal.woff2') format('woff2');
-  font-weight: 200 800;
+  font-family: 'Source Serif 4';
+  src: url('/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  font-weight: 200 900;
   font-style: normal;
   font-display: swap;
 }
@@ -96,8 +96,9 @@ p {
 }
 
 h1 {
-  font-family: var(--font-display);
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif);
+  font-weight: 500;
+  letter-spacing: -0.012em;
 }
 
 a {
@@ -192,27 +193,27 @@ svg {
    ========================================================================== */
 
 .text-display-xl {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-size: var(--text-display-xl-size);
   line-height: var(--text-display-xl-line);
   font-weight: var(--text-display-xl-weight);
-  letter-spacing: -0.035em;
+  letter-spacing: -0.015em;
 }
 
 .text-display-lg {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-size: var(--text-display-lg-size);
   line-height: var(--text-display-lg-line);
   font-weight: var(--text-display-lg-weight);
-  letter-spacing: -0.03em;
+  letter-spacing: -0.012em;
 }
 
 .text-display-sm {
-  font-family: var(--font-display);
+  font-family: var(--font-serif);
   font-size: var(--text-display-sm-size);
   line-height: var(--text-display-sm-line);
   font-weight: var(--text-display-sm-weight);
-  letter-spacing: -0.018em;
+  letter-spacing: -0.01em;
 }
 
 .text-heading-lg {
@@ -220,7 +221,7 @@ svg {
   font-size: var(--text-heading-lg-size);
   line-height: var(--text-heading-lg-line);
   font-weight: var(--text-heading-lg-weight);
-  letter-spacing: -0.012em;
+  letter-spacing: -0.01em;
 }
 
 .text-heading-sm {
@@ -253,7 +254,6 @@ svg {
   font-size: var(--text-label-size);
   line-height: var(--text-label-line);
   font-weight: var(--text-label-weight);
-  text-transform: uppercase;
   letter-spacing: var(--text-label-tracking);
 }
 
@@ -261,9 +261,7 @@ svg {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  color: var(--brand-400);
-  font-family: var(--font-mono);
-  font-weight: 500;
+  color: var(--text-secondary);
 }
 
 .text-mono-lg {
@@ -304,8 +302,8 @@ svg {
 }
 
 .serif {
-  font-family: var(--font-display);
-  font-weight: 700;
+  font-family: var(--font-serif);
+  font-weight: 500;
 }
 
 /* ==========================================================================
@@ -347,16 +345,12 @@ svg {
 }
 
 .btn-primary {
-  background: var(--brand-gradient);
+  background: var(--action-bg);
   color: var(--action-fg);
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .btn-primary:hover:not(:disabled) {
   background: var(--action-bg-hover);
-  box-shadow: var(--shadow-sm), inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 0 0 1px var(--info-border),
-    0 6px 26px var(--brand-glow);
-  transform: translateY(-1px);
 }
 
 .btn-secondary {
@@ -647,7 +641,6 @@ kbd,
   flex-shrink: 0;
   border-radius: var(--radius-full);
   background: var(--cyan-400);
-  box-shadow: 0 0 8px var(--cyan-400);
 }
 
 .live-dot::after {

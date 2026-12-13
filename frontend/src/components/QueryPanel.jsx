@@ -20,13 +20,9 @@ import './query.css'
 const MODE_COPY = {
   token: {
     eyebrow: 'Token verification',
-    heading: (
-      <>
-        Verify a token <em>before</em> you trust the call.
-      </>
-    ),
+    heading: 'Is it the real token, and can holders sell it?',
     lede:
-      'Paste a contract address (Solana or an EVM chain such as Ethereum, Base or BNB Chain), a DexScreener link or a ticker. Sentinel cross-checks liquidity, mint and freeze authority, pair history and sell pressure across independent sources, then scores risk with transparent rules. Every finding shows where it came from.',
+      'Paste a contract address (Solana or an EVM chain such as Ethereum, Base or BNB Chain), a DexScreener link or a ticker. Sentinel reads the market, the contract’s rules, owner powers and holders, tests whether real holders can sell, and flags copies of better-known tokens. Fixed rules set the 0 to 100 score, and every point shows its reason.',
     placeholder: 'Contract address, link or ticker, e.g. BONK',
     action: 'Verify',
     working: 'Verifying…',
@@ -50,13 +46,9 @@ const MODE_COPY = {
   },
   general: {
     eyebrow: 'Ask Sentinel',
-    heading: (
-      <>
-        Ask about crypto, <em>with sources</em> for every answer.
-      </>
-    ),
+    heading: 'A second opinion before you trust a token or a headline.',
     lede:
-      'Ask in plain language. Sentinel works out whether you need news, a token check or both, verifies what it finds against market and on-chain data, and cites the outlets and sources behind each claim.',
+      'Ask about a token, a company or a crypto story, in English or Arabic. Sentinel decides which checks to run, runs them, and answers with a source behind each claim. It never calls anything safe.',
     placeholder: 'Ask about a token, address or story',
     action: 'Ask',
     working: 'Working…',
@@ -85,10 +77,10 @@ const AGENT_EXAMPLE = {
 }
 
 const PILLARS = [
-  { icon: 'globe', strong: '20+', label: 'independent news outlets' },
+  { icon: 'globe', strong: '80+', label: 'news sources; reposts never count as confirmation' },
   { icon: 'database', strong: '4', label: 'market and on-chain data sources' },
-  { icon: 'gauge', strong: 'Rule-based', label: 'risk score, no LLM in the number' },
-  { icon: 'link', strong: 'Every claim', label: 'links to its sources' },
+  { icon: 'gauge', strong: 'Fixed rules', label: 'set every score, not the AI' },
+  { icon: 'link', strong: 'Every claim', label: 'links to its evidence' },
 ]
 
 // Backend accepts 500 characters (safety.MAX_QUERY_CHARS); say so instead of a misleading network error.
@@ -366,18 +358,10 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
     <div className={`qp ${hasActivity ? 'qp--active' : 'qp--idle'}`}>
       <div className="qp-top">
         <div className="qp-intro">
-          <p className="eyebrow">
-            <span className="live-dot" aria-hidden="true" />
-            {copy.eyebrow}
-            {agentOn && <span className="ag-eyebrow-pill">Agent</span>}
-          </p>
           {hasActivity ? (
             <h1 className="qp-title-compact">{copy.eyebrow}</h1>
           ) : (
-            <h1 className="qp-title text-display-xl">
-              <span className="qp-tagline">DYOR, automated.</span>
-              <span className="qp-headline">{copy.heading}</span>
-            </h1>
+            <h1 className="qp-title text-display-xl">{copy.heading}</h1>
           )}
           {!hasActivity && <p className="qp-lede">{copy.lede}</p>}
 

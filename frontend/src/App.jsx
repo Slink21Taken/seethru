@@ -127,10 +127,6 @@ export default function App() {
           <span className="topbar-title" aria-current="page">{current.label}</span>
           <span className="topbar-blurb">{current.blurb}</span>
         </div>
-        <span className="topbar-pill">
-          <Icon name="shield-check" size={14} />
-          Verified or unverified, never “safe”
-        </span>
         <ThemeToggle />
       </header>
 
@@ -161,7 +157,7 @@ export default function App() {
           </button>
         </div>
         <p className="sidebar-tagline">
-          Cross-checks crypto news across 20+ outlets and verifies tokens on-chain. Every claim shows its sources.
+          A second opinion before you trust a token or a headline. Every answer shows the evidence behind it.
         </p>
 
         <nav aria-label="Modes">

@@ -101,7 +101,6 @@
   line-height: var(--text-label-line, 16px);
   font-weight: var(--text-label-weight, 600);
   letter-spacing: var(--text-label-tracking, 0.06em);
-  text-transform: uppercase;
   color: var(--nv-fg-2);
 }
 
@@ -113,7 +112,6 @@
   line-height: var(--text-label-line, 16px);
   font-weight: var(--text-label-weight, 600);
   letter-spacing: var(--text-label-tracking, 0.06em);
-  text-transform: uppercase;
   color: var(--nv-brand);
 }
 
@@ -137,11 +135,11 @@
   min-width: 0;
 }
 .nv-title {
-  font-family: var(--font-display, var(--font-ui, system-ui, sans-serif));
-  font-size: var(--text-heading-lg-size, 22px);
-  line-height: var(--text-heading-lg-line, 28px);
-  font-weight: var(--text-display-sm-weight, 750);
-  letter-spacing: -0.03em;
+  font-family: var(--font-serif, Georgia, serif);
+  font-size: var(--text-display-sm-size, 28px);
+  line-height: var(--text-display-sm-line, 34px);
+  font-weight: var(--text-display-sm-weight, 600);
+  letter-spacing: -0.01em;
 }
 .nv-subtitle {
   margin-top: var(--space-1, 4px);
@@ -797,7 +795,6 @@
   font-size: var(--text-label-size, 12px);
   font-weight: var(--text-label-weight, 600);
   letter-spacing: var(--text-label-tracking, 0.06em);
-  text-transform: uppercase;
   color: var(--nv-fg-2);
 }
 .nv-briefing-disclaimer {
@@ -1157,7 +1154,6 @@
 .nv-cat {
   font-weight: 600;
   letter-spacing: var(--text-label-tracking, 0.06em);
-  text-transform: uppercase;
   color: var(--nv-fg);
 }
 .nv-uae-flag {
@@ -1761,7 +1757,6 @@ body:has(dialog.nv-drawer[open]) {
   font-size: var(--text-label-size, 12px);
   font-weight: var(--text-label-weight, 600);
   letter-spacing: var(--text-label-tracking, 0.06em);
-  text-transform: uppercase;
   color: var(--nv-fg-2);
 }
 .nv-src-list {

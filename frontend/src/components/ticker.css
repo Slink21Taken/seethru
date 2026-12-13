@@ -27,9 +27,9 @@
   border-right: 1px solid var(--border-subtle);
   background: var(--surface-sunken);
   color: var(--text-secondary);
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-family: var(--font-ui);
+  font-size: var(--text-caption-size);
+  font-weight: 550;
 }
 
 .ticker-viewport {
@@ -86,7 +86,7 @@
 }
 
 .tick-sym {
-  color: var(--info-fg);
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
@@ -108,11 +108,8 @@
 }
 
 .tick--note {
-  letter-spacing: 0.02em;
-}
-
-.tick--accent {
-  color: var(--cyan-400);
+  font-family: var(--font-ui);
+  font-size: var(--text-caption-size);
 }
 
 .ticker-pause {

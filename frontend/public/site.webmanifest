@@ -1,7 +1,7 @@
 {
   "name": "Sentinel — verified crypto news & token checks",
   "short_name": "Sentinel",
-  "description": "An AI agent that cross-checks crypto news across 20+ outlets and verifies tokens on-chain.",
+  "description": "A second opinion before you trust a token or a headline. Token checks and news from 80+ sources.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#0a0b14",

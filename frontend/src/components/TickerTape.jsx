@@ -5,8 +5,8 @@ import './ticker.css'
 
 // Live ticker-tape. BTC / ETH / SOL and Fear & Greed come from the news
 // briefing's `market` block when the backend has it (refreshed every 5 min,
-// matching the server cache). If it is unavailable the strip falls back to a
-// static line of symbols (no invented prices) plus the product principles.
+// matching the server cache). Market data only, no slogans. If it is
+// unavailable the strip is not shown at all (no row of empty prices).
 // The strip is decorative-but-informative: it can be paused (WCAG 2.2.2) and
 // does not move at all under prefers-reduced-motion.
 
@@ -74,7 +74,7 @@ function Item({ item }) {
     )
   }
   return (
-    <li className={`tick tick--note ${item.accent ? 'tick--accent' : ''}`}>
+    <li className="tick tick--note">
       {item.label}
       {item.value && <span className="tick-px tnum">{item.value}</span>}
     </li>
@@ -96,19 +96,16 @@ export default function TickerTape({ inert }) {
     if (market?.fearGreed) {
       out.push({ kind: 'note', label: 'Fear & Greed', value: `${market.fearGreed.value} ${market.fearGreed.label}`.trim() })
     }
-    out.push(
-      { kind: 'note', label: 'DYOR, automated', accent: true },
-      { kind: 'note', label: '20+ outlets cross-checked' },
-      { kind: 'note', label: 'Verified or unverified, never “safe”', accent: true },
-    )
     return out
   }, [market])
+
+  if (!live) return null
 
   return (
     <div className={`ticker ${paused ? 'ticker--paused' : ''}`} role="region" aria-label="Market ticker" inert={inert}>
       <span className="ticker-badge">
-        {live && <span className="live-dot" aria-hidden="true" />}
-        {live ? 'Live' : 'Sentinel'}
+        <span className="live-dot" aria-hidden="true" />
+        Markets
       </span>
       <div className="ticker-viewport">
         <div className="ticker-track">

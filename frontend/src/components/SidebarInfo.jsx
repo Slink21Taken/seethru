@@ -2,11 +2,12 @@
 // they fill the sidebar with the real pitch and the real data sources.
 import Icon from './Icon'
 
+// The same four steps as the pitch deck's "How it works" diagram.
 const PIPELINE_STEPS = [
-  { icon: 'globe', label: 'Aggregate', detail: '20+ outlets, clustered into stories' },
-  { icon: 'layers', label: 'Cross-check', detail: 'Every story lists its outlets' },
-  { icon: 'shield-check', label: 'Verify on-chain', detail: 'Liquidity, authorities, history' },
-  { icon: 'gauge', label: 'Score', detail: 'Rule-based, no LLM in the number' },
+  { icon: 'layers', label: 'Plan', detail: 'The AI picks which checks to run' },
+  { icon: 'shield-check', label: 'Check', detail: 'Tokens, 80+ news sources, UAE regulators' },
+  { icon: 'gauge', label: 'Score', detail: 'Fixed rules set the score, not the AI' },
+  { icon: 'link', label: 'Answer', detail: 'Each claim points to its evidence' },
 ]
 
 // Only sources the pipeline really calls (Helius also serves the creator-history check; Solscan is not used).
@@ -42,7 +43,7 @@ export function SourcesPanel() {
         Data sources
       </h2>
       <ul className="sidebar-sources">
-        <li className="sidebar-source-badge sidebar-source-badge--accent">20+ news outlets</li>
+        <li className="sidebar-source-badge sidebar-source-badge--accent">80+ news sources</li>
         {SOURCES.map((s) => (
           <li className="sidebar-source-badge" key={s}>
             {s}
