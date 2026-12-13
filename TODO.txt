@@ -67,9 +67,11 @@ Assumed: "Create AI Agents Championship", Dubai Chamber of Digital Economy. CONF
 [x] railway.json removed, render.yaml added, Vercel security rule and env docs switched to Render.
 [ ] P1 S  Telegram alerts: create a bot with @BotFather, then set TELEGRAM_BOT_TOKEN and TELEGRAM_BOT_USERNAME.
           Until then alerts only show in the app.
-[ ] P0 M  GoPlus allows only about 10 keyless calls a minute for the WHOLE server. Over that, holder, tax and
-          honeypot checks show as unavailable and EVM tokens as "partially verified". Answers are now cached for
-          10 minutes, which helps. Get GoPlus API credentials and wire them into goplus.py before judging. [RAN]
+[x] GoPlus allows only about 10 keyless calls a minute for the WHOLE server. Wired in: with GOPLUS_APP_KEY and
+          GOPLUS_SECRET set, goplus.py signs in for an access token and sends it on every call; if sign-in fails it
+          falls back to keyless and retries a minute later.
+[ ] P0 S  After the Render deploy, open /ready and check "goplus": "token". "keyless-fallback" means the key or secret
+          was refused; the Render log then shows "GoPlus access token unavailable".
 [ ] P0 S  Vercel: Root Directory = frontend, and VITE_API_BASE=https://<your-api>.onrender.com
           If it is missing, the live site calls <your-vercel-host>:8000 and every request fails. Make the
           build fail when it is unset (frontend/vite.config.js, frontend/src/api.js). [READ]

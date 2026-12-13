@@ -27,6 +27,7 @@ the UI can show a friendly message; every other route answers 429/503.
 """
 from __future__ import annotations
 
+import asyncio
 import hmac
 import json
 import logging
@@ -283,10 +284,17 @@ async def ready() -> dict:
     except Exception:  # noqa: BLE001
         pass
     providers = {name: bool(os.environ.get(name)) for name in ("HELIUS_API_KEY", "BIRDEYE_API_KEY", "SOLSCAN_API_KEY")}
-    degraded = [n for n, ok in {"llm": llm_keys, "news_sources": bool(sources), **{k.lower(): v for k, v in providers.items()}}.items() if not ok]
+    try:
+        import goplus
+        goplus_auth = await asyncio.to_thread(goplus.auth_status)   # signs in at most once a minute when it fails
+    except Exception:  # noqa: BLE001
+        goplus_auth = "unknown"
+    degraded = [n for n, ok in {"llm": llm_keys, "news_sources": bool(sources), **{k.lower(): v for k, v in providers.items()},
+                                "goplus": goplus_auth == "token"}.items() if not ok]
     return {
         "status": "ok",
         "degraded": degraded,
+        "goplus": goplus_auth,
         "env": "prod" if is_prod() else "dev",
         "uptime_s": int(time.time() - _STARTED),
         "rss_mb": _rss_mb(),

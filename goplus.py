@@ -8,7 +8,9 @@ candidate on an EVM chain gets dexscreener-only coverage and a logged
 NOT a replacement for call_helius, a parallel path dispatched by chain.
 
 Endpoint: GET /api/v1/token_security/{chain_id}?contract_addresses={address}
-  - No API key required. Measured Dec 2026: about 10 keyless calls per minute, then code 4029 on HTTP 200 (see _result).
+  - Works without a key, but keyless use allows only about 10 calls a minute for the whole server (measured Dec 2026),
+    then code 4029 on HTTP 200 (see _result). With GOPLUS_APP_KEY and GOPLUS_SECRET set, every call carries an access
+    token (see _access_token) and gets the plan's own quota. If the token cannot be had, calls go out keyless as before.
   - chain_id is numeric: Ethereum mainnet = 1, Base = 8453 (both confirmed
     present in GoPlus's current supported-chain enum).
   - Response is keyed by lowercased contract address:
@@ -38,6 +40,11 @@ from this module.
 
 from __future__ import annotations
 
+import hashlib
+import logging
+import os
+import threading
+import time
 from typing import Any
 
 import requests
@@ -45,7 +52,94 @@ import requests
 from safety import SafeError
 
 GOPLUS_BASE = "https://api.gopluslabs.io/api/v1/token_security"
+GOPLUS_TOKEN_URL = "https://api.gopluslabs.io/api/v1/token"
 REQUEST_TIMEOUT_SECONDS = 5
+
+log = logging.getLogger("sentinel.goplus")
+
+# ---- Access token (paid plan) -------------------------------------------------------------------------------------------
+# POST /api/v1/token with {app_key, time (unix seconds), sign = sha1(app_key + time + app_secret)} returns access_token and
+# expires_in; data calls then send "Authorization: Bearer <token>" (docs.gopluslabs.io, getAccessTokenUsingPOST and
+# tokenSecurityUsingGET_1). The docs do not give the unit of expires_in, so _expiry_from reads it defensively.
+TOKEN_REFRESH_MARGIN_SECONDS = 300      # renew five minutes before it runs out
+TOKEN_DEFAULT_LIFETIME_SECONDS = 3600   # when expires_in is missing or unreadable
+TOKEN_RETRY_AFTER_FAILURE_SECONDS = 60  # one failed sign-in must not add a slow request to every check
+_token_lock = threading.Lock()
+_token: dict[str, Any] = {"value": None, "expires_at": 0.0, "retry_at": 0.0}
+
+
+def _credentials() -> tuple[str, str] | None:
+    key = (os.environ.get("GOPLUS_APP_KEY") or "").strip()
+    secret = (os.environ.get("GOPLUS_SECRET") or os.environ.get("GOPLUS_APP_SECRET") or "").strip()
+    return (key, secret) if key and secret else None
+
+
+def sign(app_key: str, timestamp: int, app_secret: str) -> str:
+    return hashlib.sha1(f"{app_key}{timestamp}{app_secret}".encode()).hexdigest()
+
+
+def _expiry_from(expires_in: Any, now: float) -> float:
+    """expires_in as an absolute time when it looks like one (seconds or ms since 1970), else a lifetime in seconds."""
+    value = _num(expires_in)
+    if value is None or value <= 0:
+        return now + TOKEN_DEFAULT_LIFETIME_SECONDS
+    if value > 1e12:            # absolute, milliseconds
+        return value / 1000
+    if value > 1e9:             # absolute, seconds
+        return value
+    return now + value
+
+
+def _access_token() -> str | None:
+    """A valid access token, or None (no credentials, or sign-in failed recently): the caller then goes out keyless."""
+    creds = _credentials()
+    if creds is None:
+        return None
+    with _token_lock:
+        now = time.time()
+        if _token["value"] and now < _token["expires_at"] - TOKEN_REFRESH_MARGIN_SECONDS:
+            return _token["value"]
+        if now < _token["retry_at"]:
+            return None
+        key, secret = creds
+        stamp = int(now)
+        try:
+            resp = requests.post(GOPLUS_TOKEN_URL, json={"app_key": key, "time": stamp, "sign": sign(key, stamp, secret)},
+                                 timeout=REQUEST_TIMEOUT_SECONDS)
+            resp.raise_for_status()
+            payload = resp.json()
+            result = payload.get("result") if isinstance(payload, dict) else None
+            value = result.get("access_token") if isinstance(result, dict) else None
+            if payload.get("code") != 1 or not value:
+                raise SafeError(f"sign-in refused (code {payload.get('code')})")
+        except Exception as exc:  # noqa: BLE001 -- never fail a check because the paid sign-in failed
+            _token.update(value=None, expires_at=0.0, retry_at=now + TOKEN_RETRY_AFTER_FAILURE_SECONDS)
+            log.warning("GoPlus access token unavailable (%s); calling keyless", type(exc).__name__ if not isinstance(exc, SafeError) else exc)
+            return None
+        _token.update(value=str(value), expires_at=_expiry_from(result.get("expires_in"), now), retry_at=0.0)
+        return _token["value"]
+
+
+def _forget_token() -> None:
+    with _token_lock:
+        _token.update(value=None, expires_at=0.0)
+
+
+def _get(url: str, params: dict[str, Any]) -> requests.Response:
+    """GET with the access token when there is one. A 401 drops the token, so the next attempt signs in again."""
+    token = _access_token()
+    headers = {"Authorization": f"Bearer {token}"} if token else {}
+    resp = requests.get(url, params=params, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
+    if token and resp.status_code == 401:
+        _forget_token()
+    return resp
+
+
+def auth_status() -> str:
+    """For /ready: "token", "keyless" (no credentials) or "keyless-fallback" (credentials set, sign-in failing)."""
+    if _credentials() is None:
+        return "keyless"
+    return "token" if _access_token() else "keyless-fallback"
 
 # Chain name (as used elsewhere in this pipeline, e.g. candidate["chain"])
 # -> GoPlus numeric chain_id. Extend as needed; unlisted chains raise a
@@ -178,7 +272,7 @@ def call_goplus_solana(contract_address: str) -> dict[str, Any]:
     Solana mint. Free and keyless. Complements Helius (which answers mint/freeze authority); it is an enrichment, not an
     "expected" check, so an outage here never downgrades a card. Raises on transport failure like every other caller.
     """
-    resp = requests.get(GOPLUS_SOLANA_URL, params={"contract_addresses": contract_address}, timeout=REQUEST_TIMEOUT_SECONDS)
+    resp = _get(GOPLUS_SOLANA_URL, {"contract_addresses": contract_address})
     resp.raise_for_status()
     token = _result(resp.json()).get(contract_address)
     if not isinstance(token, dict) or not token:
@@ -219,11 +313,7 @@ def call_goplus(contract_address: str, chain: str) -> dict[str, Any]:
         raise ValueError(f"call_goplus: no GoPlus chain_id mapping for chain={chain!r}")
 
     url = f"{GOPLUS_BASE}/{chain_id}"
-    resp = requests.get(
-        url,
-        params={"contract_addresses": contract_address},
-        timeout=REQUEST_TIMEOUT_SECONDS,
-    )
+    resp = _get(url, {"contract_addresses": contract_address})
     resp.raise_for_status()
     # Keyed by lowercased contract address.
     token = _result(resp.json()).get(contract_address.lower())

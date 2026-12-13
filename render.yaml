@@ -32,6 +32,10 @@ services:
         sync: false
       - key: BIRDEYE_API_KEY
         sync: false
+      - key: GOPLUS_APP_KEY      # GoPlus paid plan; without both, GoPlus runs keyless (about 10 calls a minute)
+        sync: false
+      - key: GOPLUS_SECRET
+        sync: false
     # disk:
     #   name: sentinel-data
     #   mountPath: /var/data
