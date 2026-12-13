@@ -109,8 +109,9 @@ from warm_store import WarmStore
 from retrieve import Intent, retrieve_candidates, handle_user_query
 from orchestrate import (
     credible_activity, orchestrate_candidate, resolve_evm_chain, resolve_pair_address, search_dexscreener_by_ticker,
+    search_ticker_fallback,
 )
-from score import score_candidate
+from score import market_result, score_candidate
 from synthesize import synthesize
 from run_query import stored_message_to_candidate, groq_llm_call_fn
 from address_detect import detect_contract_address
@@ -283,7 +284,7 @@ def _normalize_social_handle(handle: str | None) -> str | None:
 def _social_handles(c: dict) -> set[str]:
     """Normalised social handles known for a candidate (search hint and/or post-orchestration data)."""
     raw: list[Any] = list(c.get("socials_hint") or [])
-    dex = ((c.get("tool_results") or {}).get("dexscreener") or {}).get("data") or {}
+    dex = market_result(c.get("tool_results") or {}).get("data") or {}
     raw += list(dex.get("socials") or [])
     out: set[str] = set()
     for item in raw:
@@ -587,9 +588,27 @@ def _resolve_chain_for_pasted_evm(candidate: dict) -> dict:
     return candidate
 
 
+def _search_with_fallback(term: str) -> dict:
+    """DexScreener's ticker search; when it fails, GeckoTerminal and Birdeye. Raises only when all of them failed."""
+    try:
+        return search_dexscreener_by_ticker(term)
+    except Exception as exc:  # noqa: BLE001 - any DexScreener failure falls through to the fallback
+        log.info("dexscreener search failed (%s); trying GeckoTerminal and Birdeye", safe_error_message(exc))
+        merged = search_ticker_fallback(term, BIRDEYE_API_KEY)
+        if merged is None:
+            raise
+        return merged
+
+
 def _search_cached(term: str) -> dict:
-    return _TICKER_SEARCH_CACHE.get_or_compute(term.strip().lstrip("$").lower(),
-                                               lambda: search_dexscreener_by_ticker(term))
+    return _TICKER_SEARCH_CACHE.get_or_compute(term.strip().lstrip("$").lower(), lambda: _search_with_fallback(term))
+
+
+def search_provider_label(term: str) -> str:
+    """Who answered the last ticker search for ``term`` ("DexScreener", or the fallback providers). Cache only, no request."""
+    from market_fallback import label_for
+    hit = _TICKER_SEARCH_CACHE.get(str(term or "").strip().lstrip("$").lower())
+    return label_for(hit.get("source")) if isinstance(hit, dict) and hit.get("fallback") else "DexScreener"
 
 
 MAX_SUGGESTIONS = 4
@@ -649,6 +668,7 @@ def _ticker_search_ex(user_query: str) -> tuple[list[dict], list[dict], bool]:
                 "socials_hint": c.get("socials") or [],
                 "search_stats": {"volume_h24": c.get("volume_h24"), "liquidity_usd": c.get("liquidity_usd"),
                                  "market_cap": c.get("market_cap")},
+                **({"search_provider": c["source"]} if result.get("fallback") and c.get("source") else {}),
             })
         elif len(suggestions) < MAX_SUGGESTIONS:
             suggestions.append({"ticker": c.get("ticker"), "name": c.get("name"), "chain": c.get("chain"),
@@ -705,7 +725,7 @@ _PAIR_RESOLVE_CACHE = TTLCache(600, max_entries=256)
 
 
 def _dex_found(orch_dict: dict) -> bool:
-    dex = (orch_dict.get("tool_results") or {}).get("dexscreener") or {}
+    dex = market_result(orch_dict.get("tool_results") or {})
     return dex.get("status") == "ok" and bool((dex.get("data") or {}).get("found"))
 
 
@@ -782,7 +802,7 @@ def _orchestrate_and_score(candidate: dict, cluster_sizes: dict) -> dict:
             orch_dict = _run(candidate).to_dict()
     score_result = score_candidate(orch_dict)
     if not cluster_sizes and candidate.get("source") in ("regex_detected", "watchlist") and _dex_found(orch_dict):
-        dex_data = orch_dict["tool_results"]["dexscreener"]["data"]
+        dex_data = market_result(orch_dict["tool_results"])["data"]
         cluster_sizes = _impersonation_of(candidate, dex_data)
         candidate = {**candidate, "source": "dexscreener_search",      # selects the "share this ticker on this chain" wording below
                      "search_stats": {"volume_h24": dex_data.get("volume_h24"), "liquidity_usd": dex_data.get("liquidity_usd")}}
@@ -791,7 +811,7 @@ def _orchestrate_and_score(candidate: dict, cluster_sizes: dict) -> dict:
     # A pasted address has no ticker; once DexScreener answered, show the real
     # on-chain symbol/name (after scoring, so the ticker-mismatch check never
     # compares the on-chain symbol with itself).
-    dex = ((scored.get("tool_results") or {}).get("dexscreener") or {}).get("data") or {}
+    dex = market_result(scored.get("tool_results") or {}).get("data") or {}
     if not scored.get("ticker") and dex.get("base_token_symbol"):
         scored["ticker"] = str(dex["base_token_symbol"]).lstrip("$") or dex["base_token_symbol"]
         scored["ticker_source"] = "onchain_symbol"
@@ -806,7 +826,7 @@ def _news_term_for(scored: dict) -> str | None:
         return None
     if scored.get("ticker"):
         return str(scored["ticker"])
-    dex = ((scored.get("tool_results") or {}).get("dexscreener") or {}).get("data") or {}
+    dex = market_result(scored.get("tool_results") or {}).get("data") or {}
     return dex.get("base_token_symbol") or None
 
 
@@ -1404,16 +1424,18 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
 
     if not candidates:
         if token_intent and route.kind == "token_ticker":
+            where = search_provider_label(route.ticker)
             if search_down:
-                msg = (f"DexScreener could not be reached, so Sentinel cannot look up \"{route.ticker}\" by ticker right now. "
-                       f"That is an outage, not a finding about the token. Try again in a moment, or paste the contract address.")
+                msg = (f"DexScreener, GeckoTerminal and Birdeye could not be reached, so Sentinel cannot look up \"{route.ticker}\" "
+                       f"by ticker right now. That is an outage, not a finding about the token. Try again in a moment, or paste "
+                       f"the contract address.")
             elif suggestions:
                 near = "; ".join(
                     f"{x.get('ticker') or '?'} ({x.get('name') or 'unnamed'}, {x.get('chain')})" for x in suggestions)
-                msg = (f"No token has exactly the ticker or name \"{route.ticker}\" on DexScreener. Closest matches: {near}. "
+                msg = (f"No token has exactly the ticker or name \"{route.ticker}\" on {where}. Closest matches: {near}. "
                        f"Sentinel will not guess which one you meant -- pick one below, or paste the contract address.")
             else:
-                msg = (f"No token matching \"{route.ticker}\" was found on DexScreener (searched Solana and the main EVM "
+                msg = (f"No token matching \"{route.ticker}\" was found on {where} (searched Solana and the main EVM "
                        f"chains). Check the spelling, or paste the contract address to scan it directly.")
         elif token_intent and route.kind == "token_address":
             msg = "That contract address could not be resolved."

@@ -110,6 +110,19 @@ from typing import Any
 
 from chains import EVM_CHAINS, normalize_chain
 from known_assets import imitates_stablecoin, known_stablecoin
+from market_fallback import PROVIDER_LABELS
+
+
+def label_for_provider(name: str | None) -> str:
+    """Provider or tool name -> display name ("birdeye_market" -> "Birdeye")."""
+    key = str(name or "").removesuffix("_market")
+    return PROVIDER_LABELS.get(key, key or "unknown")
+
+
+def _usd(value: float | None) -> str:
+    if value is None:
+        return "unknown"
+    return f"${value / 1e6:,.2f}M" if value >= 1e6 else f"${value:,.0f}"
 
 # ---- Tunable weights / thresholds --------------------------------------------
 
@@ -277,6 +290,25 @@ _FOUND_REQUIRED_TOOLS = {"dexscreener", "helius", "goplus"}
 _AUTHORITY_TOOLS = {"helius", "goplus"}
 
 
+def market_result(tool_results: dict[str, Any]) -> dict[str, Any]:
+    """
+    The market record to score: DexScreener's, or -- when DexScreener failed and orchestrate.py fell back -- the merged
+    GeckoTerminal/Birdeye record under "market" (its data carries ``source`` and ``fallback``). Every reader of market data
+    goes through here so a fallback answer is used everywhere and labelled everywhere.
+    """
+    fallback = tool_results.get("market")
+    if fallback and fallback.get("status") == "ok":
+        return fallback
+    return tool_results.get("dexscreener") or {}
+
+
+def market_label(result: dict[str, Any] | None) -> str:
+    """Human name of whoever supplied a market record ("DexScreener", "GeckoTerminal and Birdeye")."""
+    from market_fallback import label_for
+    data = (result or {}).get("data") or {}
+    return label_for(data.get("source")) if data.get("fallback") else "DexScreener"
+
+
 def _tool_counts_as_ok(tool: str, result: dict[str, Any] | None) -> bool:
     if not result or result.get("status") != "ok":
         return False
@@ -312,7 +344,8 @@ def _completeness(tool_results: dict[str, Any], tools_expected: list[str]) -> st
     found:false) or a token with no DexScreener pairs still produced
     data_completeness "complete" -- partial data presented as clean.
     """
-    ok_count = sum(1 for tool in tools_expected if _tool_counts_as_ok(tool, tool_results.get(tool)))
+    view = {**tool_results, "dexscreener": market_result(tool_results)}      # the fallback stands in for DexScreener
+    ok_count = sum(1 for tool in tools_expected if _tool_counts_as_ok(tool, view.get(tool)))
     if ok_count == 0:
         return "none"
     if ok_count == len(tools_expected):
@@ -444,7 +477,8 @@ def is_established(scored: dict[str, Any]) -> bool:
     def data(name: str) -> dict[str, Any]:
         res = tools.get(name) or {}
         return (res.get("data") or {}) if res.get("status") == "ok" else {}
-    return _is_established(data("dexscreener"), data("goplus_solana") or data("goplus"))
+    market = market_result(tools)
+    return _is_established((market.get("data") or {}) if market.get("status") == "ok" else {}, data("goplus_solana") or data("goplus"))
 
 
 def _score_contract_risk(security: dict[str, Any], *, established: bool, discounted: bool = False) -> tuple[float, list[str], list[str]]:
@@ -526,7 +560,8 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
     reasons: list[str] = []
     score = 0.0
 
-    dex = tool_results.get("dexscreener", {})
+    dex = market_result(tool_results)
+    provider = market_label(dex)
     authority_source = tool_results.get("helius") or tool_results.get("goplus") or {}
     solscan_history = tool_results.get("solscan_creator_history", {})
     stable = known_stablecoin(candidate.get("chain"), candidate.get("contract_address"))
@@ -542,13 +577,23 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
     security = (security_result.get("data") or {}) if security_result.get("status") == "ok" else {}
     established = _is_established((dex.get("data") or {}) if dex.get("status") == "ok" else {}, security)
 
-    # --- DexScreener: liquidity + pair age + dead pairs + sell pressure +
+    # --- Market (DexScreener, or the GeckoTerminal/Birdeye fallback): liquidity + pair age + dead pairs + sell pressure +
     #     selloff acceleration + social presence + ticker match ---
     if dex.get("status") == "ok":
         data = dex.get("data") or {}
+        if data.get("fallback"):
+            dex_error = (tool_results.get("dexscreener") or {}).get("error") or "unavailable"
+            reasons.append(f"DexScreener could not be reached ({dex_error}); market data below is from {provider} instead (neutral)")
+            for key, values in (data.get("disagreements") or {}).items():
+                shown = ", ".join(f"{label_for_provider(n)} {_usd(v)}" for n, v in values.items() if v is not None)
+                used = label_for_provider((data.get("field_sources") or {}).get(key))
+                reasons.append(f"the providers disagree on {key.replace('_usd', '').replace('_', ' ')} ({shown}); the score uses {used}'s figure (neutral)")
         if not data.get("found"):
             score += WEIGHT_NO_DEXSCREENER_LISTING
-            reasons.append(f"not found on DexScreener (+{WEIGHT_NO_DEXSCREENER_LISTING})")
+            if data.get("inactive"):
+                reasons.append(f"no trades in the last 24 hours on {provider}; only idle pools are listed (+{WEIGHT_NO_DEXSCREENER_LISTING})")
+            else:
+                reasons.append(f"not found on {provider} (+{WEIGHT_NO_DEXSCREENER_LISTING})")
         else:
             liquidity = data.get("liquidity_usd")
             if liquidity is None:
@@ -683,7 +728,9 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
                         f"'{onchain_symbol}' -- possible impersonation (+{WEIGHT_TICKER_MISMATCH})"
                     )
     elif dex.get("status") == "unavailable":
-        reasons.append("DexScreener data unavailable (unknown, neutral)")
+        tried = [t for t in ("geckoterminal", "birdeye_market") if t in tool_results]
+        reasons.append("DexScreener data unavailable (unknown, neutral)" if not tried else
+                       f"market data unavailable from DexScreener and from {' and '.join(label_for_provider(t) for t in tried)} (unknown, neutral)")
     else:
         reasons.append("DexScreener not called")
 
@@ -803,6 +850,10 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
 
     tools_expected = _expected_tools_for_contract_address(candidate, tool_results)
     completeness = _completeness(tool_results, tools_expected) if tools_expected else "none"
+    if completeness == "complete" and dex.get("status") == "ok" and (dex.get("data") or {}).get("fallback"):
+        # The fallback providers lack some of DexScreener's fields (claimed profile; Birdeye: pool age, 6h windows) and
+        # GeckoTerminal has misdated old pools, so a check that leaned on them is never "fully verified".
+        completeness = "partial"
     if extra.pop("liquidity_unknown", False) and completeness == "complete":
         # Live: a 11-minute-old pump.fun launch with NO liquidity figure was shown "Fully verified, 20/100". Without the
         # one number that says whether the token can be sold, the picture is partial, not complete.

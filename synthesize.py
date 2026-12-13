@@ -49,6 +49,7 @@ import unicodedata
 from typing import Any
 
 import lang
+from score import market_label, market_result
 
 MODEL_NAME = "openai/gpt-oss-120b"  # placeholder -- see docstring; swap for your synthesis model
 
@@ -85,7 +86,11 @@ clean 0 (e.g. healthy liquidity or a fully renounced authority produce NO reason
 ARE known facts worth stating). If a tool's status is "unavailable", say specifically which \
 check failed (e.g. "holder concentration data unavailable") rather than vaguely citing \
 incomplete data. If a tool's status is "ok" but its data says "found": false, say the check \
-ran but found no record for this token -- that is different from the check failing outright.
+ran but found no record for this token -- that is different from the check failing outright. \
+When "dexscreener" is unavailable, "geckoterminal" and "birdeye_market" are the fallback market sources and "market" is \
+their merged record ("field_sources" says which provider supplied each figure; "disagreements" lists figures they differ \
+on). Name the provider for any market figure you quote (e.g. "liquidity $1.3M per GeckoTerminal"), say that DexScreener \
+was unavailable, and when the providers disagree give both figures rather than picking one.
 8. "solscan_creator_history", when present, is a heuristic about the creator wallet's OTHER \
 tokens based on their CURRENT liquidity snapshot -- not a verified rug count and not a full \
 lifetime history (backed by Helius Parsed Events, which returns a fixed number of recent \
@@ -100,23 +105,53 @@ assessment. Never describe any token as "no risk", "low risk" (unless data_compl
 
 
 def _drop_empty(value: Any) -> Any:
-    """Strip None/empty values so the prompt (and the free-tier token budget) carries only facts."""
+    """
+    Strip None/empty values so the prompt (and the free-tier token budget) carries only facts. Floats are cut to 4
+    significant digits: "2708009.955626382" costs many tokens and says nothing "2708000" does not, and a five-candidate
+    $TRUMP prompt was refused by every model as too large (HTTP 413) before this.
+    """
     if isinstance(value, dict):
         return {k: _drop_empty(v) for k, v in value.items() if v not in (None, [], {}, "")}
     if isinstance(value, list):
         return [_drop_empty(v) for v in value]
+    if isinstance(value, float) and value == value and value not in (float("inf"), float("-inf")):
+        short = float(f"{value:.4g}")
+        return int(short) if short.is_integer() and abs(short) < 1e15 else short
     return value
 
 
 MAX_CANDIDATES_IN_PROMPT = 8  # keeps the prompt inside Groq's free-tier tokens-per-minute budget
 
 
+# Market figures the model is told about provider by provider when DexScreener failed. Sending both providers' full records
+# plus the merged one doubled each candidate in the prompt and pushed a five-candidate answer past the model provider's
+# request limit (HTTP 413 on every model, seen live with $TRUMP): every fact is now sent once, with its source.
+_MARKET_KEY_FIELDS = ("found", "liquidity_usd", "reported_liquidity_usd", "bonding_curve", "volume_h24", "market_cap",
+                      "price_usd", "price_change_h24", "holder_count", "pair_created_at", "pair_created_at_basis")
+
+
+def _prompt_tool_data(name: str, data: Any, *, merged: dict[str, Any] | None) -> Any:
+    if merged is None or not isinstance(data, dict):
+        return data
+    if name in ("geckoterminal", "birdeye_market"):
+        # Only what this provider says differently from the merged record (which already carries the preferred values).
+        return {k: data.get(k) for k in _MARKET_KEY_FIELDS if data.get(k) is not None and data.get(k) != merged.get(k)} or \
+            {"found": data.get("found"), "same_as_merged": True}
+    if name == "market":
+        out = {k: v for k, v in data.items() if k != "field_sources"}
+        out["field_sources"] = {k: v for k, v in (data.get("field_sources") or {}).items() if k in _MARKET_KEY_FIELDS}
+        return out
+    return data
+
+
 def _format_candidate_for_prompt(scored_candidate: dict[str, Any]) -> dict[str, Any]:
     score = scored_candidate.get("score") or {}
     tool_results = scored_candidate.get("tool_results") or {}
 
+    market = tool_results.get("market") or {}
+    merged = market.get("data") if market.get("status") == "ok" and isinstance(market.get("data"), dict) else None
     tools = {
-        name: {"status": r.get("status"), "data": r.get("data")}
+        name: {"status": r.get("status"), "data": _prompt_tool_data(name, r.get("data"), merged=merged)}
         for name, r in tool_results.items()
     }
 
@@ -159,9 +194,39 @@ def _format_candidate_for_prompt(scored_candidate: dict[str, Any]) -> dict[str, 
     return _drop_empty(out)
 
 
+# Groq's free tier refuses any request whose prompt plus max_completion_tokens exceeds 8,000 tokens (HTTP 413, "Request too
+# large ... TPM: Limit 8000, Requested 8566" for a five-candidate $TRUMP check). Measured ~3.1 characters per token on these
+# JSON prompts, so 18,000 characters leaves room for the 1,500-token answer.
+PROMPT_CHAR_BUDGET = 18_000
+_SLIM_MARKET_FIELDS = ("liquidity_usd", "volume_h24", "market_cap", "price_usd", "pair_created_at", "source")
+
+
+def _slim_for_prompt(entry: dict[str, Any]) -> dict[str, Any]:
+    """A lower-ranked candidate without its raw tool data: score, verification and every reason stay."""
+    tools = entry.get("tools") or {}
+    market = (tools.get("market") or tools.get("dexscreener") or {}).get("data") or {}
+    out = {k: v for k, v in entry.items() if k != "tools"}
+    out["market"] = {k: market[k] for k in _SLIM_MARKET_FIELDS if market.get(k) is not None}
+    out["raw_tool_data"] = "left out for length; the score and reasons above are complete"
+    return out
+
+
 def build_messages(user_query: str, scored_candidates: list[dict[str, Any]]) -> list[dict[str, str]]:
     compact = [_format_candidate_for_prompt(c) for c in scored_candidates[:MAX_CANDIDATES_IN_PROMPT]]
     omitted = len(scored_candidates) - len(compact)
+    system = SYSTEM_PROMPT + lang.instruction(user_query)
+
+    def size() -> int:
+        return len(system) + len(user_query) + len(json.dumps(compact, separators=(",", ":"), default=str))
+
+    # Candidates arrive ranked: the lowest-ranked lose their raw data first, then (only if still too large) their place.
+    for i in range(len(compact) - 1, 0, -1):
+        if size() <= PROMPT_CHAR_BUDGET:
+            break
+        compact[i] = _slim_for_prompt(compact[i])
+    while size() > PROMPT_CHAR_BUDGET and len(compact) > 1:
+        compact.pop()
+        omitted += 1
     user_content = (
         f"User's question: {user_query}\n\n"
         f"Scored candidates (JSON):\n{json.dumps(compact, separators=(',', ':'), default=str)}"
@@ -169,7 +234,7 @@ def build_messages(user_query: str, scored_candidates: list[dict[str, Any]]) -> 
     if omitted > 0:
         user_content += f"\n\n({omitted} further candidate(s) omitted for length; do not speculate about them.)"
     return [
-        {"role": "system", "content": SYSTEM_PROMPT + lang.instruction(user_query)},
+        {"role": "system", "content": system},
         {"role": "user", "content": user_content},
     ]
 
@@ -286,7 +351,7 @@ def normalize_for_check(text: str, scored_candidates: list[dict[str, Any]] | Non
     t = lang.normalize_arabic(t)
     names: set[str] = set()
     for c in scored_candidates or []:
-        dex = (((c.get("tool_results") or {}).get("dexscreener") or {}).get("data") or {})
+        dex = market_result(c.get("tool_results") or {}).get("data") or {}
         for v in (c.get("ticker"), c.get("token_name"), c.get("name"), dex.get("base_token_name"), dex.get("base_token_symbol")):
             if isinstance(v, str) and len(v.strip()) >= 3 and _SAFETY_WORDS.search(v):
                 names.add(v.strip())
@@ -390,15 +455,17 @@ def _deterministic_answer_ar(scored_candidates: list[dict[str, Any]]) -> str:
         unscored = rs is None or (completeness == "none" and c.get("claim_type") == "contract_address")
         lines.append(f"{head}: " + (f"بدون درجة؛ {status}." if unscored else f"درجة المخاطر {rs}/100 (الأعلى أخطر)؛ {status}."))
         facts: list[str] = []
-        dex = tools.get("dexscreener") or {}
+        dex = market_result(tools)
         dd = dex.get("data") or {}
         if dex.get("status") == "ok" and dd.get("found"):
             for key, name in (("liquidity_usd", "السيولة"), ("price_usd", "السعر"), ("volume_h24", "حجم التداول خلال 24 ساعة")):
                 v = _fmt_usd(dd.get(key))
                 if v:
                     facts.append(f"{name} {v}")
+            if dd.get("fallback"):
+                facts.append(f"بيانات السوق من {market_label(dex)} لأن DexScreener غير متاح")
         elif dex.get("status") == "ok":
-            facts.append("لا يوجد إدراج على DexScreener")
+            facts.append(f"لا يوجد إدراج على {market_label(dex)}")
         else:
             facts.append("بيانات DexScreener غير متاحة")
         ad = (tools.get("helius") or tools.get("goplus") or {}).get("data") or {}
@@ -440,9 +507,11 @@ def deterministic_answer(user_query: str, scored_candidates: list[dict[str, Any]
         lines.append(head)
 
         facts: list[str] = []
-        dex = (tools.get("dexscreener") or {})
+        dex = market_result(tools)
         dd = dex.get("data") or {}
         if dex.get("status") == "ok" and dd.get("found"):
+            if dd.get("fallback"):
+                facts.append(f"market data from {market_label(dex)} (DexScreener unavailable)")
             liq = _fmt_usd(dd.get("liquidity_usd"))
             if liq:
                 facts.append(f"liquidity {liq}")
@@ -458,7 +527,7 @@ def deterministic_answer(user_query: str, scored_candidates: list[dict[str, Any]
                 days = max(0.0, (_t.time() - created / 1000) / 86400)
                 facts.append(f"pair age {days:,.0f} days" if days >= 1 else f"pair age {days*24:.0f} hours")
         elif dex.get("status") == "ok":
-            facts.append("no DexScreener listing found")
+            facts.append(f"no {market_label(dex)} listing found")
         elif dex.get("status") == "unavailable":
             facts.append("DexScreener data unavailable")
         auth = tools.get("helius") or tools.get("goplus") or {}

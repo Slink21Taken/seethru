@@ -81,6 +81,18 @@ Assumed: "Create AI Agents Championship", Dubai Chamber of Digital Economy. CONF
           collector.log is 199 MB, above GitHub's 100 MB file limit.
 [x] Root README.md, frontend/README.md and DEMO_GUIDE.md written.
 [ ] P1 S  Add the live link and a screenshot or GIF to README.md.
+[x] P0 M  DexScreener returns HTTP 429 to every request from Render (per-IP limit, shared outbound IPs). Found 2026-12-13
+          by calling the live Render API; requests from a home connection work. Fixed with a market fallback: when DexScreener
+          fails, GeckoTerminal and Birdeye both run (market_fallback.py), every figure names its provider, the check is at
+          most "partially verified", and a 429 is no longer retried at once. Ticker search falls back the same way.
+          GeckoTerminal is per-IP too (about 10 keyless calls a minute seen live), so on Render Birdeye carries the load.
+[x] P0 S  FOUND 2026-12-13: every multi-candidate ticker check ($TRUMP, demo step 1) lost its AI summary: Groq refused the
+          request as too large (HTTP 413, prompt + 1,500 answer tokens > 8,000). Fixed with a prompt size budget in
+          synthesize.build_messages (lower-ranked candidates lose raw tool data first; scores and reasons always stay).
+[ ] P2 S  The model sometimes writes literal <br> inside markdown table cells; the page shows them as text. Strip or replace
+          them before rendering.
+[ ] P1 S  Birdeye free plan: 30,000 compute units a month (token lookup 18, search 25). Watch usage at /utils/v1/credits during
+          judging; a fallback check costs 18. Consider a paid plan or Render dedicated IPs (Pro plan) before judging.
 [ ] P0 S  Plan LLM capacity. The notes in .env.example say 8,000 tokens/min and 1,000 requests/day. One
           compound question used 4,609 tokens, so about 1-2 of those per minute for ALL visitors, and
           only 1 agent run at a time. Use a paid Groq tier for judging, then raise

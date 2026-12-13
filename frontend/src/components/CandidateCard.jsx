@@ -36,6 +36,9 @@ import './candidate.css'
 
 const TOOL_NAMES = {
   dexscreener: 'DexScreener',
+  geckoterminal: 'GeckoTerminal',
+  birdeye_market: 'Birdeye',
+  market: 'Merged market record',
   helius: 'Helius',
   goplus: 'GoPlus',
   goplus_solana: 'GoPlus',
@@ -49,6 +52,8 @@ const TOOL_NAMES = {
 
 const TOOL_ROLES = {
   dexscreener: 'Market data',
+  geckoterminal: 'Market data (used because DexScreener was unavailable)',
+  birdeye_market: 'Market data (used because DexScreener was unavailable)',
   helius: 'On-chain authorities',
   goplus: 'Contract security',
   goplus_solana: 'Holders and liquidity lock',
@@ -75,6 +80,23 @@ function okData(result) {
   return result?.status === 'ok' && result.data && typeof result.data === 'object' ? result.data : null
 }
 
+/** DexScreener's record, or the merged GeckoTerminal/Birdeye record when DexScreener failed (see score.market_result). */
+function marketResult(toolResults) {
+  const fallback = toolResults?.market
+  return fallback?.status === 'ok' ? fallback : toolResults?.dexscreener
+}
+
+const PROVIDERS = { dexscreener: 'DexScreener', geckoterminal: 'GeckoTerminal', birdeye: 'Birdeye' }
+
+/** "GeckoTerminal and Birdeye" for a fallback record, "DexScreener" otherwise. */
+function marketSource(dex) {
+  if (!dex?.fallback) return 'DexScreener'
+  return String(dex.source || '')
+    .split('+')
+    .map((p) => PROVIDERS[p] ?? p)
+    .join(' and ')
+}
+
 function displayName(candidate, dex) {
   return (
     candidate?.name ||
@@ -98,7 +120,7 @@ export default function CandidateCard({ candidate }) {
   const titleId = useId()
   const score = candidate?.score ?? {}
   const isToken = isTokenCandidate(candidate)
-  const dex = okData(candidate?.tool_results?.dexscreener)
+  const dex = okData(marketResult(candidate?.tool_results))
   const dexFound = dex?.found ? dex : null
 
   return (
@@ -178,8 +200,8 @@ function IdentityHeader({ candidate, dex, isToken, titleId }) {
                   href={pairUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Open pair on DexScreener (new tab)"
-                  title="Open on DexScreener"
+                  aria-label={`Open on ${dex?.fallback ? PROVIDERS[String(dex.source).split('+')[0]] : 'DexScreener'} (new tab)`}
+                  title={`Open on ${dex?.fallback ? PROVIDERS[String(dex.source).split('+')[0]] : 'DexScreener'}`}
                 >
                   <Icon name="external" size={15} />
                 </a>
@@ -238,7 +260,7 @@ function verdictFor(score) {
 
 function VerdictBlock({ candidate, score }) {
   const verdict = verdictFor(score)
-  const tools = Object.entries(candidate?.tool_results ?? {})
+  const tools = Object.entries(candidate?.tool_results ?? {}).filter(([name]) => name !== 'market')
   const okCount = tools.filter(([, r]) => r?.status === 'ok').length
   const detail = tools.length ? `${okCount} of ${tools.length} sources responded` : undefined
 
@@ -320,11 +342,30 @@ function MarketSnapshot({ dex }) {
       v: dex.pair_count != null ? `${fmtInt(dex.pair_count)}${dex.pairs_truncated ? '+' : ''}` : '—',
       sub: dex.dead_pair_count ? `${dex.dead_pair_count} look dead` : null,
     },
-    { k: 'DEX', v: dex.dex_id ? String(dex.dex_id).replace(/^./, (c) => c.toUpperCase()) : '—' },
+    dex.holder_count != null && !dex.dex_id
+      ? { k: 'Holders', v: fmtInt(dex.holder_count) }
+      : { k: 'DEX', v: dex.dex_id ? String(dex.dex_id).replace(/^./, (c) => c.toUpperCase()) : '—' },
   ]
+  const disagreements = Object.entries(dex.disagreements ?? {})
   return (
     <section className="cand-section" aria-label="Market snapshot">
       <h4 className="cand-h">Market snapshot</h4>
+      {dex.fallback && (
+        <p className="cand-market-source">
+          From {marketSource(dex)}, because DexScreener could not be reached. Figures can differ between providers.
+          {disagreements.map(([key, values]) => (
+            <span key={key} className="cand-market-disagree">
+              {' '}
+              {key === 'liquidity_usd' ? 'Liquidity' : key === 'volume_h24' ? '24h volume' : key === 'market_cap' ? 'Market cap' : 'Price'}:{' '}
+              {Object.entries(values)
+                .filter(([, v]) => v != null)
+                .map(([p, v]) => `${fmtUsdCompact(v)} (${PROVIDERS[p] ?? p})`)
+                .join(' vs ')}
+              .
+            </span>
+          ))}
+        </p>
+      )}
       <div className="cand-facts-wrap">
         <dl className="cand-facts">
           {facts.map((f) => (
@@ -642,6 +683,9 @@ function summarizeTool(name, result) {
   const d = result?.data
   if (!d || typeof d !== 'object') return 'No data'
   if (d.found === false) return 'No record for this token'
+  if (name === 'geckoterminal' || name === 'birdeye_market' || name === 'market') {
+    return `Liquidity ${fmtUsdCompact(d.liquidity_usd)}${d.holder_count ? ` · ${fmtInt(d.holder_count)} holders` : ''}`
+  }
   if (name === 'dexscreener') {
     const pairs = d.pairs_truncated ? ` · ${d.pair_count}+ pairs` : d.pair_count != null ? ` · ${d.pair_count} pairs` : ''
     return `Liquidity ${fmtUsdCompact(d.liquidity_usd)}${pairs}`

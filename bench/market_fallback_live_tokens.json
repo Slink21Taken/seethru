@@ -1,0 +1,426 @@
+[
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "AneZ9qkbRyFxPBSrr7uSABn3LPKfu7TtUXWTknrBpump",
+  "detail": "KRONOS / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "HhbGDr9e3JHvFBXggB1RJdGN58qrvHhgeG2LVExppump",
+  "detail": "poke / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "EQhe4zsBMWCwP5MvA5GgCmm52qiQrTR3u5xQ3e7gnoQC",
+  "detail": "MEMES / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "3TEQSUd9SnBbktyhZjFW1yBjsNWbrjEf9V2gmPfMpump",
+  "detail": "bob / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "B5tCPa7Sevy26BGo4nJ5EYPoiw5NvP3RsGcuukmmpump",
+  "detail": "DOOROC / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "CunwaKYRQrqZi3UCvHtZ9DbSgBv3PmseoKthieGVWjt5",
+  "detail": "ZK256 / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "EMuH2Co2nLZgTXfSigTCckuneNCi5YKYET5JwBp1pump",
+  "detail": "KRONOS / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "HSz75QZS86VudGFyFZXfR7oB7XSFRCAW7gaDYpFQpump",
+  "detail": "S-2030 / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "42mUNeDvRS3Lfik2t9vZsGrn8UWgzxyCtf26Y4tZmoon",
+  "detail": "PULSE / USDC",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "Eh2Mv8hR15DH7hojKmK4X9191HzYr3Jaq7qvV6dJpump",
+  "detail": "$QAIT / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "5zJR9gqSdvsHRvizpJR86mcYvJiuxFm8QYaMkrMwpump",
+  "detail": "S-2030 / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "DcsSNuxwv5zMU4C3wMDur6oJNRoVDkqm4mixa2Rppump",
+  "detail": "poke / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "2HcSW6Jva6BqL5bVeLPBH7T5wgEBxoCr4iTkvxqCpump",
+  "detail": "CUZCO / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "2qX9gQ3g6xE8dyJoMVFuJNmT5TV2e5gcYb5NGo3mum1r",
+  "detail": "YALL / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "6ZJaGiNihLZuRUG8ETwmnfQhuzxBm2fPSLCFmRURLWGK",
+  "detail": "CLAVICUL / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "4x3dtmwqqn6BPRrsGoCxbs4SABsTAtqbPHrnQLELrqZs",
+  "detail": "SKITBENCH / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "9j9u28GweTJ4wHECzA31kezYNxBHY6jsxC5whMtmPzBT",
+  "detail": "CALYPSO / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "8RVz4X17oCSsAT62DR5pY3g9pDajE1FtkcxYvhsxpump",
+  "detail": "Cuzco / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "B2PEBNbPYYTwkhTh2fGqwpPr8owL7xU6F8VcZkiopump",
+  "detail": "OPENHORSE / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "solana",
+  "address": "9w5zeoM9rd6Nvv5oUxGZEJZnDTToXBxoMboSRtSqpump",
+  "detail": "turtles / SOL",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0xb29dd964ca529dc1102816c63b328c4c41c5f562",
+  "detail": "CLAWDE / ETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x6addfed4bc4bdb2046fbc5975046dec4dac7aaa2",
+  "detail": "USAT / USDT 0.01%",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0xe827820b59eff3ed1407887c90558b00c5ada9a6",
+  "detail": "WARCAT / ETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0xfc3bdf5f45c3fc5ce65307e08bf3d601e7b9afdb",
+  "detail": "USDS / WETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x4d0528598f916fd1d8dc80e5f54a8feedcfd4b18",
+  "detail": "ATOS / USDC 3.916%",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0xc8e0c7f0e7a05c628731907874d6497fa86aa1ac",
+  "detail": "G7732 / WETH 0.3%",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x2c1b788e8988a8be018932cc8610be9f7e2de5cd",
+  "detail": "VCLR / USDC",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x24a9df3631f8bc8d6c9e1cc3776545f571f90995",
+  "detail": "ALIAN / WETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x5b7faf31c34d62d3a7f87b1393646f71b7ecbfbd",
+  "detail": "Muse / ETH 0.038%",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x1f38d22f4ec3479c8268c85476b9418716bdb115",
+  "detail": "MEH / ETH 0.25%",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x5651abc1aa77818f305356af0eb0ffea6848f7df",
+  "detail": "GALADRIEL / WETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0xd0eaeb070500d3b3475f82104050839dd8ffec78",
+  "detail": "GALADRIEL / WETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0xd4265bac3a538742c20894bc669fc882797da343",
+  "detail": "SMAN / WETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x1abaea1f7c830bd89acc67ec4af516284b1bc33c",
+  "detail": "EUROC / USDT 0.008%",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0x53a87fe3e021ba6f7c152448e0c62a6041f3a2e3",
+  "detail": "KABOSU / WETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "ethereum",
+  "address": "0xe77fc089310b9ae502e05c73eca7c97c701897b4",
+  "detail": "XRP / WETH",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "bsc",
+  "address": "0x2bda0a693ac59268e76dec49b053ee5714efffff",
+  "detail": "\u66ff\u7f6a\u7f8a / BNB",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "bsc",
+  "address": "0xcc612f206263ab27d834367460f3572482b6ffff",
+  "detail": "Amos Boots / BNB",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "bsc",
+  "address": "0x6304e50a077102f49f99bd0c818bbdf806ffffff",
+  "detail": "Amos Boots / BNB",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "new_launch",
+  "chain": "bsc",
+  "address": "0x2a43213f7757d12725556796341cb9defbb7ffff",
+  "detail": "Amos Boots / BNB",
+  "source": "GeckoTerminal new_launch"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "ethereum",
+  "address": "0xb903ac8066e2497000c8bc042fc312a80dafa41f",
+  "detail": "BUNKER / ETH",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "ethereum",
+  "address": "0x4ed45cd4dfe06617979a7ae762b03f890bbcbae1",
+  "detail": "CALYPSO / ETH",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "solana",
+  "address": "3yEaiiDXzAsvSkEpoksMH6UPMhoMym1bwDTfqyd4pump",
+  "detail": "BEAT / SOL",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "bsc",
+  "address": "0x3b1db420666cf8e32694b620f6e2ffb8ecad7777",
+  "detail": "\u5e01\u5b89\u6148\u5584 / WBNB",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "solana",
+  "address": "AejoXuZM4ATs1bv2wk8iKiBUKNoBnxnnS4bzUDPxpump",
+  "detail": "CONCENTRIC / SOL",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "bsc",
+  "address": "0xaa036928c9c0df07d525b55ea8ee690bb5a628c1",
+  "detail": "EVAA / USDT 0.01%",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "solana",
+  "address": "AUNQGCVWy4kXuaYmrpx9qgNibc3Ze2fS5oPnUTQiDBEo",
+  "detail": "FAUCAT / SOL",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "solana",
+  "address": "HSvdX4Z7UfMDcPtVZQtMNSDqchJqs6FAygCXuHCkpump",
+  "detail": "CALYPSO / ANT",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "solana",
+  "address": "NV2RYH954cTJ3ckFUpvfqaQXU4ARqqDH3562nFSpump",
+  "detail": "Punch / SOL",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "solana",
+  "address": "FK7bc3fR8UL8uogN2u8J9yEpEbQJKR7yKsp3G8rvpump",
+  "detail": "hacked / SOL",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "bsc",
+  "address": "0x3d4f0513e8a29669b960f9dbca61861548a9a760",
+  "detail": "$BANANA / WBNB 0.01%",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "solana",
+  "address": "7jHGjfwer6d7eMjvPuHJdxpRxsQk7TDZ7BxVyHEFpump",
+  "detail": "TWO / SOL",
+  "source": "GeckoTerminal trending"
+ },
+ {
+  "split": "live",
+  "label": "trending",
+  "chain": "bsc",
+  "address": "0x444045b0ee1ee319a660a5e3d604ca0ffa35acaa",
+  "detail": "BTW / USDT 0.3%",
+  "source": "GeckoTerminal trending"
+ }
+]

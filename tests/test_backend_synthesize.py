@@ -113,3 +113,23 @@ def test_no_risk_factors_is_a_fact_not_a_safety_claim():
     assert syn.check_for_safe_claims("No risk triggers were reported, giving a 0/100 score.") == []
     assert syn.check_for_safe_claims("No risk factors fired.") == []
     assert syn.check_for_safe_claims("This token has no risk.")
+
+
+def test_prompt_stays_inside_the_free_tier_request_limit():
+    # Live: a five-candidate $TRUMP check was refused by every model ("Request too large ... TPM: Limit 8000, Requested
+    # 8566") and fell back to the data-only summary. The prompt is now held to a character budget: lower-ranked candidates
+    # lose their raw tool data first, and every candidate keeps its score and reasons.
+    import synthesize
+    big = {"found": True, **{f"field_{i}": 123456.789 + i for i in range(120)}}
+    cands = [{"claim_type": "contract_address", "ticker": f"T{i}", "contract_address": f"addr{i}", "chain": "solana",
+              "score": {"risk_score": 10 + i, "data_completeness": "partial", "reasons": [f"reason {i} (+5)"]},
+              "tool_results": {"dexscreener": {"status": "ok", "data": big}, "goplus_solana": {"status": "ok", "data": big}}}
+             for i in range(6)]
+    msgs = synthesize.build_messages("$T", cands)
+    content = msgs[1]["content"]
+    assert sum(len(m["content"]) for m in msgs) <= synthesize.PROMPT_CHAR_BUDGET + 200
+    assert "field_119" in content.split('"ticker":"T1"')[0]           # the top candidate keeps its raw data
+    for i in range(6):
+        if f'"ticker":"T{i}"' in content:
+            assert f"reason {i} (+5)" in content                         # nobody loses their reasons
+    assert "left out for length" in content

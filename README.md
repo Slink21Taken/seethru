@@ -29,6 +29,7 @@ question -> planner (LLM) -> tools from a fixed list -> evidence E1..En -> rules
 | API and streaming | `app.py`, `prod.py` |
 | Agent loop, tools, validators | `sentinel_agent/` |
 | Token data and scoring | `orchestrate.py`, `goplus.py`, `sell_test.py`, `known_assets.py`, `score.py` |
+| Market fallback (GeckoTerminal + Birdeye when DexScreener fails) | `market_fallback.py` |
 | News engine | `news_*.py`, `briefing.py` |
 | Watchlist and alerts | `watch.py` |
 | UAE licence lookup | `uae_register.py` |
@@ -79,7 +80,12 @@ The false alarms are mostly tokens whose issuer keeps strong control or that a f
 
 - A check describes today. An owner can change the rules tomorrow.
 - The UAE licence lookup is off by default: VARA's website terms require permission for anything beyond personal, non-commercial use.
-- Data comes from free plans of DexScreener, GoPlus (about 10 checks a minute), Helius, Birdeye, public blockchain nodes and Groq.
+- Data comes from free plans of DexScreener, GeckoTerminal, GoPlus (about 10 checks a minute), Helius, Birdeye, public blockchain
+  nodes and Groq.
+- DexScreener and GeckoTerminal limit requests per IP address, and hosts like Render share outbound addresses between customers.
+  On Render, DexScreener answered every request with HTTP 429. When it fails, Sentinel asks GeckoTerminal and Birdeye (keyed, so
+  its limit is per account) together, labels every figure with its provider, and marks the check "partially verified". See
+  [the fallback benchmark](bench/RESULTS_market_fallback.md) for how the scores compare.
 
 ## Credits
 

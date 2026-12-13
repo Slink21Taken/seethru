@@ -319,7 +319,7 @@ def compose_deterministic(query: str, ledger: Ledger, candidates: list[dict], *,
     if candidates:
         parts.append(deterministic_answer(query, candidates))
     others = [r for r in ledger.rows if r.kind in ("news_summary", "news_story", "market", "comparison", "ticker_match", "register", "tool_status")
-              and not (r.kind == "market" and r.source == "dexscreener")]
+              and not (r.kind == "market" and str(r.source).split("+")[0] in ("dexscreener", "geckoterminal", "birdeye"))]
     if others:
         lines = [f"- {r.text} [{r.id}]" for r in others[:10]]
         parts.append(("**النتائج** (النصوص الأصلية بالإنجليزية)\n" if arabic else "**Findings**\n") + "\n".join(lines))

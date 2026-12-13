@@ -33,9 +33,25 @@ def test_safe_error_message_never_contains_url_or_key():
 
 
 def test_retry_policy_only_for_transient_errors():
-    assert is_retryable(_http_error(503)) and is_retryable(_http_error(429)) and is_retryable(requests.Timeout())
+    assert is_retryable(_http_error(503)) and is_retryable(requests.Timeout())
     assert not is_retryable(_http_error(401)) and not is_retryable(_http_error(404))
     assert not is_retryable(ValueError("bad payload"))
+
+
+def _rate_limited(retry_after=None):
+    err = _http_error(429)
+    if retry_after is not None:
+        err.response.headers["Retry-After"] = retry_after
+    return err
+
+
+def test_a_429_is_retried_only_when_the_provider_asks_for_a_short_wait():
+    # Live from Render: DexScreener answered every attempt with 429 and no Retry-After. An immediate retry only spent more of
+    # the same quota; the fallback providers are the answer, not a second identical request.
+    assert not is_retryable(_rate_limited())
+    assert is_retryable(_rate_limited("1"))               # Birdeye sends Retry-After: 1
+    assert not is_retryable(_rate_limited("30"))
+    assert not is_retryable(_rate_limited("Wed, 21 Oct 2026 07:28:00 GMT"))
 
 
 def test_call_with_retry_error_is_sanitized_and_401_not_retried():

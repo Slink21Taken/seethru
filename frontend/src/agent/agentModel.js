@@ -1037,7 +1037,8 @@ export function evidenceTargets(evidence, state) {
   }
   const hay = `${evidence.source} ${evidence.text}`.toLowerCase()
   const hit = state.candidates.find((c) => {
-    const t = String(c.candidate?.ticker || c.candidate?.tool_results?.dexscreener?.data?.base_token_symbol || '')
+    const tr = c.candidate?.tool_results
+    const t = String(c.candidate?.ticker || (tr?.market?.status === 'ok' ? tr.market : tr?.dexscreener)?.data?.base_token_symbol || '')
       .toLowerCase()
       .replace(/[^a-z0-9]/g, '')
     const a = String(c.candidate?.contract_address || '').toLowerCase()

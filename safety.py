@@ -119,11 +119,30 @@ def safe_error_message(exc: BaseException | None) -> str:
     return "provider error"
 
 
+# A provider that says "wait N seconds" (Retry-After) is retried only when N is this short. Without that header a 429 is not
+# retried at all: an immediate second request spends more of the same quota and gets the same 429 (seen live from Render,
+# where DexScreener answered every attempt with 429). The caller moves on to its fallback instead.
+MAX_RETRY_AFTER_SECONDS = 2.0
+
+
+def retry_after_seconds(exc: BaseException) -> float | None:
+    """The Retry-After delay (in seconds) a provider sent with its error, or None."""
+    headers = getattr(getattr(exc, "response", None), "headers", None)
+    try:
+        value = headers.get("Retry-After") if headers is not None else None
+        return max(0.0, float(value)) if value is not None else None
+    except (TypeError, ValueError, AttributeError):
+        return None         # an HTTP-date Retry-After is always longer than worth waiting for here
+
+
 def is_retryable(exc: BaseException) -> bool:
-    """Retry only transient failures: timeouts, connection errors, 408/429/5xx."""
+    """Retry only transient failures: timeouts, connection errors, 408/425/5xx, and a 429 that asks for a short wait."""
     status = getattr(getattr(exc, "response", None), "status_code", None)
     if isinstance(status, int):
-        return status in (408, 425, 429) or status >= 500
+        if status == 429:
+            wait = retry_after_seconds(exc)
+            return wait is not None and wait <= MAX_RETRY_AFTER_SECONDS
+        return status in (408, 425) or status >= 500
     low = type(exc).__name__.lower()
     if "timeout" in low or "connection" in low or "connecterror" in low:
         return True

@@ -135,7 +135,7 @@ def _num(v: Any) -> float | None:
 
 def snapshot(scored: dict) -> dict[str, Any]:
     """The few facts that are compared between checks. Absent = the provider did not say."""
-    from score import is_established
+    from score import is_established, market_result
     tools, score = scored.get("tool_results") or {}, scored.get("score") or {}
 
     def data(*names: str) -> dict:
@@ -144,11 +144,16 @@ def snapshot(scored: dict) -> dict[str, Any]:
             if r.get("status") == "ok" and (r.get("data") or {}).get("found"):
                 return r["data"]
         return {}
-    dex, auth, sec = data("dexscreener"), data("helius", "goplus"), data("goplus_solana", "goplus")
+    market = market_result(tools)
+    dex = (market.get("data") or {}) if market.get("status") == "ok" and (market.get("data") or {}).get("found") else {}
+    auth, sec = data("helius", "goplus"), data("goplus_solana", "goplus")
+    # Liquidity is only comparable within one provider (BONK: DexScreener $603K, GeckoTerminal $1.26M, Birdeye $4.05M), so a
+    # fallback check records none and the baseline keeps DexScreener's: a provider switch must not read as a liquidity move.
+    # Prices agree across providers. A fallback check is never "complete", so its risk score is not recorded either.
     snap: dict[str, Any] = {
         "risk_score": score.get("risk_score") if score.get("data_completeness") == "complete" else None,
         "verification": score.get("verification"), "unsellable": bool(score.get("unsellable")) if sec or auth else None,
-        "liquidity_usd": _num(dex.get("liquidity_usd")), "price_usd": _num(dex.get("price_usd")),
+        "liquidity_usd": None if dex.get("fallback") else _num(dex.get("liquidity_usd")), "price_usd": _num(dex.get("price_usd")),
         "mint_renounced": auth.get("mint_authority_renounced"), "freeze_renounced": auth.get("freeze_authority_renounced"),
         "lp_withdrawable": sec.get("lp_top_unlocked_percent"),
     }

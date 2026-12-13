@@ -21,6 +21,7 @@ from pydantic import BaseModel, Field, field_validator
 
 import uae_register
 from safety import clean_text, safe_error_message
+from score import market_result
 
 from . import adapters, guard, runtime
 from .adapters import RowSink, TokenCheck, ref
@@ -274,7 +275,8 @@ def _checks_to_outcome(checks: list[TokenCheck], *, tool: str) -> ToolOutcome:
         else:
             q = guard.safe_name(chk.query, limit=40) or "query"
             if chk.status == "provider_down":
-                text = f"DexScreener could not be reached, so '{q}' could not be looked up. That is an outage, not a finding about the token."
+                text = (f"DexScreener and the fallback providers (GeckoTerminal, Birdeye) could not be reached, so '{q}' could not be "
+                        f"looked up. That is an outage, not a finding about the token.")
                 errors += 1
             elif chk.status == "error":
                 text = f"Checking '{q}' failed ({chk.detail or 'provider error'}); the token is unverified."
@@ -283,7 +285,8 @@ def _checks_to_outcome(checks: list[TokenCheck], *, tool: str) -> ToolOutcome:
                 near = "; ".join(
                     f"{guard.safe_name(s.get('ticker'))} ({guard.safe_name(s.get('name'))}, {s.get('chain')})"
                     for s in chk.suggestions[:3] if s.get("ticker"))
-                text = (f"No token has exactly the ticker or name '{q}' on DexScreener (searched Solana and the main EVM chains)."
+                text = (f"No token has exactly the ticker or name '{q}' on {adapters.search_provider_label(chk.query)} "
+                        f"(searched Solana and the main EVM chains)."
                         + (f" Closest matches: {near}." if near else ""))
             rid = sink.add("tool_status", tool, text, data={"query": q, "status": chk.status})
             lines.append(f"{ref(rid)} {text}")
@@ -318,8 +321,8 @@ def _run_compare_tokens(args: CompareTokensArgs) -> ToolOutcome:
         # Deltas are computed HERE, in code, from the cards -- the model only reads them.
         a, b = cards
         sa, sb = a.get("score") or {}, b.get("score") or {}
-        da = (a.get("tool_results", {}).get("dexscreener") or {}).get("data") or {}
-        db = (b.get("tool_results", {}).get("dexscreener") or {}).get("data") or {}
+        da = market_result(a.get("tool_results") or {}).get("data") or {}
+        db = market_result(b.get("tool_results") or {}).get("data") or {}
         la, lb = adapters.token_label(a), adapters.token_label(b)
         parts, data = [], {}
         ra, rb = sa.get("risk_score"), sb.get("risk_score")
@@ -359,7 +362,8 @@ def _run_lookup_ticker(args: LookupTickerArgs) -> ToolOutcome:
     lines: list[str] = []
     q = guard.safe_name(args.query, limit=40)
     if res.get("down"):
-        rid = sink.add("tool_status", "lookup_ticker", f"DexScreener could not be reached, so '{q}' could not be looked up (an outage, not a finding about the token).")
+        rid = sink.add("tool_status", "lookup_ticker", f"DexScreener and the fallback providers (GeckoTerminal, Birdeye) could not be reached, "
+                                                       f"so '{q}' could not be looked up (an outage, not a finding about the token).")
         return ToolOutcome(ok=False, observation=f"{ref(rid)} lookup unavailable", evidence=sink.rows,
                            summary=f"{q}: lookup unavailable", error="provider unavailable")
     cands = res.get("candidates") or []
@@ -373,7 +377,10 @@ def _run_lookup_ticker(args: LookupTickerArgs) -> ToolOutcome:
                 parts.append(f"{label} {v}")
                 data[key] = float(c[key])
         parts.append(f"contract {adapters.short_addr(c.get('contract_address'))}")
-        rid = sink.add("ticker_match", "dexscreener", f"Exact match {i} for '{q}': " + "; ".join(parts) + ".", data=data)
+        provider = c.get("search_provider") or "dexscreener"
+        if provider != "dexscreener":
+            parts.append(f"found via {adapters.search_provider_label(args.query)} (DexScreener unavailable)")
+        rid = sink.add("ticker_match", provider, f"Exact match {i} for '{q}': " + "; ".join(parts) + ".", data=data)
         lines.append(f"{ref(rid)} " + "; ".join(parts))
     if not cands:
         near = "; ".join(f"{guard.safe_name(s.get('ticker'))} ({guard.safe_name(s.get('name'))}, {s.get('chain')})"

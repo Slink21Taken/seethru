@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from typing import Any, AsyncIterator
 
 from safety import clean_text, safe_error_message
+from score import market_result
 
 from . import guard
 from .types import MAX_EVIDENCE_TEXT_CHARS, Evidence
@@ -119,7 +120,7 @@ def token_label(c: dict) -> str:
     ticker = guard.safe_name(c.get("ticker"))
     if ticker:
         return "$" + ticker.lstrip("$")
-    dex = ((c.get("tool_results") or {}).get("dexscreener") or {}).get("data") or {}
+    dex = market_result(c.get("tool_results") or {}).get("data") or {}
     sym = guard.safe_name(dex.get("base_token_symbol"))
     if sym:
         return "$" + sym.lstrip("$")
@@ -223,6 +224,12 @@ def check_token_blocking(query: str) -> TokenCheck:
     return done(status="ok", candidate=scored, siblings=max(0, len(candidates) - 1), suggestions=suggestions)
 
 
+def search_provider_label(query: str) -> str:
+    """Who answered the ticker search for ``query`` (see app.search_provider_label)."""
+    import app as a
+    return a.search_provider_label(clean_text(query or "", max_len=80).lstrip("$").strip())
+
+
 def lookup_ticker_blocking(query: str) -> dict:
     """DexScreener ticker search only (no verification): {"candidates": [...], "suggestions": [...], "down": bool}."""
     a = _app()
@@ -247,6 +254,8 @@ def subcalls_from_candidate(c: dict) -> list[dict]:
             ends[tool] = ts
     out = []
     for name, res in (c.get("tool_results") or {}).items():
+        if name == "market":            # the merged fallback record, not a call of its own
+            continue
         ms = int((ends[name] - starts[name]) * 1000) if name in starts and name in ends else 0
         out.append({"tool": name, "status": "ok" if res.get("status") == "ok" else "error", "ms": max(0, ms)})
     for ev in c.get("events") or []:
@@ -268,7 +277,7 @@ def candidate_entity(c: dict) -> dict | None:
         ent["address"] = address
     if c.get("chain"):
         ent["chain"] = str(c["chain"]).lower()
-    dex_data = ((c.get("tool_results") or {}).get("dexscreener") or {}).get("data") or {}
+    dex_data = market_result(c.get("tool_results") or {}).get("data") or {}
     name = guard.safe_name(c.get("token_name") or dex_data.get("base_token_name"))
     if name and not name.startswith("["):
         ent["name"] = name
@@ -318,13 +327,48 @@ def holder_row(c: dict) -> tuple[str, dict] | None:
 
 
 # ------------------------------------------------------- evidence from a token card
+def _market_parts(dex: dict) -> tuple[list[str], dict]:
+    """Readable facts + numeric data for one market record (DexScreener's or a fallback provider's)."""
+    parts, mdata = [], {}
+    for key, name, fmt in (("liquidity_usd", "liquidity", fmt_usd), ("price_usd", "price", fmt_usd),
+                           ("volume_h24", "24h volume", fmt_usd), ("market_cap", "market cap", fmt_usd)):
+        v = fmt(dex.get(key))
+        if v:
+            parts.append(f"{name} {v}")
+            try:
+                mdata[key] = float(dex[key])
+            except (TypeError, ValueError):
+                pass
+    pc = fmt_pct(dex.get("price_change_h24"))
+    if pc:
+        parts.append(f"24h price change {pc}")
+        mdata["price_change_h24"] = float(dex["price_change_h24"])
+    created = dex.get("pair_created_at")
+    if isinstance(created, (int, float)) and created > 0:
+        days = max(0.0, (time.time() - created / 1000) / 86400)
+        parts.append(f"pair age {days:,.0f} days" if days >= 1 else f"pair age {days * 24:.0f} hours")
+        mdata["pair_age_days"] = round(days, 1)
+    if dex.get("pair_count"):
+        mdata["pair_count"] = dex["pair_count"]
+        if dex["pair_count"] > 1:
+            noun = "markets" if dex.get("source") == "birdeye" else "pairs"
+            parts.append(f"liquidity and volume summed over {dex['pair_count']} {noun}" + (" (more exist)" if dex.get("pairs_truncated") else ""))
+    if dex.get("holder_count"):
+        parts.append(f"{dex['holder_count']:,} holders")
+        mdata["holder_count"] = dex["holder_count"]
+    if dex.get("buys_h24") is not None and dex.get("sells_h24") is not None:
+        parts.append(f"24h trades {dex['buys_h24']:,} buys / {dex['sells_h24']:,} sells")
+        mdata.update(buys_h24=dex["buys_h24"], sells_h24=dex["sells_h24"])
+    return parts, mdata
+
+
 def evidence_from_candidate(sink: RowSink, c: dict) -> tuple[list[str], str]:
     """Add the citable rows for one scored candidate card. -> (provisional ids, compact one-line digest)."""
     label = token_label(c)
     chain = c.get("chain")
     score = c.get("score") or {}
     tools = c.get("tool_results") or {}
-    dex_res = tools.get("dexscreener") or {}
+    dex_res = market_result(tools)
     dex = dex_res.get("data") or {}
     rs = score.get("risk_score")
     completeness = score.get("data_completeness") or "none"
@@ -333,7 +377,7 @@ def evidence_from_candidate(sink: RowSink, c: dict) -> tuple[list[str], str]:
     where = f" ({chain})" if chain else ""
     pair_url = dex.get("pair_url") if dex_res.get("status") == "ok" else None
 
-    failed = [n for n, r in tools.items() if r.get("status") != "ok"]
+    failed = [n for n, r in tools.items() if r.get("status") != "ok" and n != "market"]
     flagged = []
     for r in (score.get("reasons") or []):
         if "(+" in str(r):
@@ -366,33 +410,29 @@ def evidence_from_candidate(sink: RowSink, c: dict) -> tuple[list[str], str]:
     ids = [sink.add("token_fact", "sentinel_score", text, url=pair_url, data={k: v for k, v in data.items() if v is not None})]
 
     if dex_res.get("status") == "ok" and dex.get("found"):
-        parts, mdata = [], {}
-        for key, name, fmt in (("liquidity_usd", "liquidity", fmt_usd), ("price_usd", "price", fmt_usd),
-                               ("volume_h24", "24h volume", fmt_usd), ("market_cap", "market cap", fmt_usd)):
-            v = fmt(dex.get(key))
-            if v:
-                parts.append(f"{name} {v}")
-                try:
-                    mdata[key] = float(dex[key])
-                except (TypeError, ValueError):
-                    pass
-        pc = fmt_pct(dex.get("price_change_h24"))
-        if pc:
-            parts.append(f"24h price change {pc}")
-            mdata["price_change_h24"] = float(dex["price_change_h24"])
-        created = dex.get("pair_created_at")
-        if isinstance(created, (int, float)) and created > 0:
-            days = max(0.0, (time.time() - created / 1000) / 86400)
-            parts.append(f"pair age {days:,.0f} days" if days >= 1 else f"pair age {days * 24:.0f} hours")
-            mdata["pair_age_days"] = round(days, 1)
-        if dex.get("pair_count"):
-            mdata["pair_count"] = dex["pair_count"]
-            if dex["pair_count"] > 1:
-                parts.append(f"liquidity and volume summed over {dex['pair_count']} pairs" + (" (more exist)" if dex.get("pairs_truncated") else ""))
-        if parts:
-            ids.append(sink.add("market", "dexscreener", f"{label} market data: " + "; ".join(parts) + ".",
-                                url=dex.get("pair_url"), data=mdata))
-            digest += "; " + "; ".join(parts[:3])
+        # With the fallback, each provider's own figures are a separate citable row, so the model sees both and their
+        # disagreement; the digest uses the merged record the score used.
+        if dex.get("fallback"):
+            records = [(src, ((tools.get(tool) or {}).get("data") or {})) for src, tool in (("geckoterminal", "geckoterminal"), ("birdeye", "birdeye_market"))
+                       if (tools.get(tool) or {}).get("status") == "ok" and ((tools.get(tool) or {}).get("data") or {}).get("found")]
+        else:
+            records = [("dexscreener", dex)]
+        first_parts: list[str] = []
+        for src, rec in records:
+            parts, mdata = _market_parts(rec)
+            if parts:
+                who = {"dexscreener": "", "geckoterminal": " (from GeckoTerminal; DexScreener unavailable)",
+                       "birdeye": " (from Birdeye; DexScreener unavailable)"}[src]
+                ids.append(sink.add("market", src, f"{label} market data{who}: " + "; ".join(parts) + ".",
+                                    url=rec.get("pair_url"), data=mdata))
+                first_parts = first_parts or parts
+        if first_parts:
+            digest += "; " + "; ".join(first_parts[:3])
+        for key, values in (dex.get("disagreements") or {}).items():
+            shown = " vs ".join(f"{fmt_usd(v) or v} ({'GeckoTerminal' if n == 'geckoterminal' else 'Birdeye'})" for n, v in values.items() if v)
+            ids.append(sink.add("market", "geckoterminal+birdeye",
+                                f"{label}: the market providers disagree on {key.replace('_usd', '').replace('_', ' ')}: {shown}. "
+                                f"The score uses GeckoTerminal's figure where it has one.", data={"field": key}))
     elif dex_res.get("status") == "ok":
         digest += "; no DEX listing found"
 

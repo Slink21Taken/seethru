@@ -108,8 +108,10 @@ from cache import TTLCache
 from chains import EVM_CHAINS, normalize_chain
 from news_corroboration import call_news_corroboration
 from goplus import call_goplus, call_goplus_solana
+from market_fallback import (call_birdeye_age, call_birdeye_market, call_geckoterminal, merge_market, merge_search,
+                             needs_birdeye_age, search_birdeye, search_geckoterminal, with_age)
 from sell_test import simulate_sales
-from safety import SafeError, is_retryable, safe_error_message
+from safety import MAX_RETRY_AFTER_SECONDS, SafeError, is_retryable, retry_after_seconds, safe_error_message
 
 log = logging.getLogger("sentinel.orchestrate")
 
@@ -130,6 +132,9 @@ CANDIDATE_TOOL_DEADLINE_SECONDS = 18.0
 # Second phase (creator history: 1 Helius call + up to 5 DexScreener calls).
 CREATOR_HISTORY_DEADLINE_SECONDS = 20.0
 SELL_TEST_DEADLINE_SECONDS = 13.0
+# Market fallback (GeckoTerminal + Birdeye) when DexScreener failed: both run in parallel; Birdeye waits its turn behind the
+# shared one-request-a-second gate, so this leaves room for a few queued Birdeye calls.
+MARKET_FALLBACK_DEADLINE_SECONDS = 8.0
 
 # Short-TTL cache of successful tool calls, keyed (tool, chain, address).
 # Re-scanning the same token within a couple of minutes (or the same address
@@ -207,7 +212,8 @@ def _call_with_retry(
 ) -> ToolResult:
     """
     Calls fn() once, retries once on a *transient* failure (timeout,
-    connection error, HTTP 408/429/5xx), and returns a ToolResult. Never
+    connection error, HTTP 408/425/5xx, or a 429 whose Retry-After is at most
+    2 seconds, after waiting it out), and returns a ToolResult. Never
     raises -- failure is always encoded in the returned status, never
     propagated, so one bad tool can't take down the whole candidate.
 
@@ -243,6 +249,9 @@ def _call_with_retry(
             )
             if not is_retryable(exc):
                 break
+            wait = retry_after_seconds(exc)
+            if wait:                        # capped: a 503 may ask for minutes, which a user's check cannot wait
+                time.sleep(min(wait, MAX_RETRY_AFTER_SECONDS))
 
     _emit(events, "tool_call_unavailable", tool=tool_name, error=last_error)
     return ToolResult(
@@ -1044,6 +1053,84 @@ def _run_parallel(
     return out
 
 
+# ---- Market fallback ------------------------------------------------------------
+FALLBACK_TOOLS = {"geckoterminal": "geckoterminal", "birdeye_market": "birdeye"}     # tool name -> provider name
+
+
+def _run_market_fallback(tool_results: dict[str, ToolResult], events: list[dict[str, Any]],
+                         contract_address: str, chain: str | None, birdeye_api_key: str | None) -> None:
+    """
+    DexScreener failed (on Render: HTTP 429, because its per-IP limit is shared with other tenants). Ask GeckoTerminal and
+    Birdeye, both, in parallel. Each answer is kept under its own name for the evidence; ``market`` is the merged record that
+    scoring and the summaries read, and it says which provider supplied each field. A DexScreener "not listed" answer is a
+    real answer and does not come here.
+    """
+    _emit(events, "market_fallback", reason=tool_results["dexscreener"].error or "dexscreener unavailable")
+    jobs: list[tuple[str, Callable[[], dict[str, Any]]]] = [
+        ("geckoterminal", lambda: _cached_call("geckoterminal", chain, contract_address,
+                                               lambda: call_geckoterminal(_validate_address(contract_address), chain))),
+    ]
+    if birdeye_api_key:
+        jobs.append(("birdeye_market", lambda: _cached_call(
+            "birdeye_market", chain, contract_address,
+            lambda: call_birdeye_market(_validate_address(contract_address), birdeye_api_key, chain, gate=_birdeye_gate))))
+    else:
+        _emit(events, "tool_skipped", tool="birdeye_market", reason="no_api_key_configured")
+    for name, res, tool_events in _run_parallel(jobs, MARKET_FALLBACK_DEADLINE_SECONDS):
+        tool_results[name] = res
+        events.extend(tool_events)
+
+    def ok_data(name: str) -> dict[str, Any] | None:
+        res = tool_results.get(name)
+        return res.data if res is not None and res.status == "ok" else None
+
+    be = ok_data("birdeye_market")
+    if birdeye_api_key and be is not None and needs_birdeye_age(ok_data("geckoterminal"), be):
+        # Without a pool date an old, widely held token cannot be told from a new one (see call_birdeye_age).
+        for name, res, tool_events in _run_parallel(
+            [("birdeye_age", lambda: _cached_call("birdeye_age", chain, contract_address, lambda: call_birdeye_age(
+                _validate_address(contract_address), birdeye_api_key, chain, gate=_birdeye_gate)))],
+            MARKET_FALLBACK_DEADLINE_SECONDS,
+        ):
+            events.extend(tool_events)
+            if res.status == "ok":
+                tool_results["birdeye_market"] = ToolResult(tool="birdeye_market", status="ok", data=with_age(be, res.data),
+                                                            attempts=tool_results["birdeye_market"].attempts)
+    merged = merge_market({FALLBACK_TOOLS[n]: tool_results[n].data for n in FALLBACK_TOOLS
+                           if n in tool_results and tool_results[n].status == "ok"})
+    if merged is not None:
+        tool_results["market"] = ToolResult(tool="market", status="ok", data=merged, attempts=1)
+
+
+def search_ticker_fallback(query: str, birdeye_api_key: str | None = None) -> dict[str, Any] | None:
+    """
+    Ticker search on GeckoTerminal and Birdeye together, for when DexScreener's search failed. Same result shape as
+    search_dexscreener_by_ticker plus ``source`` and ``fallback``. None when neither answered, so the caller can still tell
+    an outage from "no such token".
+    """
+    q = (query or "").strip().lstrip("$").strip()
+    if not q:
+        return {"found": False, "candidates": []}
+    jobs: list[tuple[str, Callable[[], Any]]] = [("geckoterminal", lambda: search_geckoterminal(q, SEARCH_CHAINS))]
+    if birdeye_api_key:
+        jobs.append(("birdeye", lambda: search_birdeye(q, birdeye_api_key, SEARCH_CHAINS, gate=_birdeye_gate)))
+    results: dict[str, list[dict[str, Any]] | None] = {}
+    pool = ThreadPoolExecutor(max_workers=len(jobs), thread_name_prefix="sentinel-search-fallback")
+    try:
+        futures = {name: pool.submit(fn) for name, fn in jobs}
+        _futures_wait(list(futures.values()), timeout=MARKET_FALLBACK_DEADLINE_SECONDS)
+        for name, fut in futures.items():
+            try:
+                results[name] = fut.result(timeout=0) if fut.done() else None
+            except Exception as exc:  # noqa: BLE001
+                log.info("%s search failed: %s", name, safe_error_message(exc))
+                results[name] = None
+    finally:
+        pool.shutdown(wait=False)
+    return merge_search(q, results, rank=lambda c: (credible_activity(c), c.get("volume_h24") or 0))
+
+
+
 # ---- Orchestration entry point ------------------------------------------------
 
 
@@ -1139,10 +1226,14 @@ def orchestrate_candidate(
             tool_results[name] = res
             events.extend(tool_events)
 
+        if tool_results["dexscreener"].status != "ok":
+            _run_market_fallback(tool_results, events, contract_address, chain, birdeye_api_key)
+
         security = tool_results.get("goplus")
         if chain in EVM_CHAINS and security and security.status == "ok" and (security.data or {}).get("found"):
-            # Needs real holders and the pool address, which GoPlus and DexScreener have just returned.
-            sec, dex = security.data, (tool_results["dexscreener"].data or {}) if tool_results["dexscreener"].status == "ok" else {}
+            # Needs real holders and the pool address, which GoPlus and the market source have just returned.
+            market = tool_results.get("market") or tool_results["dexscreener"]
+            sec, dex = security.data, (market.data or {}) if market.status == "ok" else {}
             pools = [*(sec.get("pools") or []), *([dex["pair_address"]] if len(str(dex.get("pair_address") or "")) == 42 else [])]
             holders = sec.get("holder_sample") or []
             if pools and len(holders) >= 2:
