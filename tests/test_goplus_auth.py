@@ -120,6 +120,7 @@ def test_an_endpoint_that_refuses_the_token_is_called_keyless_from_then_on(monke
     # signed call with an error code, so every Solana card lost its holder and LP data while /ready said "token".
     _with_credentials(monkeypatch)
     monkeypatch.setattr(goplus, "_KEYLESS_ONLY", set())
+    monkeypatch.setattr(goplus, "_REFUSED", {})
     mint = "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
     monkeypatch.setattr(goplus.requests, "post",
                         lambda url, json=None, timeout=None: _Resp({"code": 1, "result": {"access_token": "tok-secret-xyz", "expires_in": 7200}}))
@@ -137,6 +138,7 @@ def test_an_endpoint_that_refuses_the_token_is_called_keyless_from_then_on(monke
     with caplog.at_level(logging.WARNING, logger="sentinel.goplus"):
         assert goplus.call_goplus_solana(mint)["found"] is True
     assert [signed for _, signed in calls] == [True, False]                  # signed, refused, then keyless
+    assert goplus.refused_endpoints() == {"solana/token_security": 4012}      # shown on /ready
     assert "calling it keyless" in caplog.text and "tok-secret-xyz" not in caplog.text
     calls.clear()
     goplus.call_goplus_solana(mint)

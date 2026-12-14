@@ -289,12 +289,17 @@ async def ready() -> dict:
         goplus_auth = await asyncio.to_thread(goplus.auth_status)   # signs in at most once a minute when it fails
     except Exception:  # noqa: BLE001
         goplus_auth = "unknown"
+    try:
+        goplus_refused = goplus.refused_endpoints()
+    except Exception:  # noqa: BLE001
+        goplus_refused = {}
     degraded = [n for n, ok in {"llm": llm_keys, "news_sources": bool(sources), **{k.lower(): v for k, v in providers.items()},
-                                "goplus": goplus_auth == "token"}.items() if not ok]
+                                "goplus": goplus_auth == "token", "goplus_token_refused": not goplus_refused}.items() if not ok]
     return {
         "status": "ok",
         "degraded": degraded,
         "goplus": goplus_auth,
+        **({"goplus_refused": goplus_refused} if goplus_refused else {}),   # endpoint -> GoPlus's answer to the paid token
         "env": "prod" if is_prod() else "dev",
         "uptime_s": int(time.time() - _STARTED),
         "rss_mb": _rss_mb(),

@@ -51,6 +51,7 @@ import requests
 
 from safety import SafeError
 
+GOPLUS_ROOT = "https://api.gopluslabs.io/api/v1/"
 GOPLUS_BASE = "https://api.gopluslabs.io/api/v1/token_security"
 GOPLUS_TOKEN_URL = "https://api.gopluslabs.io/api/v1/token"
 REQUEST_TIMEOUT_SECONDS = 5
@@ -129,6 +130,7 @@ def _forget_token() -> None:
 # Solana endpoint answered every call with an error code, so every Solana card lost its holder and LP-lock data while
 # /ready said "token". Such an endpoint is called keyless from then on (its own free limit applies).
 _KEYLESS_ONLY: set[str] = set()
+_REFUSED: dict[str, Any] = {}     # endpoint -> what GoPlus answered the signed call (HTTP status or code), shown on /ready
 _ANSWERED = {1, 2, 4029}      # ok, partial data, rate limited: an answer, not a refusal of the token
 
 
@@ -153,6 +155,7 @@ def _get(url: str, params: dict[str, Any]) -> requests.Response:
         return resp
     refused = resp.status_code == 403 or (resp.status_code == 200 and _code(resp) not in _ANSWERED)
     if refused:
+        _REFUSED[url.replace(GOPLUS_ROOT, "")] = _code(resp) if resp.status_code == 200 else f"HTTP {resp.status_code}"
         keyless = requests.get(url, params=params, headers={}, timeout=REQUEST_TIMEOUT_SECONDS)
         if keyless.status_code == 200 and _code(keyless) == 1:
             _KEYLESS_ONLY.add(url)
@@ -160,6 +163,11 @@ def _get(url: str, params: dict[str, Any]) -> requests.Response:
                         url, resp.status_code, _code(resp))
             return keyless
     return resp
+
+
+def refused_endpoints() -> dict[str, Any]:
+    """{endpoint: GoPlus's answer} for endpoints that refused the paid token (a quota or plan problem shows here)."""
+    return dict(_REFUSED)
 
 
 def auth_status() -> str:
