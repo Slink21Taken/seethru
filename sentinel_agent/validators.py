@@ -41,6 +41,12 @@ _ADVICE = re.compile(
     r"definitely\s+(?:buy|sell))\b|" + lang.ADVICE, re.IGNORECASE)
 _VERIFIED_WORD = re.compile(r"\bverified\b|" + lang.VERIFIED, re.IGNORECASE)
 _AR_NOT_FULLY = re.compile(lang.NEGATION + r"\s*(?:يتم )?$")
+# Claim Check wording: the writer may only call a claim true / false when code's verdict says so.
+_REFUTES = re.compile(r"\b(?:not\s+true|untrue|false(?:ly)?|debunked|bogus|hoax|fabricated)\b|غير صحيح|كاذب|ملفق|خاطئ", re.I)
+_NOT_CONFIRMED = re.compile(r"\b(?:not|never|cannot|can't|couldn't|could\s+not|no\s+longer)\s+(?:\w+\s+){0,2}"
+                            r"(?:confirmed|confirms|accurate|proven|genuine|true)\b|لم يتم تاكيد|غير مؤكد|لا يمكن تاكيد", re.I)
+_CONFIRMS = re.compile(r"\b(?:confirmed|confirms|is\s+true|are\s+true|was\s+true|holds\s+true|accurate|proven|genuine)\b|"
+                       r"\bتم تاكيد|\bصحيح\b|\bمؤكد", re.I)
 _VERIFIED_OK_PREFIX = re.compile(r"(?:\bun|\bnot\s+|\bpartially\s+|\bnot\s+yet\s+|\bnot\s+fully\s+|\bhas\s+not\s+been\s+|\bnot\s+been\s+)$", re.IGNORECASE)
 
 
@@ -150,7 +156,21 @@ def claims_from_citations(answer_md: str) -> list[dict]:
 
 
 # --------------------------------------------------------------- the validator
-def validate_writer_output(raw: Any, ledger: Ledger, candidates: list[dict]) -> Validation:
+def claim_wording_problems(text: str, claim_checks: list[dict] | None) -> list[str]:
+    """With claim checks in the run: 'true / confirmed' needs a Supported verdict, 'false / fake' a Contradicted one."""
+    if not claim_checks:
+        return []
+    verdicts = {c.get("verdict") for c in claim_checks}
+    t = lang.normalize_arabic(text or "")
+    probs = []
+    if _REFUTES.search(t) and "contradicted" not in verdicts:
+        probs.append("calls a claim false or fake, but no claim check is Contradicted; repeat the verdicts exactly")
+    if _CONFIRMS.search(_NOT_CONFIRMED.sub(" ", _REFUTES.sub(" ", t))) and "supported" not in verdicts:
+        probs.append("calls a claim true or confirmed, but no claim check is Supported; repeat the verdicts exactly")
+    return probs
+
+
+def validate_writer_output(raw: Any, ledger: Ledger, candidates: list[dict], *, claim_checks: list[dict] | None = None) -> Validation:
     if not isinstance(raw, dict):
         return Validation(False, ["the reply was not a JSON object with answer_md / claims / suggestions"])
     problems: list[str] = []
@@ -198,7 +218,7 @@ def validate_writer_output(raw: Any, ledger: Ledger, candidates: list[dict]) -> 
     # ---- (c) hard safety + (d) risk-score pinning
     for label, text in [("answer", answer)] + [(f"claim {i + 1}", c["text"]) for i, c in enumerate(parsed)] + \
                        [("a suggestion", s) for s in suggestions]:
-        for p in safety_problems(text, candidates):
+        for p in safety_problems(text, candidates) + claim_wording_problems(text, claim_checks):
             problems.append(f"{label}: {p}")
     for text in [answer] + [c["text"] for c in parsed]:
         wrong = [n for n in _risk_numbers(text) if all_risk and n not in all_risk]
@@ -278,6 +298,22 @@ def verification_block(candidates: list[dict], ledger: Ledger, *, arabic: bool =
     return "**Seethru checks** (computed by Seethru's rules, not by the AI):\n" + "\n".join(lines)
 
 
+def claims_block(claim_checks: list[dict] | None, *, arabic: bool = False) -> str:
+    """One line per claim with the verdict CODE set, appended under every answer that ran a claim check."""
+    if not claim_checks:
+        return ""
+    lines = []
+    for c in claim_checks:
+        label = c.get("label_ar") if arabic else c.get("label")
+        verdict_row = next((i for i in c.get("evidence_ids") or []), None)
+        cite = f" [{verdict_row}]" if verdict_row else ""
+        reason = " ".join(c.get("reasons") or [])
+        lines.append(f"- **{label}**: {c.get('checked_as', '')}. {reason}{cite}")
+    if arabic:
+        return "**فحص الادعاءات** (الأحكام من قواعد Seethru الثابتة وليست من الذكاء الاصطناعي؛ التفاصيل بالإنجليزية):\n" + "\n".join(lines)
+    return "**Claim checks** (verdicts set by Seethru's rules, not by the AI):\n" + "\n".join(lines)
+
+
 _ASKS_ADVICE = re.compile(
     r"\b(?:should|shall|can|may)\s+(?:i|we)\s+(?:still\s+|now\s+)?(?:buy|sell|invest|hold|ape|short|long|get into)\b|"
     r"\b(?:is|are)\b[^?]{0,60}\b(?:a\s+)?good\s+(?:buy|investment|time to (?:buy|sell|invest))\b|\b(?:worth|safe to) (?:buy|buying|invest|investing)\b|"
@@ -323,11 +359,14 @@ def compose_deterministic(query: str, ledger: Ledger, candidates: list[dict], *,
     if others:
         lines = [f"- {r.text} [{r.id}]" for r in others[:10]]
         parts.append(("**النتائج** (النصوص الأصلية بالإنجليزية)\n" if arabic else "**Findings**\n") + "\n".join(lines))
+    if not parts and any(r.kind == "claim_verdict" for r in ledger.rows):
+        parts.append("اختبر Seethru كل ادعاء مقابل مصادره المباشرة؛ الأحكام أدناه." if arabic else
+                     "Seethru tested each claim against its direct sources; the verdicts are below.")
     if not parts:
         parts.append("لم يتمكن Seethru من جمع أي دليل لهذا السؤال. ألصق عنوان عقد أو اكتب رمزًا مثل $BONK، أو اسأل عن موضوع إخباري."
                      if arabic else "Seethru could not collect any evidence for that question. Paste a contract address or type a ticker "
                      "like $BONK to verify a token, or ask about a news topic.")
     claims = [{"text": r.text, "evidence_ids": [r.id]} for r in ledger.rows
-              if r.kind in ("token_fact", "news_summary", "news_story", "comparison", "market", "register")][:MAX_CLAIMS]
+              if r.kind in ("claim_verdict", "token_fact", "news_summary", "news_story", "comparison", "market", "register")][:MAX_CLAIMS]
     return FinalAnswer(answer_md="\n\n".join(parts).strip(), claims=claims,
                        suggestions=default_suggestions(candidates, used_tools or [], arabic=arabic), partial=partial, fallback=reason)

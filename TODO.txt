@@ -164,10 +164,14 @@ SECOND AUDIT (done)
 5. FEATURES TO ADD (ordered by value for this competition)
 ================================================================================
 [x] Holder concentration, LP lock and owner powers: on every token card, in the score and in the agent's evidence.
-[ ] P1 L  Claim Check: "is this true?" -> supported / contradicted / not enough evidence, with sources.
-          verify_claim and /claims/* are mentioned in the contract, the UI labels and prod.py but DO NOT
-          EXIST. Asked "Did Binance get a full licence from ADGM?", the agent could only say recent news
-          does not confirm it. [RAN]
+[x] Claim Check (14 Dec): agent tool verify_claim + exchanges.py + card. Claim types: exchange listing, LP lock, ownership
+    renounced, sellable/tax, news event, VARA licence. Verdicts by code; news alone can only make a claim "Reported".
+    Live demo case: "USDC 5vJmAfBjsS6wEHcgQGNm69P3fbyPmUU1dVfE5j1rraVZ now listed on Coinbase" -> Contradicted (Coinbase names
+    a different USDC contract on Solana). Re-find it before recording: live data changes.
+[ ] P1 M  Claim Check benchmark: about 40 claims labelled from primary sources (bench/claims.csv + RESULTS_claims.md).
+[ ] P1 S  Check from Render that Binance, OKX, Bybit, Coinbase and Kraken answer (some block cloud or regional IPs).
+[ ] P2 M  Claim Check v2: insiders_sold (did the creator / top wallets sell when a story broke). Solana via Helius first.
+[ ] P2 S  /claims/check endpoint: prod.py rate-limits it, but it does not exist; the agent's verify_claim covers the feature.
 [x] UAE licence lookup (agent tool check_uae_licence): VARA's licensed register + its list of unlicensed firms.
 [ ] P0 S  DECISION FOR YOU: the live lookup is OFF. VARA's website terms allow copying only for "personal
           non-commercial use", so email info@vara.ae for permission, then set UAE_REGISTER_LIVE=1. While off, the agent

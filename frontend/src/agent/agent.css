@@ -1292,3 +1292,100 @@
     transition: none;
   }
 }
+
+/* ------------------------------------------------------------------ Claim Check card */
+.ag-checks {
+  border: 1px solid var(--border-default);
+  border-radius: 12px;
+  background: var(--surface-sunken);
+  padding: 14px 16px;
+  margin: 4px 0 16px;
+}
+.ag-checks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 12px;
+  margin-bottom: 10px;
+}
+.ag-checks-title {
+  margin: 0;
+  font-family: var(--font-serif, 'Source Serif 4', serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.ag-checks-tally {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.ag-checks-note {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
+.ag-checks-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.ag-check {
+  border: 1px solid var(--border-subtle);
+  border-left-width: 3px;
+  border-radius: 10px;
+  background: var(--surface-raised);
+  padding: 10px 12px;
+}
+.ag-check--contradicted {
+  border-left-color: var(--danger-fg);
+}
+.ag-check--supported {
+  border-left-color: var(--good-fg);
+}
+.ag-check--reported {
+  border-left-color: var(--text-link);
+}
+.ag-check--insufficient,
+.ag-check--unavailable {
+  border-left-color: var(--border-strong);
+}
+.ag-check-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.ag-check-type {
+  font-size: 12px;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.ag-check-as {
+  margin: 8px 0 2px;
+  font-weight: 600;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+.ag-check-said {
+  margin: 0 0 4px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.ag-check-said-label {
+  color: var(--text-tertiary);
+}
+.ag-check-reasons {
+  margin: 6px 0 6px;
+  padding-inline-start: 18px;
+  font-size: 13.5px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.ag-check-reasons li + li {
+  margin-top: 2px;
+}

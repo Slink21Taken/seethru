@@ -12,6 +12,9 @@ every answer and never calls anything safe. Built for the Create AI Agents Champ
   Market data, contract rules, owner powers, taxes, holders and liquidity locks.
 - **Sell test:** simulates a sale by real holders with a read-only blockchain call, to see whether the token can be sold at all.
 - **Fakes:** finds the real token behind a ticker, flags copies (also when their address is pasted), and spots invented liquidity.
+- **Claim Check:** paste a post or headline ("listed on Binance, LP locked, renounced, 0% tax") and each claim gets a verdict
+  set by code from direct sources: the exchanges' own market lists, the blockchain, VARA's register. News alone can only
+  make a claim "Reported", never confirmed.
 - **News:** groups articles from 80+ sources into events and counts independent outlets. Reposts and content farms never count.
 - **Watchlist:** re-checks saved tokens, confirms a change with a second check, then alerts (app, browser, optional Telegram bot).
 
@@ -30,6 +33,7 @@ question -> planner (LLM) -> tools from a fixed list -> evidence E1..En -> rules
 | Agent loop, tools, validators | `sentinel_agent/` |
 | Token data and scoring | `orchestrate.py`, `goplus.py`, `sell_test.py`, `known_assets.py`, `score.py` |
 | Market fallback (GeckoTerminal + Birdeye when DexScreener fails) | `market_fallback.py` |
+| Claim Check (verdict rules, exchange market lists) | `sentinel_agent/claims.py`, `exchanges.py` |
 | News engine | `news_*.py`, `briefing.py` |
 | Watchlist and alerts | `watch.py` |
 | UAE licence lookup | `uae_register.py` |

@@ -5,6 +5,8 @@
 import { useId, useState } from 'react'
 import AgentIcon from './AgentIcon'
 import AgentMarkdown from './AgentMarkdown'
+import ClaimChecks from './ClaimChecks'
+import { stripClaimsBlock } from './agentModel'
 import Icon from '../components/Icon'
 
 function ConfidenceBadge({ value }) {
@@ -99,8 +101,10 @@ export default function AgentAnswer({ state, known, onEvidence, onFollowUp, runn
         {a?.confidence != null && <ConfidenceBadge value={a.confidence} />}
       </header>
 
+      <ClaimChecks checks={state.claimChecks} known={known} onEvidence={onEvidence} query={state.query} />
+
       {a?.md.trim() ? (
-        <AgentMarkdown markdown={a.md} known={known} onEvidence={onEvidence} />
+        <AgentMarkdown markdown={state.claimChecks?.length ? stripClaimsBlock(a.md) : a.md} known={known} onEvidence={onEvidence} />
       ) : (
         <div className="answer-skeleton" aria-hidden="true">
           <span className="skeleton" style={{ width: '92%', height: 14 }} />

@@ -653,6 +653,7 @@ export const initialAgentState = {
   partial: false,
   model: '',
   candidates: [],
+  claimChecks: [], // Claim Check verdicts, set by the server's rules (never by the model)
   storiesPayload: null,
   briefingRaw: null,
   briefing: null,
@@ -668,7 +669,48 @@ function withTimeline(state) {
 }
 
 function hasContent(s) {
-  return s.stepsSeen > 0 || s.stages.length > 0 || s.candidates.length > 0 || Boolean(s.storiesPayload)
+  return s.stepsSeen > 0 || s.stages.length > 0 || s.candidates.length > 0 || s.claimChecks.length > 0 || Boolean(s.storiesPayload)
+}
+
+const VERDICTS = new Set(['supported', 'contradicted', 'reported', 'insufficient', 'unavailable'])
+const VERDICT_LABELS = {
+  supported: 'Supported',
+  contradicted: 'Contradicted',
+  reported: 'Reported',
+  insufficient: 'Not enough evidence',
+  unavailable: 'Could not check',
+}
+
+/** Claim Check rows from a `claims` event or `done.claim_checks`. Unknown verdicts become "Could not check", never a guess. */
+export function normalizeClaimChecks(raw) {
+  if (!Array.isArray(raw)) return []
+  return raw
+    .filter((c) => c && typeof c === 'object')
+    .slice(0, 12)
+    .map((c, i) => {
+      const verdict = VERDICTS.has(c.verdict) ? c.verdict : 'unavailable'
+      return {
+        id: cleanText(c.id, 8) || `C${i + 1}`,
+        type: cleanText(c.type, 40),
+        text: cleanText(c.text, 200),
+        checkedAs: cleanText(c.checked_as, 240),
+        verdict,
+        label: VERDICT_LABELS[verdict],
+        labelAr: cleanText(c.label_ar, 40),
+        reasons: (Array.isArray(c.reasons) ? c.reasons : []).map((r) => cleanText(r, 400)).filter(Boolean).slice(0, 4),
+        evidenceIds: (Array.isArray(c.evidence_ids) ? c.evidence_ids : [])
+          .map((x) => String(x))
+          .filter((x) => /^E\d{1,3}$/.test(x))
+          .slice(0, 12),
+      }
+    })
+}
+
+/** The answer text without the code-written "Claim checks" block (the card shows it); copy and export keep it. */
+export function stripClaimsBlock(md) {
+  const text = String(md ?? '')
+  const at = text.search(/\n\n\*\*(?:Claim checks|فحص الادعاءات)\*\*/)
+  return at >= 0 ? text.slice(0, at) : text
 }
 
 function ingestStep(state, raw) {
@@ -821,9 +863,11 @@ function finish(state, data, at) {
       : null
 
   const stages = state.stages.map((g) => (g.status === 'running' ? { ...g, status: 'ok' } : g))
+  const claimChecks = Array.isArray(data?.claim_checks) ? normalizeClaimChecks(data.claim_checks) : state.claimChecks
   const next = {
     ...withTimeline({ ...state, stages }),
     candidates,
+    claimChecks,
     storiesPayload,
     briefing,
     answer,
@@ -898,6 +942,9 @@ function reduceEvent(state, name, data, at) {
       break
     case 'briefing':
       s = ingestBriefing(s, data)
+      break
+    case 'claims':
+      s = { ...s, claimChecks: normalizeClaimChecks(data?.claims) }
       break
     case 'error':
       s = ingestError(s, data)

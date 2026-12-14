@@ -193,8 +193,23 @@ def _compact(node: Any) -> Any:
     return node
 
 
+def _inline_refs(node: Any, defs: dict) -> Any:
+    """Replace ``{"$ref": "#/$defs/X"}`` with X itself. The gpt-oss models ignore $ref'd item schemas and send strings where
+    objects are required (seen live with verify_claim: Groq then rejects the call as tool_use_failed)."""
+    if isinstance(node, dict):
+        ref_ = node.get("$ref")
+        if isinstance(ref_, str) and ref_.startswith("#/$defs/") and ref_[8:] in defs:
+            merged = {**defs[ref_[8:]], **{k: v for k, v in node.items() if k != "$ref"}}
+            return _inline_refs(merged, defs)
+        return {k: _inline_refs(v, defs) for k, v in node.items() if k != "$defs"}
+    if isinstance(node, list):
+        return [_inline_refs(v, defs) for v in node]
+    return node
+
+
 def args_schema(spec: ToolSpec) -> dict:
-    return _compact(spec.args_model.model_json_schema())
+    raw = spec.args_model.model_json_schema()
+    return _compact(_inline_refs(raw, raw.get("$defs") or {}))
 
 
 def openai_schemas() -> list[dict]:

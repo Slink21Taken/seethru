@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 
 from address_detect import EVM_PATTERN, SOLANA_PATTERN
+import lang
 import uae_register
 from routing import _CAPS_WORD, _DOLLAR_TICKER, _NEWS_WORDS, _TICKER_STOPWORDS, Route, classify_query, extract_news_topic
 
@@ -26,6 +27,62 @@ _COMPOUND = re.compile(
     r"why|how|should|between|both|either|which)\b|قارن|مقارنة|أخبار|اخبار|لماذا|كيف|تنظيم|ترخيص|دبي|الإمارات", re.I)
 _PRONOUN = re.compile(r"\b(?:it|its|this|that|them|those|these|both|same|again|too|the\s+token|the\s+coin)\b", re.I)
 _COMPARE = re.compile(r"\b(?:compare|comparison|versus|vs\.?|against|between)\b|قارن|مقارنة", re.I)
+
+# ---- Claim Check: questions that ask whether something is TRUE, and promo-style claims Seethru can test directly
+_CLAIM_ASK = re.compile(
+    r"\b(?:is\s+(?:it|this|that)\s+(?:really\s+)?true|true\s+that|is\s+(?:this|that|it)\s+(?:real|fake|accurate|legit)\b|"
+    r"fact[\s-]?check|real\s+or\s+fake|verify\s+(?:this|that|the|these)\s+(?:claim|post|tweet|news|headline|story)s?|"
+    r"(?:check|verify)\s+(?:this|that|these)\s+claims?|claims?\s+(?:that|says?)|did\s+\w+\s+(?:really|actually)\b|rumou?r)|"
+    r"هل (?:صحيح|صح|حقيقي|هذا صحيح)|تحقق من (?:هذا|هذه|الخبر|الادعاء)|ادعاء|اشاعه|إشاعة", re.I)
+_EXCHANGE = r"(binance|okx|bybit|coinbase|kraken)"
+_LISTING = re.compile(
+    rf"\b(?:(?:(?:is|got|gets|getting|now|just|been|was|officially)\s+)*(?P<neg>not\s+|n't\s+|never\s+)?(?:listed|listing|live|trading)\s+on\s+{_EXCHANGE}|"
+    rf"{_EXCHANGE}\s+(?:(?P<up>will|to|is\s+going\s+to)\s+)?(?:lists?|listed|listing))\b"
+    rf"|(?P<soon>{_EXCHANGE}\s+listing\s+(?:soon|incoming|confirmed)|listing\s+on\s+{_EXCHANGE}\s+(?:soon|incoming))", re.I)
+_UPCOMING = re.compile(r"\b(?:will\s+(?:be\s+)?list|to\s+list|listing\s+soon|soon|incoming|upcoming|announce[sd]?)\b", re.I)
+_LOCKED = re.compile(r"\b(?:lp|liquidity|liq)\b[^.!?\n]{0,25}?\b(?P<neg>not\s+|n't\s+|un)?(?:locked|burn(?:ed|t)|lock(?:ed)?)\b", re.I)
+_RENOUNCED = re.compile(r"\b(?P<neg>not\s+|n't\s+|un)?(?:renounced|ownership\s+(?:revoked|burned|given\s+up)|mint\s+(?:revoked|disabled|renounced))\b|"
+                        r"\bcontract\s+(?:is\s+)?renounced\b", re.I)
+_SELLABLE = re.compile(r"\b(?:0\s*%\s*tax(?:es)?|zero\s+tax(?:es)?|no\s+tax(?:es)?|tax[\s-]?free|not\s+a\s+honeypot|no\s+honeypot|"
+                       r"(?:you\s+)?can\s+sell(?:\s+any\s*time)?|sellable)\b", re.I)
+
+
+def claim_intent(query: str) -> bool:
+    """The question asks whether something is true, or carries promo claims Seethru can test (listing, lock, renounced, tax)."""
+    q = query or ""
+    return bool(_CLAIM_ASK.search(lang.normalize_arabic(q)) or _LISTING.search(q) or _LOCKED.search(q) or _RENOUNCED.search(q) or _SELLABLE.search(q))
+
+
+def claim_specs(query: str, entities: list | None = None) -> list[dict]:
+    """The model-free reading of a promo post: [{type, subject, exchange?, tense, negated, text}] for the claim types a pattern
+    can find. Used when the LLM is unavailable and by the deterministic router plan. A free-form news claim is NOT guessed."""
+    q = query or ""
+    addrs = addresses_in(q)
+    tickers = [t for t in tickers_in(q) if t not in {"LP", "CA", "DEX", "CEX"}]
+    subject = addrs[0] if addrs else (tickers[0] if tickers else None)
+    if subject is None and entities:
+        ent = entities[0]
+        subject = getattr(ent, "address", None) or getattr(ent, "ticker", None)
+    if not subject:
+        return []
+    specs: list[dict] = []
+
+    def add(kind: str, m: re.Match, **extra) -> None:
+        specs.append({"type": kind, "subject": subject, "negated": bool(m.groupdict().get("neg")), "text": m.group(0).strip()[:200],
+                      **extra})
+
+    for m in _LISTING.finditer(q):
+        ex = next((g.lower() for g in m.groups() if g and g.lower() in ("binance", "okx", "bybit", "coinbase", "kraken")), "any")
+        if any(s.get("exchange") == ex for s in specs):
+            continue
+        window = q[max(0, m.start() - 25): m.end() + 25]
+        up = bool(m.groupdict().get("up") or m.groupdict().get("soon") or _UPCOMING.search(window))
+        add("exchange_listing", m, exchange=ex, tense="upcoming" if up else "done")
+    for kind, rx in (("liquidity_locked", _LOCKED), ("ownership_renounced", _RENOUNCED), ("sellable", _SELLABLE)):
+        m = rx.search(q)
+        if m:
+            add(kind, m)
+    return specs[:4]
 
 
 def classify(query: str) -> Route:
@@ -59,9 +116,10 @@ class Needs:
     news: bool = False
     uae: bool = False
     companies: list[str] = field(default_factory=list)  # companies whose UAE licence is asked about
+    claims: bool = False                                # asks whether a claim is true / carries testable promo claims
 
     def known(self) -> bool:
-        return bool(self.tokens or self.news or self.uae or self.companies)
+        return bool(self.tokens or self.news or self.uae or self.companies or self.claims)
 
 
 def derive_needs(query: str, entities: list | None = None) -> Needs:
@@ -78,7 +136,7 @@ def derive_needs(query: str, entities: list | None = None) -> Needs:
     news = bool(_NEWS_WORDS.search(query or "") or _NEWS_AR.search(query or "")) and not uae       # a UAE-regulation search already covers "news"
     companies = uae_register.companies_in(query) if uae else []
     tokens = [t for t in tokens if t.lower() not in {c.lower() for c in companies}]      # "Is OKX licensed ..." is about the company
-    return Needs(tokens=tokens[:4], news=news, uae=uae, companies=companies)
+    return Needs(tokens=tokens[:4], news=news, uae=uae, companies=companies, claims=claim_intent(query))
 
 
 def hint(route: Route, needs: Needs) -> str:
@@ -91,6 +149,8 @@ def hint(route: Route, needs: Needs) -> str:
         bits.append("asks about UAE / regulation")
     if needs.companies:
         bits.append("asks whether these companies are licensed: " + ", ".join(needs.companies))
+    if needs.claims:
+        bits.append("asks whether a claim is true: use verify_claim, one entry per claim")
     if not needs.known():
         bits.append("no ticker, address or news topic detected")
     return "Router hint: " + "; ".join(bits) + "."
@@ -98,6 +158,8 @@ def hint(route: Route, needs: Needs) -> str:
 
 def fast_lane_target(query: str, route: Route) -> str | None:
     """A single pasted address or ONE clear ticker -> that string; anything compound -> None (full agent loop)."""
+    if claim_intent(query):
+        return None          # "0xabc... listed on Binance, LP locked" is a claim to test, not a plain token check
     if route.kind == "token_address":
         addrs = addresses_in(query)
         if len(addrs) == 1 and not re.search(r"\b(?:compare|vs\.?|versus|and|also|news|regulat\w*)\b", re.sub(r"https?://\S+", "", query), re.I):
@@ -115,6 +177,10 @@ def plan_calls(route: Route, query: str, entities: list | None = None) -> list[t
     """The deterministic plan: [(tool, args-without-why)] built only from the router's reading of the query."""
     needs = derive_needs(query, entities)
     calls: list[tuple[str, dict]] = []
+    specs = claim_specs(query, entities) if needs.claims else []
+    if specs:
+        calls.append(("verify_claim", {"claims": specs}))
+        return calls
     tokens = needs.tokens
     if tokens:
         if len(tokens) == 2 and _COMPARE.search(query):

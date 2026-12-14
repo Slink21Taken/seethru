@@ -679,3 +679,26 @@ def test_agent_ui_only_consumes_design_tokens():
     local = set(re.findall(r"(--ag-[a-z-]+)\s*:", css))
     missing = {t for t in used if t not in local and not re.search(rf"{re.escape(t)}\s*:", tokens)}
     assert not missing, missing
+
+
+# ------------------------------------------------------------------------------------------------ Claim Check
+def test_claims_event_and_done_fold_into_claim_checks():
+    out = js("""
+const CHECKS = [
+  { id: 'C1', type: 'exchange_listing', text: 'listed on Binance', checked_as: '$PEPE is trading on Binance', verdict: 'contradicted',
+    label: 'Contradicted', label_ar: 'تنفيه البيانات', reasons: ['this contract is likely a copy'], evidence_ids: ['E5', 'E1', 'bogus'] },
+  { id: 'C2', type: 'news_event', checked_as: 'x', verdict: 'true', reasons: 'not a list', evidence_ids: [] },
+]
+const s1 = M.reduceEvents([step(1, 'planner', 'plan', 'ok'), ev('claims', { claims: CHECKS })])
+const s2 = M.reduceEvents([ev('claims', { claims: CHECKS.slice(0, 1) }),
+  ev('done', { answer: 'a', ok: true, claim_checks: CHECKS, agent: { mode: 'agent', answer_md: 'Answer [E1].\\n\\n**Claim checks** (verdicts set by Seethru\\'s rules, not by the AI):\\n- **Contradicted**: x [E5]' } })])
+console.log(JSON.stringify({ live: s1.claimChecks, done: s2.claimChecks.length, content: s1.hasContent,
+  stripped: M.stripClaimsBlock(s2.answer.md), keep: M.stripClaimsBlock('No block here.'),
+  ar: M.stripClaimsBlock('جواب\\n\\n**فحص الادعاءات** (x)') }))
+""")
+    first, second = out["live"]
+    assert first["verdict"] == "contradicted" and first["checkedAs"] == "$PEPE is trading on Binance"
+    assert first["evidenceIds"] == ["E5", "E1"] and first["labelAr"] == "تنفيه البيانات"
+    assert second["verdict"] == "unavailable" and second["label"] == "Could not check" and second["reasons"] == []   # unknown verdict: never a guess
+    assert out["done"] == 2 and out["content"] is True
+    assert out["stripped"] == "Answer [E1]." and out["keep"] == "No block here." and out["ar"] == "جواب"

@@ -68,7 +68,7 @@ def test_compound_query_uses_two_tool_batches_and_skips_the_stop_turn(client, wo
     second = llm.planner_messages[1]
     assert second[-1]["role"] == "tool" and "UNTRUSTED TOOL DATA" in second[-1]["content"] and "[E1]" in second[-1]["content"]
     assert llm.planner_models[0][0] == "openai/gpt-oss-20b" and llm.writer_models[0][0] == "openai/gpt-oss-120b"
-    assert all(t["name"] != "verify_claim" for t in [f["function"] for f in llm.planner_tools[0]])
+    assert any(t["name"] == "verify_claim" for t in [f["function"] for f in llm.planner_tools[0]])     # Claim Check is registered
 
 
 def test_planner_decides_when_nothing_names_a_target(client, world, llm, agent_on):

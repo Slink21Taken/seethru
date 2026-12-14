@@ -34,7 +34,7 @@ def test_endpoints_are_404_when_the_agent_is_off(client, world, llm):
 def test_tools_endpoint_lists_the_allowlist_and_limits(client, agent_on):
     body = client.get("/agent/tools").json()
     assert [t["name"] for t in body["tools"]] == ["check_token", "lookup_ticker", "compare_tokens", "search_news",
-                                                  "uae_regulatory_search", "check_uae_licence", "market_snapshot"]
+                                                  "uae_regulatory_search", "check_uae_licence", "market_snapshot", "verify_claim"]
     assert not any("fetch" in t["name"] or "url" in t["name"] for t in body["tools"])          # no generic URL-fetch tool
     for t in body["tools"]:
         assert "why" in t["args_schema"]["properties"] and "why" in t["args_schema"]["required"]

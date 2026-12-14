@@ -113,26 +113,27 @@ def test_a_tool_that_raises_becomes_a_clean_error_outcome():
     assert not out.ok and "SECRETKEY" not in json.dumps(out.__dict__, default=str) and out.error
 
 
-def test_registry_hook_lets_claim_check_add_verify_claim_later(client, world, llm, agent_on):
-    class VerifyClaimArgs(tools.ToolArgs):
+def test_registry_hook_lets_a_module_add_a_tool(client, world, llm, agent_on):
+    """The hook Claim Check (sentinel_agent/claims.py) uses: any module can register a tool, and unregister it again."""
+    class ExtraArgs(tools.ToolArgs):
         text: str
 
     def run(args):
         from sentinel_agent.adapters import RowSink, ref
         sink = RowSink()
-        rid = sink.add("claim_evidence", "verify_claim", f"Claim checked: {args.text[:40]} -> unverified")
-        return ToolOutcome(ok=True, observation=f"{ref(rid)} unverified", evidence=sink.rows, summary="unverified")
+        rid = sink.add("tool_status", "extra_check", f"Extra check ran on: {args.text[:40]}")
+        return ToolOutcome(ok=True, observation=f"{ref(rid)} ran", evidence=sink.rows, summary="ran")
 
-    tools.register(tools.ToolSpec("verify_claim", "Check a claim", VerifyClaimArgs, run))
+    tools.register(tools.ToolSpec("extra_check", "An extra check", ExtraArgs, run))
     try:
-        assert "verify_claim" in tools.names() and any(t["function"]["name"] == "verify_claim" for t in tools.openai_schemas())
-        llm.plan(call("verify_claim", text="WIF will 100x", why="user pasted a claim")).plan_text("READY")
-        llm.write({"answer_md": "The claim is unverified [E1].", "claims": [{"text": "The claim is unverified", "evidence_ids": ["E1"]}]})
-        _, ev = stream(client, "is this claim true: WIF will 100x tomorrow")
-        assert done_of(ev)["agent"]["tools_used"] == ["verify_claim"]
+        assert "extra_check" in tools.names() and any(t["function"]["name"] == "extra_check" for t in tools.openai_schemas())
+        llm.plan(call("extra_check", text="hello there", why="user asked for it")).plan_text("READY")
+        llm.write({"answer_md": "The extra check ran [E1].", "claims": [{"text": "The extra check ran", "evidence_ids": ["E1"]}]})
+        _, ev = stream(client, "what does the extra tool find here?")
+        assert done_of(ev)["agent"]["tools_used"] == ["extra_check"]
     finally:
-        tools.unregister("verify_claim")
-    assert "verify_claim" not in tools.names()
+        tools.unregister("extra_check")
+    assert "extra_check" not in tools.names() and "verify_claim" in tools.names()
 
 
 # ------------------------------------------------------------------- router

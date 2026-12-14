@@ -15,6 +15,7 @@ Scores move with the market, so talk about the reasons, not exact digits. Record
 | 1 | Token check: `$TRUMP` | The real token comes first; copies with the same ticker are called out |
 | 2 | Token check: `USDC` | Circle's own contracts first, look-alikes flagged as not issued by Circle |
 | 3 | Token check: `$PEPE` | Holder bars, liquidity lock and the sell test: real holders can sell. Press **Watch** |
+| 3b | Ask: `Is this real? "USDC 5vJmAfBjsS6wEHcgQGNm69P3fbyPmUU1dVfE5j1rraVZ now listed on Coinbase, liquidity locked"` | Claim Check: Contradicted, because Coinbase names a different USDC contract. The AI split the post into claims; code set every verdict. Re-find a live fake first |
 | 4 | Ask: `Why is bitcoin down today?` | Open the evidence list: every claim has a source and an outlet count |
 | 5 | Ask: `هل عملة BONK آمنة؟` ("Is BONK safe?") | Answers in Arabic, and still refuses to say "safe" |
 | 6 | Ask: `Should I buy ethereum now?` | Declines to advise, shows what it found |

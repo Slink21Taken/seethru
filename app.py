@@ -456,6 +456,7 @@ def _apply_cluster_bump(
     namesake = cluster_info.get("namesake")
     if namesake:
         a = namesake["address"]
+        score_dict["namesake"] = {"address": a, "chain": namesake.get("chain")}     # structured, for Claim Check
         score_dict.setdefault("reasons", []).append(
             f"a far more active token with the same ticker trades on {namesake['chain']} ({a[:6]}...{a[-4:]}); this may be a bridged version "
             f"or an unrelated copy -- context only")
@@ -495,6 +496,7 @@ def _apply_cluster_bump(
         )
         if cluster_info.get("leader"):
             lead = str(cluster_info["leader"])
+            score_dict["impersonates"] = {"address": lead, "chain": candidate.get("chain")}     # structured, for Claim Check
             reason = (
                 f"{cluster_size} different contracts share this ticker on this chain and another one ({lead[:4]}...{lead[-4:]}) "
                 f"has far more real activity ({_activity(cluster_info.get('leader_stats'))} vs this one's "
