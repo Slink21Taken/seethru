@@ -125,13 +125,40 @@ def _forget_token() -> None:
         _token.update(value=None, expires_at=0.0)
 
 
+# Endpoints that refused the access token although sign-in worked. Seen live on Render, 14 Dec 2026: with the paid key the
+# Solana endpoint answered every call with an error code, so every Solana card lost its holder and LP-lock data while
+# /ready said "token". Such an endpoint is called keyless from then on (its own free limit applies).
+_KEYLESS_ONLY: set[str] = set()
+_ANSWERED = {1, 2, 4029}      # ok, partial data, rate limited: an answer, not a refusal of the token
+
+
+def _code(resp: requests.Response) -> Any:
+    try:
+        payload = resp.json()
+    except Exception:  # noqa: BLE001
+        return None
+    return payload.get("code") if isinstance(payload, dict) else None
+
+
 def _get(url: str, params: dict[str, Any]) -> requests.Response:
-    """GET with the access token when there is one. A 401 drops the token, so the next attempt signs in again."""
-    token = _access_token()
+    """GET with the access token when there is one. A 401 drops the token, so the next attempt signs in again. An endpoint that
+    refuses a valid token is retried keyless once and, if that works, called keyless from then on."""
+    token = None if url in _KEYLESS_ONLY else _access_token()
     headers = {"Authorization": f"Bearer {token}"} if token else {}
     resp = requests.get(url, params=params, headers=headers, timeout=REQUEST_TIMEOUT_SECONDS)
-    if token and resp.status_code == 401:
+    if not token:
+        return resp
+    if resp.status_code == 401:          # an expired token: sign in again next time, nothing more
         _forget_token()
+        return resp
+    refused = resp.status_code == 403 or (resp.status_code == 200 and _code(resp) not in _ANSWERED)
+    if refused:
+        keyless = requests.get(url, params=params, headers={}, timeout=REQUEST_TIMEOUT_SECONDS)
+        if keyless.status_code == 200 and _code(keyless) == 1:
+            _KEYLESS_ONLY.add(url)
+            log.warning("GoPlus refused the access token on %s (HTTP %s, code %s); calling it keyless from now on",
+                        url, resp.status_code, _code(resp))
+            return keyless
     return resp
 
 
@@ -200,7 +227,7 @@ def _result(payload: Any) -> dict[str, Any]:
     if code == 4029:
         raise SafeError("rate limited")
     if code != 1:
-        raise SafeError("provider error")
+        raise SafeError(f"provider error (code {code})")
     result = payload.get("result")
     return result if isinstance(result, dict) else {}
 

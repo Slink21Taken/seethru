@@ -92,9 +92,9 @@ class ClaimSpec(BaseModel):
         if v in (None, ""):
             return None
         found = adapters._app().detect_contract_address(clean_text(str(v), max_len=120))
-        if not found:
-            raise ValueError("address is not a contract address")
-        return found.address
+        # Seen live on Render: the planner put the ticker ("WIF") here, and rejecting the field threw away the whole call.
+        # A non-address is dropped instead; the address in the question (or the subject) fills it in.
+        return found.address if found else None
 
     @model_validator(mode="after")
     def _shape(self) -> "ClaimSpec":

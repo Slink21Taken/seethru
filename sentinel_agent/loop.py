@@ -404,7 +404,8 @@ class AgentRun:
         known = {str(e.ticker).lstrip("$").upper(): e.address for e in self.req.entities if getattr(e, "address", None) and getattr(e, "ticker", None)}
         claims_out = []
         for c in arguments["claims"]:
-            if isinstance(c, dict) and not c.get("address") and c.get("type") not in ("news_event", "uae_licence"):
+            if isinstance(c, dict) and not router.addresses_in(str(c.get("address") or "")) \
+                    and c.get("type") not in ("news_event", "uae_licence"):
                 subject = str(c.get("subject") or "").lstrip("$").upper()
                 if len(addrs) == 1:
                     c = {**c, "address": addrs[0]}

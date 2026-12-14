@@ -113,3 +113,45 @@ def test_expiry_reads_a_lifetime_or_an_absolute_time(expires_in, expected):
 def test_goplus_credentials_are_redacted_from_logs(monkeypatch):
     _with_credentials(monkeypatch)
     assert SECRET not in safety.redact(f"failed with {SECRET} and {KEY}")
+
+
+def test_an_endpoint_that_refuses_the_token_is_called_keyless_from_then_on(monkeypatch, caplog):
+    # Live on Render, 14 Dec 2026: sign-in worked and EVM calls took the token, but the Solana endpoint answered every
+    # signed call with an error code, so every Solana card lost its holder and LP data while /ready said "token".
+    _with_credentials(monkeypatch)
+    monkeypatch.setattr(goplus, "_KEYLESS_ONLY", set())
+    mint = "EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm"
+    monkeypatch.setattr(goplus.requests, "post",
+                        lambda url, json=None, timeout=None: _Resp({"code": 1, "result": {"access_token": "tok-secret-xyz", "expires_in": 7200}}))
+    calls = []
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        calls.append((url, bool(headers)))
+        if "solana" in url and headers:
+            return _Resp({"code": 4012, "message": "signature verification failure"})
+        if "solana" in url:
+            return _Resp({"code": 1, "result": {mint: {"holder_count": "10", "non_transferable": "0"}}})
+        return _Resp({"code": 1, "result": {}})
+
+    monkeypatch.setattr(goplus.requests, "get", fake_get)
+    with caplog.at_level(logging.WARNING, logger="sentinel.goplus"):
+        assert goplus.call_goplus_solana(mint)["found"] is True
+    assert [signed for _, signed in calls] == [True, False]                  # signed, refused, then keyless
+    assert "calling it keyless" in caplog.text and "tok-secret-xyz" not in caplog.text
+    calls.clear()
+    goplus.call_goplus_solana(mint)
+    goplus.call_goplus(EVM, "ethereum")
+    assert [(("solana" in u), signed) for u, signed in calls] == [(True, False), (False, True)]   # Solana keyless, EVM still signed
+
+
+def test_a_rate_limit_under_the_token_is_not_a_refusal(monkeypatch):
+    _with_credentials(monkeypatch)
+    monkeypatch.setattr(goplus, "_KEYLESS_ONLY", set())
+    monkeypatch.setattr(goplus.requests, "post",
+                        lambda url, json=None, timeout=None: _Resp({"code": 1, "result": {"access_token": "tok", "expires_in": 7200}}))
+    calls = []
+    monkeypatch.setattr(goplus.requests, "get",
+                        lambda url, params=None, headers=None, timeout=None: calls.append(bool(headers)) or _Resp({"code": 4029}))
+    with pytest.raises(Exception, match="rate limited"):
+        goplus.call_goplus(EVM, "ethereum")
+    assert calls == [True] and not goplus._KEYLESS_ONLY
