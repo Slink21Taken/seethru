@@ -45,6 +45,7 @@ CLUSTER_WINDOW_H = 36.0
 _UTC = timezone.utc
 
 _POOL = ThreadPoolExecutor(max_workers=24, thread_name_prefix="news-fetch")
+_LAST_TRIED: dict[str, float] = {}       # source id -> when a wave last submitted it (queue rotation)
 _CACHE_LOCK = threading.RLock()
 _SRC_CACHE: "OrderedDict[tuple, nf.FetchResult]" = OrderedDict()
 _RESULT_CACHE: "OrderedDict[tuple, dict]" = OrderedDict()
@@ -178,8 +179,9 @@ def _select_sources(spec: QuerySpec, mode: str) -> list[ns.Source]:
             if mode == "pool+fast" and s.id not in ("gn_query", "bing_query"):
                 continue
         out.append(s)
-    # slow / google first so they start early
-    out.sort(key=lambda s: (not s.slow, s.parser != "gnews", s.id))
+    # Slow sources first so they start early; then the ones tried least recently. A fixed order left the same sources at the
+    # back of every wave on a slow host (Render's free plan): they always ran out of the shared deadline and never refreshed.
+    out.sort(key=lambda s: (not s.slow, _LAST_TRIED.get(s.id, 0.0), s.parser != "gnews", s.id))
     return out
 
 
@@ -200,6 +202,7 @@ def _collect(spec: QuerySpec, hours: int, refresh: bool, mode: str, t_start: flo
             fresh[s.id] = cached
             continue
         q_enc = encode_query_param(_search_term(s, spec)) if s.query else ""
+        _LAST_TRIED[s.id] = time.time()
         fut = _submit_fetch(key, s, q_enc, days, refresh, deadline_abs if not s.slow else None)
         futures[fut] = s
     fast = [f for f, s in futures.items() if not s.slow]

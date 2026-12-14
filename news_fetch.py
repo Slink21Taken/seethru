@@ -36,7 +36,15 @@ _UTC = timezone.utc
 
 
 class FetchError(Exception):
-    pass
+    """``ours=True``: the fetch was cut short by Seethru's own limits (the wave's shared deadline, a connection slot, request
+    spacing), not by the outlet. Such a failure never starts or lengthens the outlet's cool-down."""
+
+    def __init__(self, message: str, *, ours: bool = False) -> None:
+        super().__init__(message)
+        self.ours = ours
+
+
+BUSY = "not reached in time (Seethru's server was busy)"
 
 
 # --------------------------------------------------------------------------
@@ -196,20 +204,20 @@ def http_get(url: str, *, timeout: float, max_bytes: int, deadline: float | None
     if until > time.time():
         raise FetchError(f"backing off after HTTP 429/503 ({int(until - time.time())}s left)")
     h = _host(host)
-    total_limit = time.time() + timeout
-    if deadline:
-        total_limit = min(total_limit, deadline)
+    own_limit = time.time() + timeout
+    total_limit = min(own_limit, deadline) if deadline else own_limit
+    cut_by_wave = total_limit < own_limit       # the wave's shared deadline, not this outlet's own timeout, ends the read
     # client-side spacing (GDELT asks for 1 request / 5 s)
     if h.min_interval:
         with h.lock:
             wait = max(0.0, h.next_ok - time.time())
             if time.time() + wait > total_limit:
-                raise FetchError("client-side rate spacing exceeded time budget")
+                raise FetchError(BUSY, ours=True)
             h.next_ok = time.time() + wait + h.min_interval
         if wait:
             time.sleep(wait)
     if not h.sem.acquire(timeout=max(0.1, total_limit - time.time())):
-        raise FetchError("host busy (timeout waiting for a connection slot)")
+        raise FetchError(BUSY, ours=True)
     try:
         resp = _session().get(url, timeout=(min(connect, timeout), timeout), stream=True, allow_redirects=True)
         try:
@@ -226,7 +234,7 @@ def http_get(url: str, *, timeout: float, max_bytes: int, deadline: float | None
                 if len(buf) >= max_bytes:
                     break  # size cap: parse what we have (feedparser is lenient)
                 if time.time() > total_limit:
-                    raise FetchError("timeout (slow response)")
+                    raise FetchError(BUSY, ours=True) if cut_by_wave else FetchError("timeout (slow response)")
             return bytes(buf)
         finally:
             resp.close()
@@ -578,6 +586,10 @@ def fetch_source(src: ns.Source, *, q_encoded: str = "", days: int = 3, force: b
         _record(src.id, ok=True, count=count, dur_ms=res.duration_ms)
     except FetchError as e:
         res.error = str(e)
+        if e.ours:
+            # Seethru ran out of time, not the outlet: no cool-down, and the outlet is tried early in the next wave.
+            res.duration_ms = int((time.time() - t0) * 1000)
+            return res
     except Exception as e:  # parser bug / unexpected payload: isolate to this source
         log.warning("source %s failed: %s: %s", src.id, type(e).__name__, e)
         res.error = f"parse error ({type(e).__name__})"

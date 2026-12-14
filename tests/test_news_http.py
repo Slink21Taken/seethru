@@ -105,8 +105,9 @@ def test_gdelt_client_side_spacing(monkeypatch):
     assert host.min_interval == 5.0
     nf.http_get("https://api.gdeltproject.org/api/v2/doc/doc?query=x", timeout=20, max_bytes=100)
     t0 = time.time()
-    with pytest.raises(nf.FetchError, match="rate spacing"):   # second request cannot fit in a 1 s budget
+    with pytest.raises(nf.FetchError, match="busy") as exc:    # second request cannot fit in a 1 s budget
         nf.http_get("https://api.gdeltproject.org/api/v2/doc/doc?query=y", timeout=1, max_bytes=100)
+    assert exc.value.ours                                      # Seethru's own spacing, not the outlet's fault
     assert time.time() - t0 < 0.5
 
 
@@ -132,3 +133,44 @@ def test_fetch_source_ok_resets_health(monkeypatch):
     h = nf.health_snapshot()["t_ok"]
     assert h["last_status"] == "ok" and h["last_article_count"] == 1 and h["fails"] == 0
     assert r.articles[0].published is None   # undated item is kept, flagged null
+
+
+def test_running_out_of_the_waves_deadline_is_not_the_outlets_fault(monkeypatch):
+    # Render's free plan, 14 Dec 2026: 47 of 83 sources "timed out" in every wave because sources queued late had almost none
+    # of the shared 12 s deadline left; each such "failure" doubled the outlet's cool-down, so they stopped refreshing at all.
+    src = ns.Source(id="t_late", name="T", kind="rss", region="global", url="https://t.test/feed")
+
+    class SlowResp(FakeResp):
+        def iter_content(self, n):
+            time.sleep(0.15)
+            yield b"<rss>"
+            time.sleep(0.15)
+            yield b"</rss>"
+    use(monkeypatch, FakeSession(SlowResp(200, b"")))
+    r = nf.fetch_source(src, deadline=time.time() + 0.1)
+    assert r.error == nf.BUSY and not r.skipped
+    assert "t_late" not in nf.health_snapshot() or nf.health_snapshot()["t_late"]["fails"] == 0
+    assert nf.cooldown_remaining("t_late") == 0                  # tried again next wave
+
+
+def test_an_outlets_own_slow_response_still_counts(monkeypatch):
+    src = ns.Source(id="t_slow", name="T", kind="rss", region="global", url="https://t.test/feed", timeout=0.1)
+
+    class SlowResp(FakeResp):
+        def iter_content(self, n):
+            time.sleep(0.15)
+            yield b"<rss>"
+            time.sleep(0.15)
+            yield b"</rss>"
+    use(monkeypatch, FakeSession(SlowResp(200, b"")))
+    r = nf.fetch_source(src, deadline=time.time() + 30)
+    assert r.error == "timeout (slow response)" and nf.cooldown_remaining("t_slow") > 0
+
+
+def test_the_fetch_queue_rotates_least_recently_tried_first(monkeypatch):
+    import news_aggregator as na
+    srcs = [ns.Source(id=f"r{i}", name=f"R{i}", kind="rss", region="global", url=f"https://r{i}.test/feed") for i in range(3)]
+    monkeypatch.setattr(ns, "SOURCES", srcs)
+    monkeypatch.setattr(na, "_LAST_TRIED", {"r0": 300.0, "r1": 100.0, "r2": 200.0})
+    spec = type("Spec", (), {"is_empty": True})()
+    assert [s.id for s in na._select_sources(spec, "full")] == ["r1", "r2", "r0"]
