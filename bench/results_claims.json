@@ -1,0 +1,1924 @@
+{
+ "run_at": "2026-12-14T09:59:23+00:00",
+ "sample": 10,
+ "minutes": 8.7,
+ "results": [
+  {
+   "group": "scam",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0x71b7ecd719612fb89717c588683814b86bc27637",
+   "subject": "Transaction Limitation",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "contradicted",
+   "reasons": [
+    "Simulated sales failed for 6 of 6 real holders; goplus flags it as a honeypot (buyers cannot sell)."
+   ],
+   "checked_as": "0x71b7...7637 can be sold without a large tax"
+  },
+  {
+   "group": "scam",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0x33e0973883df118acd32dc6d9b94d7968acae109",
+   "subject": "Transaction Limitation",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "contradicted",
+   "reasons": [
+    "Simulated sales failed for 6 of 6 real holders; goplus flags it as a honeypot (buyers cannot sell)."
+   ],
+   "checked_as": "0x33e0...e109 can be sold without a large tax"
+  },
+  {
+   "group": "scam",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0xf667c465e54e24a92e986625c3e0f87418e68d47",
+   "subject": "Transaction Limitation",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "contradicted",
+   "reasons": [
+    "Simulated sales failed for 6 of 6 real holders; goplus flags it as a honeypot (buyers cannot sell)."
+   ],
+   "checked_as": "0xf667...8d47 can be sold without a large tax"
+  },
+  {
+   "group": "scam",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xf667c465e54e24a92e986625c3e0f87418e68d47",
+   "subject": "Transaction Limitation",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "0xf667...8d47 is trading on Binance"
+  },
+  {
+   "group": "scam",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xf667c465e54e24a92e986625c3e0f87418e68d47",
+   "subject": "Transaction Limitation",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "0xf667...8d47 is trading on Coinbase"
+  },
+  {
+   "group": "scam",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0xf246122b1e742b9aa599a100a6c032d1a25ea624",
+   "subject": "Transaction Limitation",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "contradicted",
+   "reasons": [
+    "Simulated sales failed for 6 of 6 real holders; goplus flags it as a honeypot (buyers cannot sell)."
+   ],
+   "checked_as": "0xf246...a624 can be sold without a large tax"
+  },
+  {
+   "group": "scam",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xd518db222f37f9109db8e86e2789186c7e340f12",
+   "subject": "Transaction Limitation",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "0xd518...0f12 is trading on Binance"
+  },
+  {
+   "group": "scam",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xd518db222f37f9109db8e86e2789186c7e340f12",
+   "subject": "Transaction Limitation",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "0xd518...0f12 is trading on Coinbase"
+  },
+  {
+   "group": "scam",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0xe657877c09f6780ead2d9199ad07a81e13682779",
+   "subject": "Transaction Limitation",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "contradicted",
+   "reasons": [
+    "Simulated sales failed for 6 of 6 real holders; goplus flags it as a honeypot (buyers cannot sell)."
+   ],
+   "checked_as": "0xe657...2779 can be sold without a large tax"
+  },
+  {
+   "group": "scam",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0x6882f1cd5efd09713387fded3c73d3d5511dc739",
+   "subject": "Transaction Limitation",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "contradicted",
+   "reasons": [
+    "Simulated sales failed for 6 of 6 real holders; goplus flags it as a honeypot (buyers cannot sell)."
+   ],
+   "checked_as": "0x6882...c739 can be sold without a large tax"
+  },
+  {
+   "group": "scam",
+   "type": "ownership_renounced",
+   "chain": "ethereum",
+   "address": "0xdc7b1007e9093edbb58491e264fdc5aed2919560",
+   "subject": "Transaction Limitation",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0x2225befb1533730e38444870a12554c2a77b50d9 (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract still has an owner (0x2225...50d9)."
+   ],
+   "checked_as": "0xdc7b...9560's ownership is renounced"
+  },
+  {
+   "group": "scam",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xdc7b1007e9093edbb58491e264fdc5aed2919560",
+   "subject": "Transaction Limitation",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "0xdc7b...9560 is trading on Binance"
+  },
+  {
+   "group": "scam",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xdc7b1007e9093edbb58491e264fdc5aed2919560",
+   "subject": "Transaction Limitation",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "0xdc7b...9560 is trading on Coinbase"
+  },
+  {
+   "group": "scam",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0x4bb58e2cf39a207d55dce2d831894df0ff230a47",
+   "subject": "Transaction Limitation",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "contradicted",
+   "reasons": [
+    "Simulated sales failed for 6 of 6 real holders; goplus flags it as a honeypot (buyers cannot sell)."
+   ],
+   "checked_as": "0x4bb5...0a47 can be sold without a large tax"
+  },
+  {
+   "group": "scam",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "subject": "Transaction Limitation",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "0xb934...d89e is trading on Binance"
+  },
+  {
+   "group": "scam",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e",
+   "subject": "Transaction Limitation",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "0xb934...d89e is trading on Coinbase"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "mintAuthority=9YUM2cbRRdLfKoA7BhvzVPY3HfZzmxCLrDcXE6TtJrbV freezeAuthority=9YUM2cbRRdLfKoA7BhvzVPY3HfZzmxCLrDcXE6TtJrbV (Solana RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The issuer still holds the mint authority (can create new tokens) and the freeze authority (can freeze holders)."
+   ],
+   "checked_as": "E5txbN...HDXs's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (meteoraDlmm)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No LP lock data was returned for E5txbN...HDXs's main pool."
+   ],
+   "checked_as": "E5txbN...HDXs's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "E5txbN...HDXs is trading on Binance"
+  },
+  {
+   "group": "drained",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "E5txbN...HDXs is trading on Coinbase"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "EALPaQ84HvxSQJeLcA62yLfL4EeVdSAgpaHVQt7VD7sX",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "mintAuthority=DhMvVCpjHtghTMxHDjqDUbda9eABSrVLH5UNGDGXBXdu freezeAuthority=None (Solana RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The issuer still holds the mint authority (can create new tokens)."
+   ],
+   "checked_as": "EALPaQ...D7sX's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "EALPaQ84HvxSQJeLcA62yLfL4EeVdSAgpaHVQt7VD7sX",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (raydium)",
+   "verdict": "contradicted",
+   "reasons": [
+    "Only 0% of the main pool's LP tokens are burned or locked, and one personal wallet holds 100% of them: it can withdraw that liquidity at any time."
+   ],
+   "checked_as": "EALPaQ...D7sX's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "7VCTBTTy27dK6hi9xGVG3tmS99v9LyYGmnbCJBKnpump",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "7VCTBT...pump's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "7VCTBTTy27dK6hi9xGVG3tmS99v9LyYGmnbCJBKnpump",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "RugCheck: 100.0% of LP locked in the deepest market (raydium)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No live market was found for 7VCTBT...pump, so there is no pool whose liquidity could be locked."
+   ],
+   "checked_as": "7VCTBT...pump's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "4dABTF...J3Fu's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "RugCheck: 100.0% of LP locked in the deepest market (pump_fun)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No live market was found for 4dABTF...J3Fu, so there is no pool whose liquidity could be locked."
+   ],
+   "checked_as": "4dABTF...J3Fu's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "4dABTF...J3Fu is trading on Binance"
+  },
+  {
+   "group": "drained",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "4dABTF...J3Fu is trading on Coinbase"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "E77GiFNMWUjY6cr7YSDdn15SjUQjwH8Q11kR4fX8dQX1",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "E77GiF...dQX1's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "E77GiFNMWUjY6cr7YSDdn15SjUQjwH8Q11kR4fX8dQX1",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "RugCheck: 100.0% of LP locked in the deepest market (raydium)",
+   "verdict": "unavailable",
+   "reasons": [
+    "GoPlus, which reports LP locks, could not be reached; that is an outage, not a finding."
+   ],
+   "checked_as": "E77GiF...dQX1's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "Bp1S7HAZ9iqRA7YxtKczRkccyFZR15D59SFzGqW5f7YQ",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "Bp1S7H...f7YQ's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "Bp1S7HAZ9iqRA7YxtKczRkccyFZR15D59SFzGqW5f7YQ",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "RugCheck: 100.0% of LP locked in the deepest market (raydium)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No live market was found for Bp1S7H...f7YQ, so there is no pool whose liquidity could be locked."
+   ],
+   "checked_as": "Bp1S7H...f7YQ's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "mintAuthority=2jzTDbvvDsLTvd8v38LDSfcF7HgqjWqYWPzS9u67WY2G freezeAuthority=2jzTDbvvDsLTvd8v38LDSfcF7HgqjWqYWPzS9u67WY2G (Solana RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The issuer still holds the mint authority (can create new tokens) and the freeze authority (can freeze holders)."
+   ],
+   "checked_as": "DMpGVn...GwLe's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (meteoraDlmm)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No LP lock data was returned for DMpGVn...GwLe's main pool."
+   ],
+   "checked_as": "DMpGVn...GwLe's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "DMpGVn...GwLe is trading on Binance"
+  },
+  {
+   "group": "drained",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "DMpGVn...GwLe is trading on Coinbase"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "5yoznT9DMcjzmP5wSwkcyAq6VcGygeWyg26VX9NFR7fD",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "5yoznT...R7fD's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "5yoznT9DMcjzmP5wSwkcyAq6VcGygeWyg26VX9NFR7fD",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "RugCheck: 100.0% of LP locked in the deepest market (raydium)",
+   "verdict": "unavailable",
+   "reasons": [
+    "GoPlus, which reports LP locks, could not be reached; that is an outage, not a finding."
+   ],
+   "checked_as": "5yoznT...R7fD's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "SX1xrvpaRA3Uwja3hUXVFNfFdhPfQEEPDcoSFJZ48hK",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "mintAuthority=kiFnMqXkau1FqJLF1f3KpME2knsN9TvZE3m8PqCphmJ freezeAuthority=None (Solana RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The issuer still holds the mint authority (can create new tokens)."
+   ],
+   "checked_as": "SX1xrv...48hK's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "SX1xrvpaRA3Uwja3hUXVFNfFdhPfQEEPDcoSFJZ48hK",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "true",
+   "label_source": "RugCheck: 100.0% of LP locked in the deepest market (raydium)",
+   "verdict": "supported",
+   "reasons": [
+    "100% of the main pool's LP tokens are burned or locked.",
+    "How long the lock lasts is not checked."
+   ],
+   "checked_as": "SX1xrv...48hK's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "mintAuthority=9YUM2cbRRdLfKoA7BhvzVPY3HfZzmxCLrDcXE6TtJrbV freezeAuthority=9YUM2cbRRdLfKoA7BhvzVPY3HfZzmxCLrDcXE6TtJrbV (Solana RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The issuer still holds the mint authority (can create new tokens) and the freeze authority (can freeze holders)."
+   ],
+   "checked_as": "7C3Nk1...KDEo's ownership is renounced"
+  },
+  {
+   "group": "drained",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (meteoraDlmm)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No LP lock data was returned for 7C3Nk1...KDEo's main pool."
+   ],
+   "checked_as": "7C3Nk1...KDEo's liquidity is locked or burned"
+  },
+  {
+   "group": "drained",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "7C3Nk1...KDEo is trading on Binance"
+  },
+  {
+   "group": "drained",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo",
+   "subject": "pool fully removed within 3 days",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "7C3Nk1...KDEo is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "ethereum",
+   "address": "0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206",
+   "subject": "NEXO",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0x57793e249825492212de2aa4306379017301e1da (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract still has an owner (0x5779...e1da)."
+   ],
+   "checked_as": "$NEXO's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206",
+   "subject": "NEXO",
+   "exchange": "",
+   "label": "true",
+   "label_source": "Honeypot.is simulation: sell tax 0%",
+   "verdict": "supported",
+   "reasons": [
+    "Simulated sales by 6 real holders all went through; the sell tax is 0%.",
+    "The simulation sends no transaction; an owner can still change the rules later."
+   ],
+   "checked_as": "$NEXO can be sold without a large tax"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206",
+   "subject": "NEXO",
+   "exchange": "binance",
+   "label": "true",
+   "label_source": "CoinGecko nexo: live ticker on binance",
+   "verdict": "insufficient",
+   "reasons": [
+    "Binance trades NEXO, but a far more active NEXO trades on solana (21w6yS...B9Zy). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$NEXO is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206",
+   "subject": "NEXO",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko nexo: no live ticker on gdax",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for NEXO on Coinbase (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$NEXO is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "ethereum",
+   "address": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
+   "subject": "BNB",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0x00c5e04176d95a286fcce0e68c683ca0bfec8454 (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract still has an owner (0x00c5...8454)."
+   ],
+   "checked_as": "$BNB's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
+   "subject": "BNB",
+   "exchange": "",
+   "label": "true",
+   "label_source": "Honeypot.is simulation: sell tax 0%",
+   "verdict": "supported",
+   "reasons": [
+    "Simulated sales by 6 real holders all went through; the sell tax is 0%.",
+    "The simulation sends no transaction; an owner can still change the rules later."
+   ],
+   "checked_as": "$BNB can be sold without a large tax"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
+   "subject": "BNB",
+   "exchange": "binance",
+   "label": "true",
+   "label_source": "CoinGecko binancecoin: live ticker on binance",
+   "verdict": "supported",
+   "reasons": [
+    "Binance trades BNB.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier BNB contract on any chain it searches."
+   ],
+   "checked_as": "$BNB is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
+   "subject": "BNB",
+   "exchange": "coinbase",
+   "label": "true",
+   "label_source": "CoinGecko binancecoin: live ticker on gdax",
+   "verdict": "supported",
+   "reasons": [
+    "Coinbase trades BNB.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier BNB contract on any chain it searches."
+   ],
+   "checked_as": "$BNB is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
+   "subject": "AUTO",
+   "exchange": "",
+   "label": "false",
+   "label_source": "mintAuthority=f8WN35KHUPFRRhTJgFn8PsHRJdus3RREewqcujkTsrA freezeAuthority=GWceuiUgB8aXgFetRkUg9hpYe2aadhqUeSaXHsRLBWp8 (Solana RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The issuer still holds the mint authority (can create new tokens) and the freeze authority (can freeze holders)."
+   ],
+   "checked_as": "$AUTO's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
+   "subject": "AUTO",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (orca)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No LP lock data was returned for $AUTO's main pool."
+   ],
+   "checked_as": "$AUTO's liquidity is locked or burned"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
+   "subject": "AUTO",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko hastra-auto: no live ticker on binance",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for AUTO on Binance (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$AUTO is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
+   "subject": "AUTO",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko hastra-auto: no live ticker on gdax",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for AUTO on Coinbase (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$AUTO is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "ethereum",
+   "address": "0xe66747a101bff2dba3697199dcce5b743b454759",
+   "subject": "GT",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0x5a0c161cdd3d3e2a82f3ace2d38a4646c32f96dd (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract has a hidden owner."
+   ],
+   "checked_as": "$GT's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0xe66747a101bff2dba3697199dcce5b743b454759",
+   "subject": "GT",
+   "exchange": "",
+   "label": "true",
+   "label_source": "Honeypot.is simulation: sell tax 0%",
+   "verdict": "supported",
+   "reasons": [
+    "Simulated sales by 6 real holders all went through; the sell tax is 0%.",
+    "The simulation sends no transaction; an owner can still change the rules later."
+   ],
+   "checked_as": "$GT can be sold without a large tax"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xe66747a101bff2dba3697199dcce5b743b454759",
+   "subject": "GT",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko gatechain-token: no live ticker on binance",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for GT on Binance (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$GT is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xe66747a101bff2dba3697199dcce5b743b454759",
+   "subject": "GT",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko gatechain-token: no live ticker on gdax",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for GT on Coinbase (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$GT is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5",
+   "subject": "DBR",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "$DBR's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5",
+   "subject": "DBR",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (meteora)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No LP lock data was returned for $DBR's main pool."
+   ],
+   "checked_as": "$DBR's liquidity is locked or burned"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5",
+   "subject": "DBR",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko debridge: no live ticker on binance",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for DBR on Binance (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$DBR is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5",
+   "subject": "DBR",
+   "exchange": "coinbase",
+   "label": "true",
+   "label_source": "CoinGecko debridge: live ticker on gdax",
+   "verdict": "supported",
+   "reasons": [
+    "Coinbase trades DBR, and Coinbase names this exact contract as its DBR."
+   ],
+   "checked_as": "$DBR is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "bsc",
+   "address": "0x4b0f1812e5df2a09796481ff14017e6005508003",
+   "subject": "TWT",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0xb2df0829ff3e1f0d9ecfb2b4784c00bb09f3d1cd (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract still has an owner (0xb2df...d1cd)."
+   ],
+   "checked_as": "$TWT's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "sellable",
+   "chain": "bsc",
+   "address": "0x4b0f1812e5df2a09796481ff14017e6005508003",
+   "subject": "TWT",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "supported",
+   "reasons": [
+    "Simulated sales by 6 real holders all went through; the sell tax is 0%.",
+    "The simulation sends no transaction; an owner can still change the rules later."
+   ],
+   "checked_as": "$TWT can be sold without a large tax"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "bsc",
+   "address": "0x4b0f1812e5df2a09796481ff14017e6005508003",
+   "subject": "TWT",
+   "exchange": "binance",
+   "label": "true",
+   "label_source": "CoinGecko trust-wallet-token: live ticker on binance",
+   "verdict": "supported",
+   "reasons": [
+    "Binance trades TWT.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier TWT contract on any chain it searches."
+   ],
+   "checked_as": "$TWT is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "bsc",
+   "address": "0x4b0f1812e5df2a09796481ff14017e6005508003",
+   "subject": "TWT",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko trust-wallet-token: no live ticker on gdax",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for TWT on Coinbase (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$TWT is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "ethereum",
+   "address": "0x119dd7daff816f29d7ee47596ae5e4bdc4299165",
+   "subject": "NOPAL",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062 (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract still has an owner (0xa08a...a982)."
+   ],
+   "checked_as": "$nOPAL's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0x119dd7daff816f29d7ee47596ae5e4bdc4299165",
+   "subject": "NOPAL",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko nest-blackopal-liquidstone-ii-vault: no live ticker on binance",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for NOPAL on Binance (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$nOPAL is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0x119dd7daff816f29d7ee47596ae5e4bdc4299165",
+   "subject": "NOPAL",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko nest-blackopal-liquidstone-ii-vault: no live ticker on gdax",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for NOPAL on Coinbase (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$nOPAL is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu",
+   "subject": "USDGO",
+   "exchange": "",
+   "label": "false",
+   "label_source": "mintAuthority=C2QJ4HKLWzWRNprAmKoyd6YqXouVHFZuLKujdqtF4ZDt freezeAuthority=FiV6goxf5fYfw9y7XwuG8bVAG6bqTb1sR1rrLomjkXa3 (Solana RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The issuer still holds the mint authority (can create new tokens) and the freeze authority (can freeze holders)."
+   ],
+   "checked_as": "72puLt...xigu's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu",
+   "subject": "USDGO",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko usdgo: no live ticker on binance",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "72puLt...xigu is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu",
+   "subject": "USDGO",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko usdgo: no live ticker on gdax",
+   "verdict": "insufficient",
+   "reasons": [
+    "No ticker could be read for this token, so the exchange lists could not be searched."
+   ],
+   "checked_as": "72puLt...xigu is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0x98a878b1cd98131b271883b390f68d2c90674665",
+   "subject": "APXUSD",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "insufficient",
+   "reasons": [
+    "Neither the sell test nor GoPlus gave a clear answer for this token."
+   ],
+   "checked_as": "$apxUSD can be sold without a large tax"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0x98a878b1cd98131b271883b390f68d2c90674665",
+   "subject": "APXUSD",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko apxusd: no live ticker on binance",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for APXUSD on Binance (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$apxUSD is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0x98a878b1cd98131b271883b390f68d2c90674665",
+   "subject": "APXUSD",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko apxusd: no live ticker on gdax",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for APXUSD on Coinbase (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$apxUSD is trading on Coinbase"
+  },
+  {
+   "group": "established",
+   "type": "ownership_renounced",
+   "chain": "ethereum",
+   "address": "0x163f8c2467924be0ae7b5347228cabf260318753",
+   "subject": "WLD",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0x59a0f98345f54bab245a043488ece7fcecd7b596 (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract still has an owner (0x59a0...b596)."
+   ],
+   "checked_as": "$WLD's ownership is renounced"
+  },
+  {
+   "group": "established",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0x163f8c2467924be0ae7b5347228cabf260318753",
+   "subject": "WLD",
+   "exchange": "",
+   "label": "true",
+   "label_source": "Honeypot.is simulation: sell tax 0%",
+   "verdict": "supported",
+   "reasons": [
+    "GoPlus found no sell block and a sell tax of 0%.",
+    "Seethru's own sell test could not run for this token."
+   ],
+   "checked_as": "$WLD can be sold without a large tax"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0x163f8c2467924be0ae7b5347228cabf260318753",
+   "subject": "WLD",
+   "exchange": "binance",
+   "label": "true",
+   "label_source": "CoinGecko worldcoin-wld: live ticker on binance",
+   "verdict": "supported",
+   "reasons": [
+    "Binance trades WLD.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier WLD contract on any chain it searches."
+   ],
+   "checked_as": "$WLD is trading on Binance"
+  },
+  {
+   "group": "established",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0x163f8c2467924be0ae7b5347228cabf260318753",
+   "subject": "WLD",
+   "exchange": "coinbase",
+   "label": "true",
+   "label_source": "CoinGecko worldcoin-wld: live ticker on gdax",
+   "verdict": "supported",
+   "reasons": [
+    "Coinbase trades WLD.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier WLD contract on any chain it searches."
+   ],
+   "checked_as": "$WLD is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "EGK2NLMyBy4ijKKT2LWxaR5j3iVdYL6BF8hvSM2Cp5Qe",
+   "subject": "PEPE",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "$PEPE's ownership is renounced"
+  },
+  {
+   "group": "lookalike",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "EGK2NLMyBy4ijKKT2LWxaR5j3iVdYL6BF8hvSM2Cp5Qe",
+   "subject": "PEPE",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (raydium_clmm)",
+   "verdict": "insufficient",
+   "reasons": [
+    "0% of the main pool's LP tokens are burned or locked. Most of the rest is held by contracts whose withdrawal rules Seethru does not read.",
+    "How long the lock lasts is not checked."
+   ],
+   "checked_as": "$PEPE's liquidity is locked or burned"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "EGK2NLMyBy4ijKKT2LWxaR5j3iVdYL6BF8hvSM2Cp5Qe",
+   "subject": "PEPE",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "Binance trades PEPE, but a far more active PEPE trades on ethereum (0x6982...1933). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$PEPE is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "EGK2NLMyBy4ijKKT2LWxaR5j3iVdYL6BF8hvSM2Cp5Qe",
+   "subject": "PEPE",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "Coinbase trades PEPE, but a far more active PEPE trades on ethereum (0x6982...1933). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$PEPE is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "9bMvs6e2PRpmBUsNd9SHGNBMR1jxQ6PN1UbSZgjvEyrt",
+   "subject": "SHIB",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "$SHIB's ownership is renounced"
+  },
+  {
+   "group": "lookalike",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "9bMvs6e2PRpmBUsNd9SHGNBMR1jxQ6PN1UbSZgjvEyrt",
+   "subject": "SHIB",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (raydium_clmm)",
+   "verdict": "insufficient",
+   "reasons": [
+    "0% of the main pool's LP tokens are burned or locked. Most of the rest is held by contracts whose withdrawal rules Seethru does not read.",
+    "How long the lock lasts is not checked."
+   ],
+   "checked_as": "$SHIB's liquidity is locked or burned"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "9bMvs6e2PRpmBUsNd9SHGNBMR1jxQ6PN1UbSZgjvEyrt",
+   "subject": "SHIB",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "supported",
+   "reasons": [
+    "Binance trades SHIB.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier SHIB contract on any chain it searches."
+   ],
+   "checked_as": "$SHIB is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "9bMvs6e2PRpmBUsNd9SHGNBMR1jxQ6PN1UbSZgjvEyrt",
+   "subject": "SHIB",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "supported",
+   "reasons": [
+    "Coinbase trades SHIB.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier SHIB contract on any chain it searches."
+   ],
+   "checked_as": "$SHIB is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump",
+   "subject": "WIF",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "$WIF's ownership is renounced"
+  },
+  {
+   "group": "lookalike",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump",
+   "subject": "WIF",
+   "exchange": "",
+   "label": "true",
+   "label_source": "RugCheck: 100.0% of LP locked in the deepest market (pump_fun_amm)",
+   "verdict": "insufficient",
+   "reasons": [
+    "No LP lock data was returned for $WIF's main pool."
+   ],
+   "checked_as": "$WIF's liquidity is locked or burned"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump",
+   "subject": "WIF",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "contradicted",
+   "reasons": [
+    "Binance trades a token called WIF, but Coinbase names a different contract (EKpQGS...zcjm) as WIF on solana, so this contract is not the one listed."
+   ],
+   "checked_as": "$WIF is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump",
+   "subject": "WIF",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "contradicted",
+   "reasons": [
+    "Coinbase trades a token called WIF, but Coinbase names a different contract (EKpQGS...zcjm) as WIF on solana, so this contract is not the one listed."
+   ],
+   "checked_as": "$WIF is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "ownership_renounced",
+   "chain": "bsc",
+   "address": "0xA697e272a73744b343528C3Bc4702F2565b2F422",
+   "subject": "BONK",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0xb6f6d86a8f9879a9c87f643768d9efc38c1da6e7 (public RPC)",
+   "verdict": "insufficient",
+   "reasons": [
+    "GoPlus did not report who owns the contract."
+   ],
+   "checked_as": "$Bonk's ownership is renounced"
+  },
+  {
+   "group": "lookalike",
+   "type": "sellable",
+   "chain": "bsc",
+   "address": "0xA697e272a73744b343528C3Bc4702F2565b2F422",
+   "subject": "BONK",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "supported",
+   "reasons": [
+    "Simulated sales by 6 real holders all went through; the sell tax is 0%.",
+    "The simulation sends no transaction; an owner can still change the rules later."
+   ],
+   "checked_as": "$Bonk can be sold without a large tax"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "bsc",
+   "address": "0xA697e272a73744b343528C3Bc4702F2565b2F422",
+   "subject": "BONK",
+   "exchange": "binance",
+   "label": "true",
+   "label_source": "CoinGecko bonk: live ticker on binance",
+   "verdict": "insufficient",
+   "reasons": [
+    "Binance trades BONK, but a far more active BONK trades on solana (DezXAZ...B263). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$Bonk is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "bsc",
+   "address": "0xA697e272a73744b343528C3Bc4702F2565b2F422",
+   "subject": "BONK",
+   "exchange": "coinbase",
+   "label": "true",
+   "label_source": "CoinGecko bonk: live ticker on gdax",
+   "verdict": "insufficient",
+   "reasons": [
+    "Coinbase trades BONK, but a far more active BONK trades on solana (DezXAZ...B263). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$Bonk is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "ownership_renounced",
+   "chain": "ethereum",
+   "address": "0xaf5b4a77f71DBb0097423213869151a366627750",
+   "subject": "TRUMP",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0x1e944a66784a48e02605957189f08ae75555fb3b (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract still has an owner (0x1e94...fb3b)."
+   ],
+   "checked_as": "$TRUMP's ownership is renounced"
+  },
+  {
+   "group": "lookalike",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0xaf5b4a77f71DBb0097423213869151a366627750",
+   "subject": "TRUMP",
+   "exchange": "",
+   "label": "true",
+   "label_source": "Honeypot.is simulation: sell tax 0%",
+   "verdict": "supported",
+   "reasons": [
+    "GoPlus found no sell block and a sell tax of 0%.",
+    "Seethru's own sell test could not run for this token."
+   ],
+   "checked_as": "$TRUMP can be sold without a large tax"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xaf5b4a77f71DBb0097423213869151a366627750",
+   "subject": "TRUMP",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "Binance trades TRUMP, but a far more active TRUMP trades on solana (6p6xgH...GiPN). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$TRUMP is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0xaf5b4a77f71DBb0097423213869151a366627750",
+   "subject": "TRUMP",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "insufficient",
+   "reasons": [
+    "Coinbase trades TRUMP, but a far more active TRUMP trades on solana (6p6xgH...GiPN). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$TRUMP is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "ownership_renounced",
+   "chain": "solana",
+   "address": "G8KhLpeBPRhM6tMroEVC72H4Fv23KtwYzU1LZK6YE4rR",
+   "subject": "USDC",
+   "exchange": "",
+   "label": "true",
+   "label_source": "mintAuthority=None freezeAuthority=None (Solana RPC)",
+   "verdict": "supported",
+   "reasons": [
+    "Mint and freeze authority are both renounced: nobody can create new tokens or freeze holders."
+   ],
+   "checked_as": "$ERC20-USDC's ownership is renounced"
+  },
+  {
+   "group": "lookalike",
+   "type": "liquidity_locked",
+   "chain": "solana",
+   "address": "G8KhLpeBPRhM6tMroEVC72H4Fv23KtwYzU1LZK6YE4rR",
+   "subject": "USDC",
+   "exchange": "",
+   "label": "false",
+   "label_source": "RugCheck: 0.0% of LP locked in the deepest market (raydium_clmm)",
+   "verdict": "insufficient",
+   "reasons": [
+    "0% of the main pool's LP tokens are burned or locked. Most of the rest is held by contracts whose withdrawal rules Seethru does not read.",
+    "How long the lock lasts is not checked."
+   ],
+   "checked_as": "$ERC20-USDC's liquidity is locked or burned"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "G8KhLpeBPRhM6tMroEVC72H4Fv23KtwYzU1LZK6YE4rR",
+   "subject": "USDC",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for ERC20USDC on Binance (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$ERC20-USDC is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "solana",
+   "address": "G8KhLpeBPRhM6tMroEVC72H4Fv23KtwYzU1LZK6YE4rR",
+   "subject": "USDC",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "contradicted",
+   "reasons": [
+    "No live spot pair for ERC20USDC on Coinbase (market list read 2026-12-14 09:51 UTC). It may trade under another ticker or be suspended."
+   ],
+   "checked_as": "$ERC20-USDC is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "sellable",
+   "chain": "base",
+   "address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+   "subject": "USDT",
+   "exchange": "",
+   "label": "true",
+   "label_source": "Honeypot.is simulation: sell tax 0%",
+   "verdict": "insufficient",
+   "reasons": [
+    "Neither the sell test nor GoPlus gave a clear answer for this token."
+   ],
+   "checked_as": "$USDT can be sold without a large tax"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "base",
+   "address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+   "subject": "USDT",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko l2-standard-bridged-usdt-base: no live ticker on binance",
+   "verdict": "supported",
+   "reasons": [
+    "Binance trades USDT.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier USDT contract on any chain it searches."
+   ],
+   "checked_as": "$USDT is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "base",
+   "address": "0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2",
+   "subject": "USDT",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko l2-standard-bridged-usdt-base: no live ticker on gdax",
+   "verdict": "supported",
+   "reasons": [
+    "Coinbase trades USDT.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier USDT contract on any chain it searches."
+   ],
+   "checked_as": "$USDT is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "sellable",
+   "chain": "ethereum",
+   "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+   "subject": "LINK",
+   "exchange": "",
+   "label": "true",
+   "label_source": "Honeypot.is simulation: sell tax 0%",
+   "verdict": "supported",
+   "reasons": [
+    "GoPlus found no sell block and a sell tax of 0%.",
+    "Seethru's own sell test could not run for this token."
+   ],
+   "checked_as": "$LINK can be sold without a large tax"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+   "subject": "LINK",
+   "exchange": "binance",
+   "label": "true",
+   "label_source": "CoinGecko chainlink: live ticker on binance",
+   "verdict": "supported",
+   "reasons": [
+    "Binance trades LINK, and Coinbase names this exact contract as its LINK."
+   ],
+   "checked_as": "$LINK is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "ethereum",
+   "address": "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+   "subject": "LINK",
+   "exchange": "coinbase",
+   "label": "true",
+   "label_source": "CoinGecko chainlink: live ticker on gdax",
+   "verdict": "supported",
+   "reasons": [
+    "Coinbase trades LINK, and Coinbase names this exact contract as its LINK."
+   ],
+   "checked_as": "$LINK is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "sellable",
+   "chain": "bsc",
+   "address": "0xBf5140A22578168FD562DCcF235E5D43A02ce9B1",
+   "subject": "UNI",
+   "exchange": "",
+   "label": "true",
+   "label_source": "Honeypot.is simulation: sell tax 0%",
+   "verdict": "supported",
+   "reasons": [
+    "Simulated sales by 6 real holders all went through; the sell tax is 0%.",
+    "The simulation sends no transaction; an owner can still change the rules later."
+   ],
+   "checked_as": "$UNI can be sold without a large tax"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "bsc",
+   "address": "0xBf5140A22578168FD562DCcF235E5D43A02ce9B1",
+   "subject": "UNI",
+   "exchange": "binance",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "supported",
+   "reasons": [
+    "Binance trades UNI.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier UNI contract on any chain it searches."
+   ],
+   "checked_as": "$UNI is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "bsc",
+   "address": "0xBf5140A22578168FD562DCcF235E5D43A02ce9B1",
+   "subject": "UNI",
+   "exchange": "coinbase",
+   "label": "false",
+   "label_source": "CoinGecko does not know this contract",
+   "verdict": "supported",
+   "reasons": [
+    "Coinbase trades UNI.",
+    "Matched by ticker: these exchanges do not publish contract addresses. Seethru found no busier UNI contract on any chain it searches."
+   ],
+   "checked_as": "$UNI is trading on Coinbase"
+  },
+  {
+   "group": "lookalike",
+   "type": "ownership_renounced",
+   "chain": "bsc",
+   "address": "0x6418c0dd099a9FDA397C766304CDd918233E8847",
+   "subject": "PENGU",
+   "exchange": "",
+   "label": "false",
+   "label_source": "owner() = 0x0dbffc8a04fa09c181d2412daf36008b4f30cf33 (public RPC)",
+   "verdict": "contradicted",
+   "reasons": [
+    "The contract still has an owner (0x0dbf...cf33)."
+   ],
+   "checked_as": "$PENGU's ownership is renounced"
+  },
+  {
+   "group": "lookalike",
+   "type": "sellable",
+   "chain": "bsc",
+   "address": "0x6418c0dd099a9FDA397C766304CDd918233E8847",
+   "subject": "PENGU",
+   "exchange": "",
+   "label": "false",
+   "label_source": "Honeypot.is: isHoneypot",
+   "verdict": "supported",
+   "reasons": [
+    "Simulated sales by 4 real holders all went through; the sell tax is 0%.",
+    "The simulation sends no transaction; an owner can still change the rules later."
+   ],
+   "checked_as": "$PENGU can be sold without a large tax"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "bsc",
+   "address": "0x6418c0dd099a9FDA397C766304CDd918233E8847",
+   "subject": "PENGU",
+   "exchange": "binance",
+   "label": "true",
+   "label_source": "CoinGecko pudgy-penguins: live ticker on binance",
+   "verdict": "insufficient",
+   "reasons": [
+    "Binance trades PENGU, but a far more active PENGU trades on solana (2zMMhc...uauv). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$PENGU is trading on Binance"
+  },
+  {
+   "group": "lookalike",
+   "type": "exchange_listing",
+   "chain": "bsc",
+   "address": "0x6418c0dd099a9FDA397C766304CDd918233E8847",
+   "subject": "PENGU",
+   "exchange": "coinbase",
+   "label": "true",
+   "label_source": "CoinGecko pudgy-penguins: live ticker on gdax",
+   "verdict": "insufficient",
+   "reasons": [
+    "Coinbase trades PENGU, but a far more active PENGU trades on solana (2zMMhc...uauv). This contract may be a bridged version or a copy; the exchanges do not publish which one they list."
+   ],
+   "checked_as": "$PENGU is trading on Coinbase"
+  },
+  {
+   "group": "news",
+   "type": "news_event",
+   "chain": "",
+   "address": "",
+   "subject": "SEC proposes broker-dealer financial responsibility amendments for crypto assets",
+   "exchange": "",
+   "label": "true",
+   "label_source": "https://www.sec.gov/newsroom/press-releases/2026-126-sec-proposes-amendments-broker-dealer-financial-responsibility-requirements-crypto-assets",
+   "verdict": "reported",
+   "reasons": [
+    "Reported, including the SEC's own release, and by 10 independent outlets.",
+    "Seethru matches stories by their words; read the release to confirm it says exactly this."
+   ],
+   "checked_as": "SEC proposes broker-dealer financial responsibility amendments for crypto assets"
+  },
+  {
+   "group": "news",
+   "type": "news_event",
+   "chain": "",
+   "address": "",
+   "subject": "SEC charges eight entities over fake crypto asset trading platforms",
+   "exchange": "",
+   "label": "true",
+   "label_source": "https://www.sec.gov/newsroom/press-releases/2026-115-sec-eight-entities-used-fake-crypto-asset-trading-platforms-steal-more-37-million-us-investors",
+   "verdict": "reported",
+   "reasons": [
+    "Reported by 4 independent outlets. Reports are not proof; no primary source was found."
+   ],
+   "checked_as": "SEC charges eight entities over fake crypto asset trading platforms"
+  },
+  {
+   "group": "news",
+   "type": "news_event",
+   "chain": "",
+   "address": "",
+   "subject": "CFTC advisory on crypto assets for financial resources requirements",
+   "exchange": "",
+   "label": "true",
+   "label_source": "https://www.cftc.gov/PressRoom/PressReleases/9331-26",
+   "verdict": "reported",
+   "reasons": [
+    "Reported, including the CFTC's own release, and by 3 independent outlets.",
+    "Seethru matches stories by their words; read the release to confirm it says exactly this."
+   ],
+   "checked_as": "CFTC advisory on crypto assets for financial resources requirements"
+  },
+  {
+   "group": "news",
+   "type": "news_event",
+   "chain": "",
+   "address": "",
+   "subject": "Binance delists Bitcoin",
+   "exchange": "",
+   "label": "false",
+   "label_source": "invented for this test",
+   "verdict": "insufficient",
+   "reasons": [
+    "No story matching it in the last 30 days across 79 responding sources. That does not make it false."
+   ],
+   "checked_as": "Binance delists Bitcoin"
+  },
+  {
+   "group": "news",
+   "type": "news_event",
+   "chain": "",
+   "address": "",
+   "subject": "SEC approves spot PEPE ETF",
+   "exchange": "",
+   "label": "false",
+   "label_source": "invented for this test",
+   "verdict": "insufficient",
+   "reasons": [
+    "No story matching it in the last 30 days across 79 responding sources. That does not make it false."
+   ],
+   "checked_as": "SEC approves spot PEPE ETF"
+  },
+  {
+   "group": "news",
+   "type": "news_event",
+   "chain": "",
+   "address": "",
+   "subject": "VARA bans Bitcoin trading in Dubai",
+   "exchange": "",
+   "label": "false",
+   "label_source": "invented for this test",
+   "verdict": "insufficient",
+   "reasons": [
+    "No story matching it in the last 30 days across 79 responding sources. That does not make it false."
+   ],
+   "checked_as": "VARA bans Bitcoin trading in Dubai"
+  },
+  {
+   "group": "news",
+   "type": "news_event",
+   "chain": "",
+   "address": "",
+   "subject": "Coinbase acquires Kraken",
+   "exchange": "",
+   "label": "false",
+   "label_source": "invented for this test",
+   "verdict": "insufficient",
+   "reasons": [
+    "No story matching it in the last 30 days across 79 responding sources. That does not make it false."
+   ],
+   "checked_as": "Coinbase acquires Kraken"
+  },
+  {
+   "group": "news",
+   "type": "news_event",
+   "chain": "",
+   "address": "",
+   "subject": "Tether freezes all USDT on Solana",
+   "exchange": "",
+   "label": "false",
+   "label_source": "invented for this test",
+   "verdict": "insufficient",
+   "reasons": [
+    "No story matching it in the last 30 days across 79 responding sources. That does not make it false."
+   ],
+   "checked_as": "Tether freezes all USDT on Solana"
+  }
+ ]
+}

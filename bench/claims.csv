@@ -1,0 +1,387 @@
+group,type,chain,address,subject,exchange,label,label_source
+scam,sellable,ethereum,0x71b7ecd719612fb89717c588683814b86bc27637,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,sellable,ethereum,0x33e0973883df118acd32dc6d9b94d7968acae109,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,sellable,ethereum,0xf667c465e54e24a92e986625c3e0f87418e68d47,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0xf667c465e54e24a92e986625c3e0f87418e68d47,Transaction Limitation,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0xf667c465e54e24a92e986625c3e0f87418e68d47,Transaction Limitation,coinbase,false,CoinGecko does not know this contract
+scam,sellable,ethereum,0xf246122b1e742b9aa599a100a6c032d1a25ea624,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0xd518db222f37f9109db8e86e2789186c7e340f12,Transaction Limitation,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0xd518db222f37f9109db8e86e2789186c7e340f12,Transaction Limitation,coinbase,false,CoinGecko does not know this contract
+scam,sellable,ethereum,0xe657877c09f6780ead2d9199ad07a81e13682779,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,sellable,ethereum,0x6882f1cd5efd09713387fded3c73d3d5511dc739,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,ownership_renounced,ethereum,0xdc7b1007e9093edbb58491e264fdc5aed2919560,Transaction Limitation,,false,owner() = 0x2225befb1533730e38444870a12554c2a77b50d9 (public RPC)
+scam,exchange_listing,ethereum,0xdc7b1007e9093edbb58491e264fdc5aed2919560,Transaction Limitation,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0xdc7b1007e9093edbb58491e264fdc5aed2919560,Transaction Limitation,coinbase,false,CoinGecko does not know this contract
+scam,sellable,ethereum,0x4bb58e2cf39a207d55dce2d831894df0ff230a47,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e,Transaction Limitation,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0xb93430ce38ac4a6bb47fb1fc085ea669353fd89e,Transaction Limitation,coinbase,false,CoinGecko does not know this contract
+scam,sellable,ethereum,0x8b471803a85c6ca0030dc598ab9c55d259613ec4,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,sellable,ethereum,0x23a29db31d0b1e176789043a21313590ce43a784,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,ownership_renounced,ethereum,0x97c041ac152d7ccb4d21cb2ee87e504ddd148c34,Transaction Limitation,,false,owner() = 0x438225bbc7f05e3dddc6f7a38066be449f544a73 (public RPC)
+scam,exchange_listing,ethereum,0x97c041ac152d7ccb4d21cb2ee87e504ddd148c34,Transaction Limitation,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0x97c041ac152d7ccb4d21cb2ee87e504ddd148c34,Transaction Limitation,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,ethereum,0x4689a4e169eb39cc9078c0940e21ff1aa8a39b9c,Transaction Limitation,,false,owner() = 0xb2d52fe78541d8c926f80719c7d53b3efdafb7fd (public RPC)
+scam,sellable,ethereum,0x4689a4e169eb39cc9078c0940e21ff1aa8a39b9c,Transaction Limitation,,true,Honeypot.is simulation: sell tax 0%
+scam,sellable,ethereum,0x62f24bbc4a8abfbac46302e61419abe6a6a2884b,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0x4a73d9fe078fa67601047f88c3e6c270602e5709,Transaction Limitation,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0x4a73d9fe078fa67601047f88c3e6c270602e5709,Transaction Limitation,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,ethereum,0xd9b201d337cb0c8c17dce8e51a27d90266a357c3,Transaction Limitation,,false,owner() = 0x93e7cb109bb3121906efea06176da12183d76291 (public RPC)
+scam,sellable,ethereum,0xd9b201d337cb0c8c17dce8e51a27d90266a357c3,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,sellable,ethereum,0x967921cf90c5536fa8f528ce17201a5cbb346b23,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,ownership_renounced,ethereum,0x444fd826977d02a509c28d3cdfab853ac196199f,Transaction Limitation,,false,owner() = 0x62e1922e4322f3026f5b47de1f9fe18082106b4e (public RPC)
+scam,sellable,ethereum,0x444fd826977d02a509c28d3cdfab853ac196199f,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0x444fd826977d02a509c28d3cdfab853ac196199f,Transaction Limitation,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0x444fd826977d02a509c28d3cdfab853ac196199f,Transaction Limitation,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,ethereum,0xd774e680bf391cfc75ba6d247e85c22e788b3d0d,Transaction Limitation,,true,owner() = 0x0000000000000000000000000000000000000000 (public RPC)
+scam,sellable,ethereum,0xd774e680bf391cfc75ba6d247e85c22e788b3d0d,Transaction Limitation,,false,Honeypot.is: isHoneypot
+scam,ownership_renounced,ethereum,0xafaefa2a7c7aab9f8b047268500035514487ef0a,Destroy Token,,false,owner() = 0xa8961bf80a4a8cb9df61bd211dc78df8ff48e528 (public RPC)
+scam,ownership_renounced,ethereum,0x4876c5892d975780405f1b73802221b2850feb8e,Combination,,false,owner() = 0xee8f6c2259fa993b6809a74b82da9c9fb4a4ac48 (public RPC)
+scam,sellable,ethereum,0x4876c5892d975780405f1b73802221b2850feb8e,Combination,,true,Honeypot.is simulation: sell tax 0%
+scam,exchange_listing,ethereum,0x4876c5892d975780405f1b73802221b2850feb8e,Combination,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0x4876c5892d975780405f1b73802221b2850feb8e,Combination,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,ethereum,0xd0d932c9f78583d297e487a7965223d0fe1008c8,Destroy Token,,false,owner() = 0xa0366cbf2d59ba8971546d7e6012250cda5cb84a (public RPC)
+scam,ownership_renounced,ethereum,0xe053cf2bc6dd5e3e773f23606846859eddfe4925,Fee,,false,owner() = 0xe231dd595f41bf6af34c182ac8b7c88d35b9bfe7 (public RPC)
+scam,sellable,ethereum,0xe053cf2bc6dd5e3e773f23606846859eddfe4925,Fee,,false,Honeypot.is: isHoneypot
+scam,ownership_renounced,ethereum,0x9446630dd2a964f5b4c7bb75ceb1cd7f8287fd2e,Fee,,false,owner() = 0x725e4bbd508bed5b08a891bab8fb286131a5c99d (public RPC)
+scam,sellable,ethereum,0x9446630dd2a964f5b4c7bb75ceb1cd7f8287fd2e,Fee,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0x9446630dd2a964f5b4c7bb75ceb1cd7f8287fd2e,Fee,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0x9446630dd2a964f5b4c7bb75ceb1cd7f8287fd2e,Fee,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,bsc,0x2b3559c3DBdB294cbb71f2B30a693F4C6be6132d,Funds Manipulation,,false,owner() = 0xdf9e12f4cd92e2ea622586e7475565e5ccf129fb (public RPC)
+scam,sellable,bsc,0x2b3559c3DBdB294cbb71f2B30a693F4C6be6132d,Funds Manipulation,,true,Honeypot.is simulation: sell tax 2.99%
+scam,ownership_renounced,ethereum,0x574f84108a98c575794f75483d801d1d5dc861a5,Destroy Token,,false,owner() = 0x15117f8248c87b03af9a4b3f218381a9711238f0 (public RPC)
+scam,sellable,ethereum,0x574f84108a98c575794f75483d801d1d5dc861a5,Destroy Token,,true,Honeypot.is simulation: sell tax 0%
+scam,ownership_renounced,ethereum,0xce98d137fb73ca45b681ca0c256a3f346fd38c64,Fee,,false,owner() = 0xdc30aa3ec431ea8f23413810abf8a95f3ceda1cb (public RPC)
+scam,sellable,ethereum,0xce98d137fb73ca45b681ca0c256a3f346fd38c64,Fee,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0xce98d137fb73ca45b681ca0c256a3f346fd38c64,Fee,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0xce98d137fb73ca45b681ca0c256a3f346fd38c64,Fee,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,bsc,0x9639d76092b2ae074a7e2d13ac030b4b6a0313ff,External Call,,false,owner() = 0x5695ef5f2e997b2e142b38837132a6c3ddc463b7 (public RPC)
+scam,sellable,ethereum,0x0cb8d0b37c7487b11d57f1f33defa2b1d3cfccfe,Destroy Token,,true,Honeypot.is simulation: sell tax 0%
+scam,exchange_listing,ethereum,0x05c9b6764a153faf4262d3885a845af694775953,Combination,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0x05c9b6764a153faf4262d3885a845af694775953,Combination,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,ethereum,0x0e54bd9494f5bf00b1513874f9170e64e2b5c868,Fee,,false,owner() = 0x999916cacf560af99aadc384667ed8e72f710f69 (public RPC)
+scam,sellable,ethereum,0x0e54bd9494f5bf00b1513874f9170e64e2b5c868,Fee,,false,Honeypot.is: isHoneypot
+scam,ownership_renounced,bsc,0x18b4Dddb5F93F483d4236679481350f0Ead05EA5,Token Generation,,true,owner() = 0x0000000000000000000000000000000000000000 (public RPC)
+scam,sellable,bsc,0x18b4Dddb5F93F483d4236679481350f0Ead05EA5,Token Generation,,true,Honeypot.is simulation: sell tax 0%
+scam,ownership_renounced,ethereum,0x10923783734b12d0b56187f772cfd808dfd8c5ad,Fee,,false,owner() = 0x240ab7166c3675aaf5b180c7d9b571a7bb3126fb (public RPC)
+scam,sellable,ethereum,0x10923783734b12d0b56187f772cfd808dfd8c5ad,Fee,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0x10923783734b12d0b56187f772cfd808dfd8c5ad,Fee,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0x10923783734b12d0b56187f772cfd808dfd8c5ad,Fee,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,bsc,0xced59c3249f20ca36fba764bfdd9d94f471b3154,Token Generation,,false,owner() = 0x7f07696033ce0c292caf289882af0eca1e38e5ef (public RPC)
+scam,sellable,bsc,0xced59c3249f20ca36fba764bfdd9d94f471b3154,Token Generation,,true,Honeypot.is simulation: sell tax 0%
+scam,ownership_renounced,bsc,0x14ac066ac2CD24CBdE31f78659c11F13aB61E4e7,LP Drain,,false,owner() = 0x12296f35e7b58f47bb78c3fb4d1ba943c1270e85 (public RPC)
+scam,ownership_renounced,ethereum,0x70e753f8ebcfc7d004a485ec75ee767b969e9557,Fee,,false,owner() = 0x994490e7a24b6ae961eb3abd229cc6ebb3366998 (public RPC)
+scam,sellable,ethereum,0x70e753f8ebcfc7d004a485ec75ee767b969e9557,Fee,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0x70e753f8ebcfc7d004a485ec75ee767b969e9557,Fee,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0x70e753f8ebcfc7d004a485ec75ee767b969e9557,Fee,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,ethereum,0xaACdc87429Bacc2F99Ffe78AD498C60a6108c9B3,External Call,,true,owner() = 0x0000000000000000000000000000000000000000 (public RPC)
+scam,sellable,ethereum,0xaACdc87429Bacc2F99Ffe78AD498C60a6108c9B3,External Call,,true,Honeypot.is simulation: sell tax 4.78%
+scam,ownership_renounced,ethereum,0x3f41f6ff370a764f4dd3eee7b5b8ec76cfbb6b91,Fee,,false,owner() = 0x64f5d94447ad80a4a730f6987c33aedbc36b780f (public RPC)
+scam,sellable,ethereum,0x3f41f6ff370a764f4dd3eee7b5b8ec76cfbb6b91,Fee,,false,Honeypot.is: isHoneypot
+scam,exchange_listing,ethereum,0xcbeaec699431857fdb4d37addbbdc20e132d4903,Destroy Token,binance,false,CoinGecko does not know this contract
+scam,exchange_listing,ethereum,0xcbeaec699431857fdb4d37addbbdc20e132d4903,Destroy Token,coinbase,false,CoinGecko does not know this contract
+scam,ownership_renounced,ethereum,0x09fc992fd3a99826c691d0cd51a04b8168c4e3a6,Fee,,false,owner() = 0xb77a51699837c81eac8b6e174e8492d1bc1dc0e9 (public RPC)
+scam,sellable,ethereum,0x09fc992fd3a99826c691d0cd51a04b8168c4e3a6,Fee,,false,Honeypot.is: isHoneypot
+scam,sellable,ethereum,0xd4c435f5b09f855c3317c8524cb1f586e42795fa,Destroy Token,,true,Honeypot.is simulation: sell tax 0%
+drained,ownership_renounced,solana,E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs,pool fully removed within 3 days,,false,mintAuthority=9YUM2cbRRdLfKoA7BhvzVPY3HfZzmxCLrDcXE6TtJrbV freezeAuthority=9YUM2cbRRdLfKoA7BhvzVPY3HfZzmxCLrDcXE6TtJrbV (Solana RPC)
+drained,liquidity_locked,solana,E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs,pool fully removed within 3 days,,false,RugCheck: 0.0% of LP locked in the deepest market (meteoraDlmm)
+drained,exchange_listing,solana,E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs,pool fully removed within 3 days,binance,false,CoinGecko does not know this contract
+drained,exchange_listing,solana,E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs,pool fully removed within 3 days,coinbase,false,CoinGecko does not know this contract
+drained,ownership_renounced,solana,EALPaQ84HvxSQJeLcA62yLfL4EeVdSAgpaHVQt7VD7sX,pool fully removed within 3 days,,false,mintAuthority=DhMvVCpjHtghTMxHDjqDUbda9eABSrVLH5UNGDGXBXdu freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,EALPaQ84HvxSQJeLcA62yLfL4EeVdSAgpaHVQt7VD7sX,pool fully removed within 3 days,,false,RugCheck: 0.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,7VCTBTTy27dK6hi9xGVG3tmS99v9LyYGmnbCJBKnpump,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,7VCTBTTy27dK6hi9xGVG3tmS99v9LyYGmnbCJBKnpump,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (pump_fun)
+drained,exchange_listing,solana,4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu,pool fully removed within 3 days,binance,false,CoinGecko does not know this contract
+drained,exchange_listing,solana,4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu,pool fully removed within 3 days,coinbase,false,CoinGecko does not know this contract
+drained,ownership_renounced,solana,E77GiFNMWUjY6cr7YSDdn15SjUQjwH8Q11kR4fX8dQX1,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,E77GiFNMWUjY6cr7YSDdn15SjUQjwH8Q11kR4fX8dQX1,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,Bp1S7HAZ9iqRA7YxtKczRkccyFZR15D59SFzGqW5f7YQ,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,Bp1S7HAZ9iqRA7YxtKczRkccyFZR15D59SFzGqW5f7YQ,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe,pool fully removed within 3 days,,false,mintAuthority=2jzTDbvvDsLTvd8v38LDSfcF7HgqjWqYWPzS9u67WY2G freezeAuthority=2jzTDbvvDsLTvd8v38LDSfcF7HgqjWqYWPzS9u67WY2G (Solana RPC)
+drained,liquidity_locked,solana,DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe,pool fully removed within 3 days,,false,RugCheck: 0.0% of LP locked in the deepest market (meteoraDlmm)
+drained,exchange_listing,solana,DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe,pool fully removed within 3 days,binance,false,CoinGecko does not know this contract
+drained,exchange_listing,solana,DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe,pool fully removed within 3 days,coinbase,false,CoinGecko does not know this contract
+drained,ownership_renounced,solana,5yoznT9DMcjzmP5wSwkcyAq6VcGygeWyg26VX9NFR7fD,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,5yoznT9DMcjzmP5wSwkcyAq6VcGygeWyg26VX9NFR7fD,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,SX1xrvpaRA3Uwja3hUXVFNfFdhPfQEEPDcoSFJZ48hK,pool fully removed within 3 days,,false,mintAuthority=kiFnMqXkau1FqJLF1f3KpME2knsN9TvZE3m8PqCphmJ freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,SX1xrvpaRA3Uwja3hUXVFNfFdhPfQEEPDcoSFJZ48hK,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo,pool fully removed within 3 days,,false,mintAuthority=9YUM2cbRRdLfKoA7BhvzVPY3HfZzmxCLrDcXE6TtJrbV freezeAuthority=9YUM2cbRRdLfKoA7BhvzVPY3HfZzmxCLrDcXE6TtJrbV (Solana RPC)
+drained,liquidity_locked,solana,7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo,pool fully removed within 3 days,,false,RugCheck: 0.0% of LP locked in the deepest market (meteoraDlmm)
+drained,exchange_listing,solana,7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo,pool fully removed within 3 days,binance,false,CoinGecko does not know this contract
+drained,exchange_listing,solana,7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo,pool fully removed within 3 days,coinbase,false,CoinGecko does not know this contract
+drained,ownership_renounced,solana,HJky1RTQk94paUXiw4iVkavkRNBvjSxhbQD62he91aa9,pool fully removed within 3 days,,false,mintAuthority=Gm1XQ37WvwhKroD9beEQSzgm7yiXyeatX5eeQLwE3h71 freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,HJky1RTQk94paUXiw4iVkavkRNBvjSxhbQD62he91aa9,pool fully removed within 3 days,,false,RugCheck: 0.3% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,D2kVpU44McxeS848Nopzx8SbgCcfPHYUxBoeaWWePfye,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,D2kVpU44McxeS848Nopzx8SbgCcfPHYUxBoeaWWePfye,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,57Ec5E7tUzE8JvuTC7tUXdZCg9cWU8NJR4vAvRSToFFx,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,57Ec5E7tUzE8JvuTC7tUXdZCg9cWU8NJR4vAvRSToFFx,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,exchange_listing,solana,57Ec5E7tUzE8JvuTC7tUXdZCg9cWU8NJR4vAvRSToFFx,pool fully removed within 3 days,binance,false,CoinGecko does not know this contract
+drained,exchange_listing,solana,57Ec5E7tUzE8JvuTC7tUXdZCg9cWU8NJR4vAvRSToFFx,pool fully removed within 3 days,coinbase,false,CoinGecko does not know this contract
+drained,ownership_renounced,solana,LM2Rs7DJfpqis4AuFp7ntkBxtY7ktHtLd2cYCmFPQLU,pool fully removed within 3 days,,false,mintAuthority=6VgXQr38Vsi2DE3YkMHWhUXRjNHTrVwWiCmW77Zm6GGX freezeAuthority=6VgXQr38Vsi2DE3YkMHWhUXRjNHTrVwWiCmW77Zm6GGX (Solana RPC)
+drained,liquidity_locked,solana,LM2Rs7DJfpqis4AuFp7ntkBxtY7ktHtLd2cYCmFPQLU,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,CEGoqc2cznCnCBzhqwSXKnwP3g3ygfnfDnopHzzJiwY3,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,CEGoqc2cznCnCBzhqwSXKnwP3g3ygfnfDnopHzzJiwY3,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,FQ32Asn6CkLj3uNdz6ie4NGDPj176YyuoQKj29xPpump,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,FQ32Asn6CkLj3uNdz6ie4NGDPj176YyuoQKj29xPpump,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,exchange_listing,solana,FQ32Asn6CkLj3uNdz6ie4NGDPj176YyuoQKj29xPpump,pool fully removed within 3 days,binance,false,CoinGecko does not know this contract
+drained,exchange_listing,solana,FQ32Asn6CkLj3uNdz6ie4NGDPj176YyuoQKj29xPpump,pool fully removed within 3 days,coinbase,false,CoinGecko does not know this contract
+drained,ownership_renounced,solana,DPCLd3o919WUHUCKegUstVk3hgmtUMZWRP7u1ymDxjzV,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,DPCLd3o919WUHUCKegUstVk3hgmtUMZWRP7u1ymDxjzV,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,5csrsap3ZXUP3kpti8cAPSvZ3EnJDpBDVY3ByVdD4xQ9,pool fully removed within 3 days,,false,mintAuthority=CjeSpF9L1djsxu1T4jC7WuMvFYw3Wo4DzcU77cdn9RiK freezeAuthority=CjeSpF9L1djsxu1T4jC7WuMvFYw3Wo4DzcU77cdn9RiK (Solana RPC)
+drained,liquidity_locked,solana,5csrsap3ZXUP3kpti8cAPSvZ3EnJDpBDVY3ByVdD4xQ9,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,ownership_renounced,solana,g3fRmFuw37jnWwZsBeVLP8mCrTrg27YPCMuFQ5cnrs2,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,g3fRmFuw37jnWwZsBeVLP8mCrTrg27YPCMuFQ5cnrs2,pool fully removed within 3 days,,true,RugCheck: 100.0% of LP locked in the deepest market (raydium)
+drained,exchange_listing,solana,g3fRmFuw37jnWwZsBeVLP8mCrTrg27YPCMuFQ5cnrs2,pool fully removed within 3 days,binance,false,CoinGecko does not know this contract
+drained,exchange_listing,solana,g3fRmFuw37jnWwZsBeVLP8mCrTrg27YPCMuFQ5cnrs2,pool fully removed within 3 days,coinbase,false,CoinGecko does not know this contract
+drained,ownership_renounced,solana,7Bgnc2qnzzpGvm7NwQSRJ6KT69t3YsBXK6uMVVEV3CPx,pool fully removed within 3 days,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+drained,liquidity_locked,solana,7Bgnc2qnzzpGvm7NwQSRJ6KT69t3YsBXK6uMVVEV3CPx,pool fully removed within 3 days,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,ownership_renounced,ethereum,0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206,NEXO,,false,owner() = 0x57793e249825492212de2aa4306379017301e1da (public RPC)
+established,sellable,ethereum,0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206,NEXO,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206,NEXO,binance,true,CoinGecko nexo: live ticker on binance
+established,exchange_listing,ethereum,0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206,NEXO,coinbase,false,CoinGecko nexo: no live ticker on gdax
+established,ownership_renounced,ethereum,0xb8c77482e45f1f44de1745f52c74426c631bdd52,BNB,,false,owner() = 0x00c5e04176d95a286fcce0e68c683ca0bfec8454 (public RPC)
+established,sellable,ethereum,0xb8c77482e45f1f44de1745f52c74426c631bdd52,BNB,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xb8c77482e45f1f44de1745f52c74426c631bdd52,BNB,binance,true,CoinGecko binancecoin: live ticker on binance
+established,exchange_listing,ethereum,0xb8c77482e45f1f44de1745f52c74426c631bdd52,BNB,coinbase,true,CoinGecko binancecoin: live ticker on gdax
+established,ownership_renounced,solana,GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm,AUTO,,false,mintAuthority=f8WN35KHUPFRRhTJgFn8PsHRJdus3RREewqcujkTsrA freezeAuthority=GWceuiUgB8aXgFetRkUg9hpYe2aadhqUeSaXHsRLBWp8 (Solana RPC)
+established,liquidity_locked,solana,GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm,AUTO,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,exchange_listing,solana,GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm,AUTO,binance,false,CoinGecko hastra-auto: no live ticker on binance
+established,exchange_listing,solana,GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm,AUTO,coinbase,false,CoinGecko hastra-auto: no live ticker on gdax
+established,ownership_renounced,ethereum,0xe66747a101bff2dba3697199dcce5b743b454759,GT,,false,owner() = 0x5a0c161cdd3d3e2a82f3ace2d38a4646c32f96dd (public RPC)
+established,sellable,ethereum,0xe66747a101bff2dba3697199dcce5b743b454759,GT,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xe66747a101bff2dba3697199dcce5b743b454759,GT,binance,false,CoinGecko gatechain-token: no live ticker on binance
+established,exchange_listing,ethereum,0xe66747a101bff2dba3697199dcce5b743b454759,GT,coinbase,false,CoinGecko gatechain-token: no live ticker on gdax
+established,ownership_renounced,solana,DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5,DBR,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+established,liquidity_locked,solana,DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5,DBR,,false,RugCheck: 0.0% of LP locked in the deepest market (meteora)
+established,exchange_listing,solana,DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5,DBR,binance,false,CoinGecko debridge: no live ticker on binance
+established,exchange_listing,solana,DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5,DBR,coinbase,true,CoinGecko debridge: live ticker on gdax
+established,ownership_renounced,bsc,0x4b0f1812e5df2a09796481ff14017e6005508003,TWT,,false,owner() = 0xb2df0829ff3e1f0d9ecfb2b4784c00bb09f3d1cd (public RPC)
+established,sellable,bsc,0x4b0f1812e5df2a09796481ff14017e6005508003,TWT,,false,Honeypot.is: isHoneypot
+established,exchange_listing,bsc,0x4b0f1812e5df2a09796481ff14017e6005508003,TWT,binance,true,CoinGecko trust-wallet-token: live ticker on binance
+established,exchange_listing,bsc,0x4b0f1812e5df2a09796481ff14017e6005508003,TWT,coinbase,false,CoinGecko trust-wallet-token: no live ticker on gdax
+established,ownership_renounced,ethereum,0x119dd7daff816f29d7ee47596ae5e4bdc4299165,NOPAL,,false,owner() = 0x34e8bb9e0fa50d63bfca1d8e83ddba0d9fd5c062 (public RPC)
+established,exchange_listing,ethereum,0x119dd7daff816f29d7ee47596ae5e4bdc4299165,NOPAL,binance,false,CoinGecko nest-blackopal-liquidstone-ii-vault: no live ticker on binance
+established,exchange_listing,ethereum,0x119dd7daff816f29d7ee47596ae5e4bdc4299165,NOPAL,coinbase,false,CoinGecko nest-blackopal-liquidstone-ii-vault: no live ticker on gdax
+established,ownership_renounced,solana,72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu,USDGO,,false,mintAuthority=C2QJ4HKLWzWRNprAmKoyd6YqXouVHFZuLKujdqtF4ZDt freezeAuthority=FiV6goxf5fYfw9y7XwuG8bVAG6bqTb1sR1rrLomjkXa3 (Solana RPC)
+established,exchange_listing,solana,72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu,USDGO,binance,false,CoinGecko usdgo: no live ticker on binance
+established,exchange_listing,solana,72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu,USDGO,coinbase,false,CoinGecko usdgo: no live ticker on gdax
+established,sellable,ethereum,0x98a878b1cd98131b271883b390f68d2c90674665,APXUSD,,false,Honeypot.is: isHoneypot
+established,exchange_listing,ethereum,0x98a878b1cd98131b271883b390f68d2c90674665,APXUSD,binance,false,CoinGecko apxusd: no live ticker on binance
+established,exchange_listing,ethereum,0x98a878b1cd98131b271883b390f68d2c90674665,APXUSD,coinbase,false,CoinGecko apxusd: no live ticker on gdax
+established,ownership_renounced,ethereum,0x163f8c2467924be0ae7b5347228cabf260318753,WLD,,false,owner() = 0x59a0f98345f54bab245a043488ece7fcecd7b596 (public RPC)
+established,sellable,ethereum,0x163f8c2467924be0ae7b5347228cabf260318753,WLD,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x163f8c2467924be0ae7b5347228cabf260318753,WLD,binance,true,CoinGecko worldcoin-wld: live ticker on binance
+established,exchange_listing,ethereum,0x163f8c2467924be0ae7b5347228cabf260318753,WLD,coinbase,true,CoinGecko worldcoin-wld: live ticker on gdax
+established,ownership_renounced,ethereum,0x07041776f5007aca2a54844f50503a18a72a8b68,USAT,,false,owner() = 0x62b3a0f6ffc5efd7692053a9040fe44f9ac8c5cb (public RPC)
+established,sellable,ethereum,0x07041776f5007aca2a54844f50503a18a72a8b68,USAT,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x07041776f5007aca2a54844f50503a18a72a8b68,USAT,binance,false,CoinGecko usa: no live ticker on binance
+established,exchange_listing,ethereum,0x07041776f5007aca2a54844f50503a18a72a8b68,USAT,coinbase,false,CoinGecko usa: no live ticker on gdax
+established,ownership_renounced,solana,CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp,CARDS,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+established,liquidity_locked,solana,CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp,CARDS,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,exchange_listing,solana,CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp,CARDS,binance,false,CoinGecko collector-crypt: no live ticker on binance
+established,exchange_listing,solana,CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp,CARDS,coinbase,true,CoinGecko collector-crypt: live ticker on gdax
+established,ownership_renounced,solana,XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1,CRCLX,,false,mintAuthority=7pt9tkctJPK7PPNQJ77GKg8ZffSF6QxoMiCFYHxrtaCj freezeAuthority=JDq14BWvqCRFNu1krb12bcRpbGtJZ1FLEakMw6FdxJNs (Solana RPC)
+established,liquidity_locked,solana,XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1,CRCLX,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,exchange_listing,solana,XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1,CRCLX,binance,false,CoinGecko circle-xstock: no live ticker on binance
+established,exchange_listing,solana,XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1,CRCLX,coinbase,false,CoinGecko circle-xstock: no live ticker on gdax
+established,ownership_renounced,solana,2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv,PENGU,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+established,liquidity_locked,solana,2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv,PENGU,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,exchange_listing,solana,2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv,PENGU,binance,true,CoinGecko pudgy-penguins: live ticker on binance
+established,exchange_listing,solana,2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv,PENGU,coinbase,true,CoinGecko pudgy-penguins: live ticker on gdax
+established,sellable,ethereum,0xc669928185dbce49d2230cc9b0979be6dc797957,BTT,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xc669928185dbce49d2230cc9b0979be6dc797957,BTT,binance,true,CoinGecko bittorrent: live ticker on binance
+established,exchange_listing,ethereum,0xc669928185dbce49d2230cc9b0979be6dc797957,BTT,coinbase,false,CoinGecko bittorrent: no live ticker on gdax
+established,ownership_renounced,bsc,0xfe930c2d63aed9b82fc4dbc801920dd2c1a3224f,NIGHT,,false,owner() = 0x39af91cba3aed00e9b356ecc3675c7ef309017dd (public RPC)
+established,sellable,bsc,0xfe930c2d63aed9b82fc4dbc801920dd2c1a3224f,NIGHT,,false,Honeypot.is: isHoneypot
+established,exchange_listing,bsc,0xfe930c2d63aed9b82fc4dbc801920dd2c1a3224f,NIGHT,binance,true,CoinGecko midnight-3: live ticker on binance
+established,exchange_listing,bsc,0xfe930c2d63aed9b82fc4dbc801920dd2c1a3224f,NIGHT,coinbase,false,CoinGecko midnight-3: no live ticker on gdax
+established,sellable,ethereum,0x5a98fcbea516cf06857215779fd812ca3bef1b32,LDO,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x5a98fcbea516cf06857215779fd812ca3bef1b32,LDO,binance,true,CoinGecko lido-dao: live ticker on binance
+established,exchange_listing,ethereum,0x5a98fcbea516cf06857215779fd812ca3bef1b32,LDO,coinbase,true,CoinGecko lido-dao: live ticker on gdax
+established,ownership_renounced,base,0x19cf86d38ae55d1dc08f50588f11b6acc297f977,ALFW,,false,owner() = 0x04ef348fdaf6a69b86779472b97347527b2e925c (public RPC)
+established,exchange_listing,base,0x19cf86d38ae55d1dc08f50588f11b6acc297f977,ALFW,binance,false,CoinGecko alpha-bulgaria-warrants: no live ticker on binance
+established,exchange_listing,base,0x19cf86d38ae55d1dc08f50588f11b6acc297f977,ALFW,coinbase,false,CoinGecko alpha-bulgaria-warrants: no live ticker on gdax
+established,ownership_renounced,ethereum,0x925206b8a707096ed26ae47c84747fe0bb734f59,WBT,,false,owner() = 0xd77d461d51d356569ee281795afd5eb62e2e8f0c (public RPC)
+established,sellable,ethereum,0x925206b8a707096ed26ae47c84747fe0bb734f59,WBT,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x925206b8a707096ed26ae47c84747fe0bb734f59,WBT,binance,false,CoinGecko whitebit: no live ticker on binance
+established,exchange_listing,ethereum,0x925206b8a707096ed26ae47c84747fe0bb734f59,WBT,coinbase,false,CoinGecko whitebit: no live ticker on gdax
+established,sellable,ethereum,0xca14007eff0db1f8135f4c25b34de49ab0d42766,STRK,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xca14007eff0db1f8135f4c25b34de49ab0d42766,STRK,binance,true,CoinGecko starknet: live ticker on binance
+established,exchange_listing,ethereum,0xca14007eff0db1f8135f4c25b34de49ab0d42766,STRK,coinbase,true,CoinGecko starknet: live ticker on gdax
+established,ownership_renounced,solana,6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG,USX,,false,mintAuthority=Ze3CQhTMi6KMU3nWZQUegA2JpeFd2eMx1Y2Gswqnto4 freezeAuthority=Ze3CQhTMi6KMU3nWZQUegA2JpeFd2eMx1Y2Gswqnto4 (Solana RPC)
+established,liquidity_locked,solana,6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG,USX,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,exchange_listing,solana,6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG,USX,binance,false,CoinGecko usx: no live ticker on binance
+established,exchange_listing,solana,6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG,USX,coinbase,false,CoinGecko usx: no live ticker on gdax
+established,sellable,ethereum,0xd533a949740bb3306d119cc777fa900ba034cd52,CRV,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xd533a949740bb3306d119cc777fa900ba034cd52,CRV,binance,true,CoinGecko curve-dao-token: live ticker on binance
+established,exchange_listing,ethereum,0xd533a949740bb3306d119cc777fa900ba034cd52,CRV,coinbase,true,CoinGecko curve-dao-token: live ticker on gdax
+established,sellable,ethereum,0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78,CHFAU,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78,CHFAU,binance,false,CoinGecko allunity-chf: no live ticker on binance
+established,exchange_listing,ethereum,0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78,CHFAU,coinbase,false,CoinGecko allunity-chf: no live ticker on gdax
+established,exchange_listing,ethereum,0x1b19c19393e2d034d8ff31ff34c81252fcbbee92,OUSG,binance,false,CoinGecko ousg: no live ticker on binance
+established,exchange_listing,ethereum,0x1b19c19393e2d034d8ff31ff34c81252fcbbee92,OUSG,coinbase,false,CoinGecko ousg: no live ticker on gdax
+established,ownership_renounced,solana,CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH,CASH,,false,mintAuthority=HJT2TXrhbWta2ax7V86vcnmX7ZmAVzua4v2yrGwchXB7 freezeAuthority=DtE4jDNfrKXmPs3ghBbdtZpP5CmYA5vaVDkZyZzgbr5f (Solana RPC)
+established,liquidity_locked,solana,CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH,CASH,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,exchange_listing,solana,CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH,CASH,binance,false,CoinGecko cash-4: no live ticker on binance
+established,exchange_listing,solana,CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH,CASH,coinbase,false,CoinGecko cash-4: no live ticker on gdax
+established,sellable,ethereum,0x853d955acef822db058eb8505911ed77f175b99e,FRAX,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x853d955acef822db058eb8505911ed77f175b99e,FRAX,binance,false,CoinGecko frax: no live ticker on binance
+established,exchange_listing,ethereum,0x853d955acef822db058eb8505911ed77f175b99e,FRAX,coinbase,false,CoinGecko frax: no live ticker on gdax
+established,sellable,ethereum,0x56ba8b58b7d1f6d384a1c4dd553f39ebc8741b8e,KAG,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x56ba8b58b7d1f6d384a1c4dd553f39ebc8741b8e,KAG,binance,false,CoinGecko kinesis-silver: no live ticker on binance
+established,exchange_listing,ethereum,0x56ba8b58b7d1f6d384a1c4dd553f39ebc8741b8e,KAG,coinbase,false,CoinGecko kinesis-silver: no live ticker on gdax
+established,exchange_listing,ethereum,0x1dd91a111606382b77a917633ed90feaf25e0f76,MGLO,binance,false,CoinGecko midas-fasanara-global-open: no live ticker on binance
+established,exchange_listing,ethereum,0x1dd91a111606382b77a917633ed90feaf25e0f76,MGLO,coinbase,false,CoinGecko midas-fasanara-global-open: no live ticker on gdax
+established,exchange_listing,ethereum,0xf939e0a03fb07f59a73314e73794be0e57ac1b4e,CRVUSD,binance,false,CoinGecko crvusd: no live ticker on binance
+established,exchange_listing,ethereum,0xf939e0a03fb07f59a73314e73794be0e57ac1b4e,CRVUSD,coinbase,false,CoinGecko crvusd: no live ticker on gdax
+established,ownership_renounced,ethereum,0xda5e1988097297dcdc1f90d4dfe7909e847cbef6,WLFI,,false,owner() = 0x5be9a4959308a0d0c7bc0870e319314d8d957dbb (public RPC)
+established,sellable,ethereum,0xda5e1988097297dcdc1f90d4dfe7909e847cbef6,WLFI,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xda5e1988097297dcdc1f90d4dfe7909e847cbef6,WLFI,binance,true,CoinGecko world-liberty-financial: live ticker on binance
+established,exchange_listing,ethereum,0xda5e1988097297dcdc1f90d4dfe7909e847cbef6,WLFI,coinbase,true,CoinGecko world-liberty-financial: live ticker on gdax
+established,ownership_renounced,bsc,0xaf48b7e315a52518cfbf7d96c455d9dfad94cb48,IOST,,false,owner() = 0x6ab479c813daa50914fc96c837e2f08a8203ab70 (public RPC)
+established,sellable,bsc,0xaf48b7e315a52518cfbf7d96c455d9dfad94cb48,IOST,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,bsc,0xaf48b7e315a52518cfbf7d96c455d9dfad94cb48,IOST,binance,true,CoinGecko iostoken: live ticker on binance
+established,exchange_listing,bsc,0xaf48b7e315a52518cfbf7d96c455d9dfad94cb48,IOST,coinbase,false,CoinGecko iostoken: no live ticker on gdax
+established,sellable,bsc,0xa3f020a5c92e15be13caf0ee5c95cf79585eecc9,ELF,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,bsc,0xa3f020a5c92e15be13caf0ee5c95cf79585eecc9,ELF,binance,false,CoinGecko aelf: no live ticker on binance
+established,exchange_listing,bsc,0xa3f020a5c92e15be13caf0ee5c95cf79585eecc9,ELF,coinbase,false,CoinGecko aelf: no live ticker on gdax
+established,exchange_listing,base,0x9470ef4e54520f0369ac850e239205bacf27008a,SN120,binance,false,CoinGecko affine: no live ticker on binance
+established,exchange_listing,base,0x9470ef4e54520f0369ac850e239205bacf27008a,SN120,coinbase,false,CoinGecko affine: no live ticker on gdax
+established,ownership_renounced,ethereum,0x1f573d6fb3f13d689ff844b4ce37794d79a7ff1c,BNT,,false,owner() = 0xa489c2b5b36835a327851ab917a80562b5afc244 (public RPC)
+established,sellable,ethereum,0x1f573d6fb3f13d689ff844b4ce37794d79a7ff1c,BNT,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x1f573d6fb3f13d689ff844b4ce37794d79a7ff1c,BNT,binance,true,CoinGecko bancor: live ticker on binance
+established,exchange_listing,ethereum,0x1f573d6fb3f13d689ff844b4ce37794d79a7ff1c,BNT,coinbase,true,CoinGecko bancor: live ticker on gdax
+established,ownership_renounced,ethereum,0xa27ec0006e59f245217ff08cd52a7e8b169e62d2,AZTEC,,false,owner() = 0x02fadf157d551aa6d761b2a2237d03af68e41ca6 (public RPC)
+established,sellable,ethereum,0xa27ec0006e59f245217ff08cd52a7e8b169e62d2,AZTEC,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xa27ec0006e59f245217ff08cd52a7e8b169e62d2,AZTEC,binance,false,CoinGecko aztec: no live ticker on binance
+established,exchange_listing,ethereum,0xa27ec0006e59f245217ff08cd52a7e8b169e62d2,AZTEC,coinbase,true,CoinGecko aztec: live ticker on gdax
+established,ownership_renounced,ethereum,0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f,SNX,,false,owner() = 0xeb3107117fead7de89cd14d463d340a2e6917769 (public RPC)
+established,sellable,ethereum,0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f,SNX,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f,SNX,binance,true,CoinGecko havven: live ticker on binance
+established,exchange_listing,ethereum,0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f,SNX,coinbase,true,CoinGecko havven: live ticker on gdax
+established,ownership_renounced,ethereum,0xa2085073878152ac3090ea13d1e41bd69e60dc99,ELG,,false,owner() = 0x982b8539ab34cdb932b31c7820bee7392e0a2b01 (public RPC)
+established,sellable,ethereum,0xa2085073878152ac3090ea13d1e41bd69e60dc99,ELG,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xa2085073878152ac3090ea13d1e41bd69e60dc99,ELG,binance,false,CoinGecko escoin-token: no live ticker on binance
+established,exchange_listing,ethereum,0xa2085073878152ac3090ea13d1e41bd69e60dc99,ELG,coinbase,false,CoinGecko escoin-token: no live ticker on gdax
+established,exchange_listing,polygon,0xe6a537a407488807f0bbeb0038b79004f19dddfb,BRLA,binance,false,CoinGecko brla-digital-brla: no live ticker on binance
+established,exchange_listing,polygon,0xe6a537a407488807f0bbeb0038b79004f19dddfb,BRLA,coinbase,false,CoinGecko brla-digital-brla: no live ticker on gdax
+established,sellable,ethereum,0x050362ab1072cb2ce74d74770e22a3203ad04ee5,MUON,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x050362ab1072cb2ce74d74770e22a3203ad04ee5,MUON,binance,false,CoinGecko micron-technology-ondo-tokenized-stock: no live ticker on binance
+established,exchange_listing,ethereum,0x050362ab1072cb2ce74d74770e22a3203ad04ee5,MUON,coinbase,false,CoinGecko micron-technology-ondo-tokenized-stock: no live ticker on gdax
+established,ownership_renounced,ethereum,0x8457ca5040ad67fdebbcc8edce889a335bc0fbfb,ALT,,false,owner() = 0x12a6bfb2f81267b847743c87767b3a45b897b1c0 (public RPC)
+established,sellable,ethereum,0x8457ca5040ad67fdebbcc8edce889a335bc0fbfb,ALT,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x8457ca5040ad67fdebbcc8edce889a335bc0fbfb,ALT,binance,true,CoinGecko altlayer: live ticker on binance
+established,exchange_listing,ethereum,0x8457ca5040ad67fdebbcc8edce889a335bc0fbfb,ALT,coinbase,true,CoinGecko altlayer: live ticker on gdax
+established,ownership_renounced,bsc,0x8b9ee39195ea99d6ddd68030f44131116bc218f6,PEAQ,,false,owner() = 0x3e3f35d49ff20262be309695c9c52ec14bdcf08b (public RPC)
+established,exchange_listing,bsc,0x8b9ee39195ea99d6ddd68030f44131116bc218f6,PEAQ,binance,false,CoinGecko peaq-2: no live ticker on binance
+established,exchange_listing,bsc,0x8b9ee39195ea99d6ddd68030f44131116bc218f6,PEAQ,coinbase,false,CoinGecko peaq-2: no live ticker on gdax
+established,exchange_listing,bsc,0x7fd94b91dc084ff75e63e373578c9312107eb64b,CRABAI,binance,false,CoinGecko claude-crab: no live ticker on binance
+established,exchange_listing,bsc,0x7fd94b91dc084ff75e63e373578c9312107eb64b,CRABAI,coinbase,false,CoinGecko claude-crab: no live ticker on gdax
+established,ownership_renounced,bsc,0x79270684b422f44af5f82c52eac7078eaca5f30f,JETT,,false,owner() = 0x7047384a905ebb0171c82c4ec4672bcf0c2d9a3a (public RPC)
+established,exchange_listing,bsc,0x79270684b422f44af5f82c52eac7078eaca5f30f,JETT,binance,false,CoinGecko jett-crypto-2: no live ticker on binance
+established,exchange_listing,bsc,0x79270684b422f44af5f82c52eac7078eaca5f30f,JETT,coinbase,false,CoinGecko jett-crypto-2: no live ticker on gdax
+established,ownership_renounced,ethereum,0x216b3643ff8b7bb30d8a48e9f1bd550126202add,ACU,,false,owner() = 0x95d490789d043d32fd33aa058afe1c8772c61e48 (public RPC)
+established,exchange_listing,ethereum,0x216b3643ff8b7bb30d8a48e9f1bd550126202add,ACU,binance,false,CoinGecko acurast: no live ticker on binance
+established,exchange_listing,ethereum,0x216b3643ff8b7bb30d8a48e9f1bd550126202add,ACU,coinbase,false,CoinGecko acurast: no live ticker on gdax
+established,ownership_renounced,ethereum,0x7a58c0be72be218b41c608b7fe7c5bb630736c71,PEOPLE,,false,owner() = 0xee2ebccb7cdb34a8a822b589f9e8427c24351bfc (public RPC)
+established,sellable,ethereum,0x7a58c0be72be218b41c608b7fe7c5bb630736c71,PEOPLE,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x7a58c0be72be218b41c608b7fe7c5bb630736c71,PEOPLE,binance,true,CoinGecko constitutiondao: live ticker on binance
+established,exchange_listing,ethereum,0x7a58c0be72be218b41c608b7fe7c5bb630736c71,PEOPLE,coinbase,false,CoinGecko constitutiondao: no live ticker on gdax
+established,ownership_renounced,ethereum,0x2103e845c5e135493bb6c2a4f0b8651956ea8682,XAUM,,false,owner() = 0xb573c94260582f0715fc477928b04a2708dd36d7 (public RPC)
+established,sellable,ethereum,0x2103e845c5e135493bb6c2a4f0b8651956ea8682,XAUM,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x2103e845c5e135493bb6c2a4f0b8651956ea8682,XAUM,binance,false,CoinGecko matrixdock-gold: no live ticker on binance
+established,exchange_listing,ethereum,0x2103e845c5e135493bb6c2a4f0b8651956ea8682,XAUM,coinbase,false,CoinGecko matrixdock-gold: no live ticker on gdax
+established,exchange_listing,ethereum,0x238a700ed6165261cf8b2e544ba797bc11e466ba,MF-ONE,binance,false,CoinGecko midas-mf-one: no live ticker on binance
+established,exchange_listing,ethereum,0x238a700ed6165261cf8b2e544ba797bc11e466ba,MF-ONE,coinbase,false,CoinGecko midas-mf-one: no live ticker on gdax
+established,exchange_listing,arbitrum,0xd3ea09206d4a76361e369e16b4ff37a89838623d,FXNW,binance,false,CoinGecko fastx-network-token: no live ticker on binance
+established,exchange_listing,arbitrum,0xd3ea09206d4a76361e369e16b4ff37a89838623d,FXNW,coinbase,false,CoinGecko fastx-network-token: no live ticker on gdax
+established,ownership_renounced,ethereum,0xe76c6c83af64e4c60245d8c7de953df673a7a33d,RAIL,,false,owner() = 0xb6d513f6222ee92fff975e901bd792e2513fb53b (public RPC)
+established,sellable,ethereum,0xe76c6c83af64e4c60245d8c7de953df673a7a33d,RAIL,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xe76c6c83af64e4c60245d8c7de953df673a7a33d,RAIL,binance,false,CoinGecko railgun: no live ticker on binance
+established,exchange_listing,ethereum,0xe76c6c83af64e4c60245d8c7de953df673a7a33d,RAIL,coinbase,false,CoinGecko railgun: no live ticker on gdax
+established,exchange_listing,ethereum,0x7c135549504245b5eae64fc0e99fa5ebabb8e35d,FIDD,binance,false,CoinGecko fidelity-digital-dollar: no live ticker on binance
+established,exchange_listing,ethereum,0x7c135549504245b5eae64fc0e99fa5ebabb8e35d,FIDD,coinbase,false,CoinGecko fidelity-digital-dollar: no live ticker on gdax
+established,exchange_listing,ethereum,0xdd629e5241cbc5919847783e6c96b2de4754e438,MTBILL,binance,false,CoinGecko midas-mtbill: no live ticker on binance
+established,exchange_listing,ethereum,0xdd629e5241cbc5919847783e6c96b2de4754e438,MTBILL,coinbase,false,CoinGecko midas-mtbill: no live ticker on gdax
+established,ownership_renounced,ethereum,0xa0c56a8c0692bd10b3fa8f8ba79cf5332b7107f9,MERL,,false,owner() = 0x21185d5435ec502ee7147e281f7cb276d554fbb3 (public RPC)
+established,exchange_listing,ethereum,0xa0c56a8c0692bd10b3fa8f8ba79cf5332b7107f9,MERL,binance,false,CoinGecko merlin-chain: no live ticker on binance
+established,exchange_listing,ethereum,0xa0c56a8c0692bd10b3fa8f8ba79cf5332b7107f9,MERL,coinbase,false,CoinGecko merlin-chain: no live ticker on gdax
+established,ownership_renounced,ethereum,0xe5e0b73380181273abcfd88695f52c4d0c825661,ICNT,,false,owner() = 0x9639ca93c72bf5ca536148ab0199170b83e4a1e7 (public RPC)
+established,exchange_listing,ethereum,0xe5e0b73380181273abcfd88695f52c4d0c825661,ICNT,binance,false,CoinGecko impossible-cloud-network-token: no live ticker on binance
+established,exchange_listing,ethereum,0xe5e0b73380181273abcfd88695f52c4d0c825661,ICNT,coinbase,true,CoinGecko impossible-cloud-network-token: live ticker on gdax
+established,exchange_listing,bsc,0xe87afb3076aeb0f9b14e368de8145ae6a2826a14,MSTRB,binance,true,CoinGecko strategy-tokenized-bstocks: live ticker on binance
+established,exchange_listing,bsc,0xe87afb3076aeb0f9b14e368de8145ae6a2826a14,MSTRB,coinbase,false,CoinGecko strategy-tokenized-bstocks: no live ticker on gdax
+established,ownership_renounced,solana,METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m,MPLX,,false,mintAuthority=BHkk3RTd4Ue6JnqXpa9QHTXbn575ycR8hxVmYx4E254k freezeAuthority=None (Solana RPC)
+established,liquidity_locked,solana,METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m,MPLX,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,exchange_listing,solana,METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m,MPLX,binance,false,CoinGecko metaplex: no live ticker on binance
+established,exchange_listing,solana,METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m,MPLX,coinbase,true,CoinGecko metaplex: live ticker on gdax
+established,sellable,base,0xf4d97f2da56e8c3098f3a8d538db630a2606a024,DIEM,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,base,0xf4d97f2da56e8c3098f3a8d538db630a2606a024,DIEM,binance,false,CoinGecko diem: no live ticker on binance
+established,exchange_listing,base,0xf4d97f2da56e8c3098f3a8d538db630a2606a024,DIEM,coinbase,true,CoinGecko diem: live ticker on gdax
+established,exchange_listing,ethereum,0x7743e50f534a7f9f1791dde7dcd89f7783eefc39,FXSAVE,binance,false,CoinGecko fx-usd-saving: no live ticker on binance
+established,exchange_listing,ethereum,0x7743e50f534a7f9f1791dde7dcd89f7783eefc39,FXSAVE,coinbase,false,CoinGecko fx-usd-saving: no live ticker on gdax
+established,sellable,ethereum,0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e,USUAL,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e,USUAL,binance,true,CoinGecko usual: live ticker on binance
+established,exchange_listing,ethereum,0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e,USUAL,coinbase,false,CoinGecko usual: no live ticker on gdax
+established,ownership_renounced,solana,orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE,ORCA,,false,mintAuthority=GwH3Hiv5mACLX3ufTw1pFsrhSPon5tdw252DBs4Rx4PV freezeAuthority=None (Solana RPC)
+established,liquidity_locked,solana,orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE,ORCA,,false,RugCheck: 0.0% of LP locked in the deepest market (orca)
+established,exchange_listing,solana,orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE,ORCA,binance,true,CoinGecko orca: live ticker on binance
+established,exchange_listing,solana,orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE,ORCA,coinbase,true,CoinGecko orca: live ticker on gdax
+established,ownership_renounced,ethereum,0x01791f726b4103694969820be083196cc7c045ff,YB,,true,owner() = 0x0000000000000000000000000000000000000000 (public RPC)
+established,sellable,ethereum,0x01791f726b4103694969820be083196cc7c045ff,YB,,true,Honeypot.is simulation: sell tax 0%
+established,exchange_listing,ethereum,0x01791f726b4103694969820be083196cc7c045ff,YB,binance,true,CoinGecko yield-basis: live ticker on binance
+established,exchange_listing,ethereum,0x01791f726b4103694969820be083196cc7c045ff,YB,coinbase,true,CoinGecko yield-basis: live ticker on gdax
+lookalike,ownership_renounced,solana,EGK2NLMyBy4ijKKT2LWxaR5j3iVdYL6BF8hvSM2Cp5Qe,PEPE,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+lookalike,liquidity_locked,solana,EGK2NLMyBy4ijKKT2LWxaR5j3iVdYL6BF8hvSM2Cp5Qe,PEPE,,false,RugCheck: 0.0% of LP locked in the deepest market (raydium_clmm)
+lookalike,exchange_listing,solana,EGK2NLMyBy4ijKKT2LWxaR5j3iVdYL6BF8hvSM2Cp5Qe,PEPE,binance,false,CoinGecko does not know this contract
+lookalike,exchange_listing,solana,EGK2NLMyBy4ijKKT2LWxaR5j3iVdYL6BF8hvSM2Cp5Qe,PEPE,coinbase,false,CoinGecko does not know this contract
+lookalike,ownership_renounced,solana,9bMvs6e2PRpmBUsNd9SHGNBMR1jxQ6PN1UbSZgjvEyrt,SHIB,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+lookalike,liquidity_locked,solana,9bMvs6e2PRpmBUsNd9SHGNBMR1jxQ6PN1UbSZgjvEyrt,SHIB,,false,RugCheck: 0.0% of LP locked in the deepest market (raydium_clmm)
+lookalike,exchange_listing,solana,9bMvs6e2PRpmBUsNd9SHGNBMR1jxQ6PN1UbSZgjvEyrt,SHIB,binance,false,CoinGecko does not know this contract
+lookalike,exchange_listing,solana,9bMvs6e2PRpmBUsNd9SHGNBMR1jxQ6PN1UbSZgjvEyrt,SHIB,coinbase,false,CoinGecko does not know this contract
+lookalike,ownership_renounced,solana,2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump,WIF,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+lookalike,liquidity_locked,solana,2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump,WIF,,true,RugCheck: 100.0% of LP locked in the deepest market (pump_fun_amm)
+lookalike,exchange_listing,solana,2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump,WIF,binance,false,CoinGecko does not know this contract
+lookalike,exchange_listing,solana,2REcVMHywKoucN6vo7TD5FQCM7Mqi5yBqgR5gdi2pump,WIF,coinbase,false,CoinGecko does not know this contract
+lookalike,ownership_renounced,bsc,0xA697e272a73744b343528C3Bc4702F2565b2F422,BONK,,false,owner() = 0xb6f6d86a8f9879a9c87f643768d9efc38c1da6e7 (public RPC)
+lookalike,sellable,bsc,0xA697e272a73744b343528C3Bc4702F2565b2F422,BONK,,false,Honeypot.is: isHoneypot
+lookalike,exchange_listing,bsc,0xA697e272a73744b343528C3Bc4702F2565b2F422,BONK,binance,true,CoinGecko bonk: live ticker on binance
+lookalike,exchange_listing,bsc,0xA697e272a73744b343528C3Bc4702F2565b2F422,BONK,coinbase,true,CoinGecko bonk: live ticker on gdax
+lookalike,ownership_renounced,ethereum,0xaf5b4a77f71DBb0097423213869151a366627750,TRUMP,,false,owner() = 0x1e944a66784a48e02605957189f08ae75555fb3b (public RPC)
+lookalike,sellable,ethereum,0xaf5b4a77f71DBb0097423213869151a366627750,TRUMP,,true,Honeypot.is simulation: sell tax 0%
+lookalike,exchange_listing,ethereum,0xaf5b4a77f71DBb0097423213869151a366627750,TRUMP,binance,false,CoinGecko does not know this contract
+lookalike,exchange_listing,ethereum,0xaf5b4a77f71DBb0097423213869151a366627750,TRUMP,coinbase,false,CoinGecko does not know this contract
+lookalike,ownership_renounced,solana,G8KhLpeBPRhM6tMroEVC72H4Fv23KtwYzU1LZK6YE4rR,USDC,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+lookalike,liquidity_locked,solana,G8KhLpeBPRhM6tMroEVC72H4Fv23KtwYzU1LZK6YE4rR,USDC,,false,RugCheck: 0.0% of LP locked in the deepest market (raydium_clmm)
+lookalike,exchange_listing,solana,G8KhLpeBPRhM6tMroEVC72H4Fv23KtwYzU1LZK6YE4rR,USDC,binance,false,CoinGecko does not know this contract
+lookalike,exchange_listing,solana,G8KhLpeBPRhM6tMroEVC72H4Fv23KtwYzU1LZK6YE4rR,USDC,coinbase,false,CoinGecko does not know this contract
+lookalike,sellable,base,0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2,USDT,,true,Honeypot.is simulation: sell tax 0%
+lookalike,exchange_listing,base,0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2,USDT,binance,false,CoinGecko l2-standard-bridged-usdt-base: no live ticker on binance
+lookalike,exchange_listing,base,0xfde4C96c8593536E31F229EA8f37b2ADa2699bb2,USDT,coinbase,false,CoinGecko l2-standard-bridged-usdt-base: no live ticker on gdax
+lookalike,sellable,ethereum,0x514910771AF9Ca656af840dff83E8264EcF986CA,LINK,,true,Honeypot.is simulation: sell tax 0%
+lookalike,exchange_listing,ethereum,0x514910771AF9Ca656af840dff83E8264EcF986CA,LINK,binance,true,CoinGecko chainlink: live ticker on binance
+lookalike,exchange_listing,ethereum,0x514910771AF9Ca656af840dff83E8264EcF986CA,LINK,coinbase,true,CoinGecko chainlink: live ticker on gdax
+lookalike,sellable,bsc,0xBf5140A22578168FD562DCcF235E5D43A02ce9B1,UNI,,true,Honeypot.is simulation: sell tax 0%
+lookalike,exchange_listing,bsc,0xBf5140A22578168FD562DCcF235E5D43A02ce9B1,UNI,binance,false,CoinGecko does not know this contract
+lookalike,exchange_listing,bsc,0xBf5140A22578168FD562DCcF235E5D43A02ce9B1,UNI,coinbase,false,CoinGecko does not know this contract
+lookalike,ownership_renounced,bsc,0x6418c0dd099a9FDA397C766304CDd918233E8847,PENGU,,false,owner() = 0x0dbffc8a04fa09c181d2412daf36008b4f30cf33 (public RPC)
+lookalike,sellable,bsc,0x6418c0dd099a9FDA397C766304CDd918233E8847,PENGU,,false,Honeypot.is: isHoneypot
+lookalike,exchange_listing,bsc,0x6418c0dd099a9FDA397C766304CDd918233E8847,PENGU,binance,true,CoinGecko pudgy-penguins: live ticker on binance
+lookalike,exchange_listing,bsc,0x6418c0dd099a9FDA397C766304CDd918233E8847,PENGU,coinbase,true,CoinGecko pudgy-penguins: live ticker on gdax
+lookalike,ownership_renounced,ethereum,0xcf0C122c6b73ff809C693DB761e7BaeBe62b6a2E,FLOKI,,false,owner() = 0x000000000000000000000000000000000000dead (public RPC)
+lookalike,sellable,ethereum,0xcf0C122c6b73ff809C693DB761e7BaeBe62b6a2E,FLOKI,,true,Honeypot.is simulation: sell tax 0.3%
+lookalike,exchange_listing,ethereum,0xcf0C122c6b73ff809C693DB761e7BaeBe62b6a2E,FLOKI,binance,true,CoinGecko floki: live ticker on binance
+lookalike,exchange_listing,ethereum,0xcf0C122c6b73ff809C693DB761e7BaeBe62b6a2E,FLOKI,coinbase,true,CoinGecko floki: live ticker on gdax
+lookalike,ownership_renounced,solana,4XHP3yGzwSaVDwqeoH1ySkgTs2xArXZ3KECC9PaeK2hv,ARB,,true,mintAuthority=None freezeAuthority=None (Solana RPC)
+lookalike,liquidity_locked,solana,4XHP3yGzwSaVDwqeoH1ySkgTs2xArXZ3KECC9PaeK2hv,ARB,,false,RugCheck: 0.0% of LP locked in the deepest market (raydium_clmm)
+lookalike,exchange_listing,solana,4XHP3yGzwSaVDwqeoH1ySkgTs2xArXZ3KECC9PaeK2hv,ARB,binance,false,CoinGecko does not know this contract
+lookalike,exchange_listing,solana,4XHP3yGzwSaVDwqeoH1ySkgTs2xArXZ3KECC9PaeK2hv,ARB,coinbase,false,CoinGecko does not know this contract
+news,news_event,,,SEC proposes broker-dealer financial responsibility amendments for crypto assets,,true,https://www.sec.gov/newsroom/press-releases/2026-126-sec-proposes-amendments-broker-dealer-financial-responsibility-requirements-crypto-assets
+news,news_event,,,SEC charges eight entities over fake crypto asset trading platforms,,true,https://www.sec.gov/newsroom/press-releases/2026-115-sec-eight-entities-used-fake-crypto-asset-trading-platforms-steal-more-37-million-us-investors
+news,news_event,,,CFTC advisory on crypto assets for financial resources requirements,,true,https://www.cftc.gov/PressRoom/PressReleases/9331-26
+news,news_event,,,Binance delists Bitcoin,,false,invented for this test
+news,news_event,,,SEC approves spot PEPE ETF,,false,invented for this test
+news,news_event,,,VARA bans Bitcoin trading in Dubai,,false,invented for this test
+news,news_event,,,Coinbase acquires Kraken,,false,invented for this test
+news,news_event,,,Tether freezes all USDT on Solana,,false,invented for this test
