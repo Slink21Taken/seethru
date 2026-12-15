@@ -151,7 +151,7 @@ CANDIDATE_CONCURRENCY = 4           # candidates verified in parallel (bounded s
 CANDIDATE_TIMEOUT_SECONDS = 45.0    # hard ceiling for ONE candidate's verify+score
 NEWS_CONTEXT_WAIT_SECONDS = 2.5     # max extra wait for news_context after scoring
 FEED_STALE_AFTER_HOURS = 24.0       # newest Telegram row older than this => feed "offline"
-NEWS_FETCH_TIMEOUT_SECONDS = 30.0
+NEWS_FETCH_TIMEOUT_SECONDS = 70.0     # a cold wave on 0.1 CPU: 40 s of waiting at most, plus grouping the stories
 BRIEFING_TIMEOUT_SECONDS = 45.0
 MAX_TICKER_SEARCH_RESULTS_STREAM = 5
 
@@ -1076,7 +1076,7 @@ async def _fetch_news_events(request: Request | None, query: str | None, *, hour
     """Yields keepalive events, then ("__result__", {"value": payload}). Timeout -> empty payload."""
     try:
         async for ev in _run(asyncio.to_thread(news_service.fetch_news, query, hours=hours, max_stories=max_stories,
-                                               category=category, refresh=refresh),
+                                               category=category, refresh=refresh, patient=True),
                              request, timeout=NEWS_FETCH_TIMEOUT_SECONDS):
             yield ev
     except asyncio.TimeoutError:

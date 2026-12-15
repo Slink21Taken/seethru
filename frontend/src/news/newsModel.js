@@ -288,6 +288,8 @@ function normalizeStats(raw) {
     checked: num(raw.sources_checked),
     ok: num(raw.sources_ok),
     failed,
+    // still being fetched when the briefing was built: not a failure, they are in the next one
+    pending: (Array.isArray(raw.sources_pending) ? raw.sources_pending : []).map((s) => cleanText(s, 80)).filter(Boolean),
     articlesFetched: num(raw.articles_fetched),
     stories: num(raw.stories),
     durationMs: num(raw.duration_ms),

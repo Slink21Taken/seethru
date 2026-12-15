@@ -174,3 +174,55 @@ def test_the_fetch_queue_rotates_least_recently_tried_first(monkeypatch):
     monkeypatch.setattr(na, "_LAST_TRIED", {"r0": 300.0, "r1": 100.0, "r2": 200.0})
     spec = type("Spec", (), {"is_empty": True})()
     assert [s.id for s in na._select_sources(spec, "full")] == ["r1", "r2", "r0"]
+
+
+RSS = (b"<rss version='2.0'><channel><title>x</title><item><title>Bitcoin hits new record high today</title>"
+       b"<link>https://t.test/a</link></item></channel></rss>")
+
+
+def test_an_unchanged_feed_is_asked_for_conditionally_and_not_parsed_again(monkeypatch):
+    src = ns.Source(id="t_304", name="T", kind="rss", region="global", url="https://t.test/feed")
+    s = use(monkeypatch, FakeSession(FakeResp(200, RSS, {"ETag": '"v1"', "Last-Modified": "Tue, 15 Dec 2026 08:00:00 GMT"})))
+    first = nf.fetch_source(src)
+    assert len(first.articles) == 1 and "headers" not in s.calls[0][1]
+    s.resp = FakeResp(304)
+    monkeypatch.setattr(nf, "build_articles", lambda *a, **k: pytest.fail("parsed again"))
+    again = nf.fetch_source(src)
+    assert s.calls[1][1]["headers"] == {"If-None-Match": '"v1"', "If-Modified-Since": "Tue, 15 Dec 2026 08:00:00 GMT"}
+    assert again.error is None and again.articles == first.articles
+    s.resp = FakeResp(200, RSS)                      # an outlet without 304 support, same bytes: not parsed again either
+    assert nf.fetch_source(src).articles == first.articles
+
+
+def test_a_changed_feed_replaces_the_kept_copy(monkeypatch):
+    src = ns.Source(id="t_new", name="T", kind="rss", region="global", url="https://t.test/feed")
+    s = use(monkeypatch, FakeSession(FakeResp(200, RSS, {"ETag": '"v1"'})))
+    nf.fetch_source(src)
+    s.resp = FakeResp(200, RSS.replace(b"record high", b"record low"), {"ETag": '"v2"'})
+    assert "record low" in nf.fetch_source(src).articles[0].title
+    s.resp = FakeResp(304)
+    assert "record low" in nf.fetch_source(src).articles[0].title and s.calls[2][1]["headers"] == {"If-None-Match": '"v2"'}
+
+
+def test_the_shared_tls_context_still_verifies():
+    import ssl
+    ctx = nf._ssl_context()
+    assert ctx is nf._ssl_context() and ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+    assert ctx.cert_store_stats()["x509_ca"] > 50
+
+
+def test_fast_parser_leaves_odd_documents_to_feedparser():
+    assert [e["title"] for e in nf._fast_entries(RSS)] == ["Bitcoin hits new record high today"]
+    assert nf._fast_entries(RSS[:-20]) is None                                                     # cut off by the size cap
+    assert nf._fast_entries(b"<!DOCTYPE rss [<!ENTITY a 'b'>]>" + RSS) is None                     # DTD
+    assert nf._fast_entries(RSS.replace(b"https://t.test/a", b"/a")) is None                       # relative link
+    assert len(nf.parse_feed_entries(RSS[:-20])) == 1
+
+
+def test_google_news_searches_are_spaced_out(monkeypatch):
+    use(monkeypatch, FakeSession(FakeResp(200, b"ok")))
+    waits = []
+    monkeypatch.setattr(nf.time, "sleep", waits.append)
+    for i in range(3):
+        nf.http_get(f"https://news.google.com/rss/search?q={i}", timeout=6, max_bytes=10)
+    assert len(waits) == 2 and 1.3 < waits[0] <= 1.5 and 2.8 < waits[1] <= 3.0      # sleep is faked, so the waits add up

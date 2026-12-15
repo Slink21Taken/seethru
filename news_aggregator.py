@@ -7,9 +7,12 @@ Public API (see API_CONTRACT.md section 1):
 
 Additive helpers: ``prewarm()`` and ``search_articles()`` (used by
 news_corroboration).  ``aggregate_news`` never raises: failures are reported in
-``stats``.  Sources are fetched concurrently (news_fetch), cached per source
-and per query for ~5 min (stale copies are kept for up to 6 h and served when a
-source errors), clustered by title similarity so ``source_count`` counts
+``stats``.  Sources are fetched concurrently (news_fetch) and cached per source
+(5 to 30 min, see news_sources.refresh_factor) and per query (~5 min); stale
+copies are kept for up to 6 h and served when a source errors.  A fetch that is
+not finished when the wave stops waiting is never thrown away: it ends in the
+background, lands in the cache, and is reported as pending, not as failed.
+Stories are clustered by title similarity so ``source_count`` counts
 DISTINCT outlets, and ranked by outlet count blended with recency.
 """
 from __future__ import annotations
@@ -33,7 +36,13 @@ log = logging.getLogger("sentinel.news")
 
 CACHE_TTL = 300.0            # seconds a source / result is "fresh"
 STALE_MAX = 6 * 3600.0       # how long stale data may still be served on error
-GLOBAL_DEADLINE = 12.0       # seconds for one aggregation wave
+GLOBAL_DEADLINE = 12.0       # seconds one aggregation wave waits for its sources
+THIN_DEADLINE = 18.0         # ... and while fewer than THIN_SHARE of them are in (a cold start on a slow host)
+THIN_SHARE = 0.8
+PATIENT_DEADLINE = 40.0      # the News page and the start-up warm-up have no 30 s limit of their own: they wait longer, until
+PATIENT_SHARE = 0.95         # nearly every source is in, so that a cold start shows full coverage without a reload
+PARTIAL_TTL = 10.0           # a result built while sources were still loading is rebuilt after this many seconds
+MIN_REFRESH_S = 120.0        # the refresh button never asks an outlet again within this time
 SLOW_GRACE = 1.5             # extra seconds granted to slow best-effort sources (GDELT)
 WIDEN_HOURS = 336            # queries with < MIN_QUERY_STORIES results retry on a 14-day window
 MIN_QUERY_STORIES = 5
@@ -44,7 +53,12 @@ CLUSTER_THRESHOLD = 0.5
 CLUSTER_WINDOW_H = 36.0
 _UTC = timezone.utc
 
-_POOL = ThreadPoolExecutor(max_workers=24, thread_name_prefix="news-fetch")
+# Few workers on purpose: 24 at once on 0.1 CPU starved each other until healthy outlets "timed out". Google News has its own
+# small pool so that its dozen searches (spaced 1.5 s apart, see news_fetch) do not block the outlets; a visitor's own search
+# skips that queue. Slow GDELT is kept apart too.
+_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="news-fetch")
+_GNEWS_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="news-gnews")
+_SLOW_POOL = ThreadPoolExecutor(max_workers=2, thread_name_prefix="news-slow")
 _LAST_TRIED: dict[str, float] = {}       # source id -> when a wave last submitted it (queue rotation)
 _CACHE_LOCK = threading.RLock()
 _SRC_CACHE: "OrderedDict[tuple, nf.FetchResult]" = OrderedDict()
@@ -118,13 +132,20 @@ def _lru_put(d: "OrderedDict", key, value) -> None:
 _INFLIGHT_SRC: dict[tuple, "Future"] = {}
 
 
-def _submit_fetch(key: tuple, src: ns.Source, q_enc: str, days: int, force: bool, deadline: float | None) -> "Future":
+def _fresh_for(src: ns.Source, refresh: bool) -> float:
+    """Seconds during which a cached copy is used instead of asking the outlet again."""
+    ttl = CACHE_TTL * ns.refresh_factor(src)
+    return min(ttl, MIN_REFRESH_S) if refresh else ttl
+
+
+def _submit_fetch(key: tuple, src: ns.Source, q_enc: str, days: int, force: bool) -> "Future":
     """Single-flight per source+query: concurrent callers share one network fetch."""
     with _CACHE_LOCK:
         fut = _INFLIGHT_SRC.get(key)
         if fut is not None and not fut.done():
             return fut
-        fut = _POOL.submit(_fetch_and_cache, src, key, q_enc, days, force, deadline)
+        pool = _SLOW_POOL if src.slow else _GNEWS_POOL if src.parser == "gnews" and not src.query else _POOL
+        fut = pool.submit(_fetch_and_cache, src, key, q_enc, days, force, None)
         _INFLIGHT_SRC[key] = fut
 
     def _cleanup(f, key=key):
@@ -179,13 +200,13 @@ def _select_sources(spec: QuerySpec, mode: str) -> list[ns.Source]:
             if mode == "pool+fast" and s.id not in ("gn_query", "bing_query"):
                 continue
         out.append(s)
-    # Slow sources first so they start early; then the ones tried least recently. A fixed order left the same sources at the
-    # back of every wave on a slow host (Render's free plan): they always ran out of the shared deadline and never refreshed.
-    out.sort(key=lambda s: (not s.slow, _LAST_TRIED.get(s.id, 0.0), s.parser != "gnews", s.id))
+    # Slow sources first so they start early, then the user's own query; then the ones tried least recently. A fixed order left
+    # the same sources at the back of every wave on a slow host (Render's free plan). On a cold start, major outlets go first.
+    out.sort(key=lambda s: (not s.slow, not s.query, _LAST_TRIED.get(s.id, 0.0), -s.priority, s.id))
     return out
 
 
-def _collect(spec: QuerySpec, hours: int, refresh: bool, mode: str, t_start: float) -> dict:
+def _collect(spec: QuerySpec, hours: int, refresh: bool, mode: str, t_start: float, patient: bool = False) -> dict:
     """Return {'by_source': {sid: FetchResult|None}, 'fresh': set, 'failed': [...], 'stale': [...], 'market': {...}}."""
     days = max(7, math.ceil(hours / 24))
     sources = _select_sources(spec, mode)
@@ -197,23 +218,27 @@ def _collect(spec: QuerySpec, hours: int, refresh: bool, mode: str, t_start: flo
     for s in sources:
         key = (s.id, spec.norm, days) if s.query else (s.id,)
         keys[s.id] = key
-        cached = None if refresh else _cache_get(key)
-        if cached is not None and now - cached.fetched_at < CACHE_TTL:
+        cached = _cache_get(key)
+        if cached is not None and now - cached.fetched_at < _fresh_for(s, refresh):
             fresh[s.id] = cached
             continue
         q_enc = encode_query_param(_search_term(s, spec)) if s.query else ""
         _LAST_TRIED[s.id] = time.time()
-        fut = _submit_fetch(key, s, q_enc, days, refresh, deadline_abs if not s.slow else None)
+        fut = _submit_fetch(key, s, q_enc, days, refresh)
         futures[fut] = s
     fast = [f for f, s in futures.items() if not s.slow]
     slow = [f for f, s in futures.items() if s.slow]
     done, not_done = wait(fast, timeout=max(0.2, deadline_abs - time.time())) if fast else (set(), set())
+    until, share = (t_start + PATIENT_DEADLINE, PATIENT_SHARE) if patient else (t_start + THIN_DEADLINE, THIN_SHARE)
+    while not_done and time.time() < until and len(fresh) + len(done) < share * len(sources):
+        done, not_done = wait(fast, timeout=min(0.5, max(0.05, until - time.time())))
     if slow:  # best-effort: short grace, then let them finish into the cache in the background
         d2, nd2 = wait(slow, timeout=SLOW_GRACE)
         done, not_done = set(done) | set(d2), set(not_done)
         pending = [futures[f].id for f in nd2]
     else:
         pending = []
+    late = [futures[f].id for f in not_done]       # still running; they end in the background and land in the cache
     failed: list[dict] = []
     stale: list[str] = []
     used: dict[str, nf.FetchResult] = dict(fresh)
@@ -225,20 +250,21 @@ def _collect(spec: QuerySpec, hours: int, refresh: bool, mode: str, t_start: flo
             res = nf.FetchResult(source_id=s.id, error=f"internal error ({type(e).__name__})")
         if res.error is None:
             used[s.id] = res
+        elif res.ours:
+            late.append(s.id)
         else:
             failed.append({"source": s.id, "error": res.error})
-    for fut in not_done:
-        failed.append({"source": futures[fut].id, "error": "timeout (global deadline)"})
-    # stale-while-error: serve old data for sources that just failed
-    for f in failed:
-        sid = f["source"]
+    # serve old data for sources that just failed or are still loading
+    failed_by_id = {f["source"]: f for f in failed}
+    for sid in [*failed_by_id, *late]:
         old = _cache_get(keys[sid])
         if old is not None and time.time() - old.fetched_at < STALE_MAX:
             used[sid] = old
             stale.append(sid)
-            f["stale_served"] = True
+            if sid in failed_by_id:
+                failed_by_id[sid]["stale_served"] = True
     return {"sources": sources, "used": used, "fresh_ok": [sid for sid in used if sid not in stale],
-            "failed": failed, "stale": stale, "pending": pending}
+            "failed": failed, "stale": stale, "pending": late + pending, "partial": bool(late)}
 
 
 def _market_block(used: dict[str, nf.FetchResult], mode: str, t_start: float) -> dict | None:
@@ -420,23 +446,29 @@ def _flight_lock(key: tuple) -> threading.Lock:
         return _FLIGHT.setdefault(key, threading.Lock())
 
 
-def _run(spec: QuerySpec, hours: int, refresh: bool, mode: str, strict: bool) -> dict:
+def _run(spec: QuerySpec, hours: int, refresh: bool, mode: str, strict: bool, patient: bool = False) -> dict:
     """Compute (or fetch from cache) the full, un-truncated ranked story list."""
     rkey = (mode, strict, spec.norm, hours)
+
+    def usable(hit: dict | None) -> bool:
+        if hit is not None and hit.get("partial") and patient and not hit.get("patient"):
+            return False        # built by a caller in a hurry: wait for the rest instead
+        return hit is not None and time.time() - hit["built_at"] < (min(PARTIAL_TTL, CACHE_TTL) if hit.get("partial") else CACHE_TTL)
+
     if not refresh:
         with _CACHE_LOCK:
             hit = _RESULT_CACHE.get(rkey)
-        if hit is not None and time.time() - hit["built_at"] < CACHE_TTL:
+        if usable(hit):
             return {**hit, "cached": True}
-    with _flight_lock(rkey):
+    with _flight_lock((*rkey, patient)):     # a caller in a hurry must not queue behind a patient one
         if not refresh:  # someone else may have just built it
             with _CACHE_LOCK:
                 hit = _RESULT_CACHE.get(rkey)
-            if hit is not None and time.time() - hit["built_at"] < CACHE_TTL:
+            if usable(hit):
                 return {**hit, "cached": True}
         t0 = time.time()
         now = datetime.now(_UTC)
-        col = _collect(spec, hours, refresh, mode, t0)
+        col = _collect(spec, hours, refresh, mode, t0, patient)
         used = col["used"]
         articles = [a for sid, r in used.items() for a in r.articles]
         fetched_total = len(articles)
@@ -490,6 +522,7 @@ def _run(spec: QuerySpec, hours: int, refresh: bool, mode: str, strict: bool) ->
         result = {
             "built_at": time.time(), "generated_at": iso_z(now), "stories": stories, "window_hours": window_used,
             "topics": _topics(stories, (market or {}).get("trending")), "market": market, "stats": stats,
+            "partial": bool(col.get("partial")), "patient": patient,
         }
         all_failed = n_checked > 0 and ok_n == 0
         if all_failed:
@@ -503,7 +536,7 @@ def _run(spec: QuerySpec, hours: int, refresh: bool, mode: str, strict: bool) ->
                 return out
         if ok_n > 0:
             _lru_put(_RESULT_CACHE, rkey, result)
-            if stories:
+            if stories and (not result["partial"] or rkey not in _LAST_GOOD):
                 _lru_put(_LAST_GOOD, rkey, result)
         return {**result, "cached": False}
 
@@ -540,8 +573,8 @@ def _empty(query, hours: int, error: str) -> dict:
 
 
 def aggregate_news(query: str | None = None, *, hours: int = 72, max_stories: int = 30,
-                   category: str | None = None, refresh: bool = False) -> dict:
-    """See API_CONTRACT.md section 1. Blocking, thread-safe, never raises."""
+                   category: str | None = None, refresh: bool = False, patient: bool = False) -> dict:
+    """See API_CONTRACT.md section 1. Blocking, thread-safe, never raises. ``patient``: see PATIENT_DEADLINE."""
     t_call = time.time()
     try:
         try:
@@ -558,7 +591,7 @@ def aggregate_news(query: str | None = None, *, hours: int = 72, max_stories: in
         if cat not in CATEGORIES:
             cat = None
         spec = expand_query(query)
-        res = _run(spec, hours, bool(refresh), "full", False)
+        res = _run(spec, hours, bool(refresh), "full", False, patient)
         out = _public(res, (spec.original or spec.raw) or None, hours, max_stories, cat, t_call)
         if spec.original:
             out["query_interpreted"] = spec.raw      # additive: what an Arabic query was searched as (e.g. "Dubai")
@@ -596,7 +629,7 @@ def search_articles(query: str, *, hours: int = 48, search: bool = False, refres
 def prewarm(background: bool = True):
     """Warm the base pool (call at backend start-up so the first user request is fast)."""
     if background:
-        t = threading.Thread(target=aggregate_news, daemon=True, name="news-prewarm")
+        t = threading.Thread(target=aggregate_news, kwargs={"patient": True}, daemon=True, name="news-prewarm")
         t.start()
         return t
-    return aggregate_news()
+    return aggregate_news(patient=True)

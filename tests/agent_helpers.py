@@ -188,7 +188,7 @@ def world(app_module, monkeypatch):
                                                 "liquidity_usd": w.liquidity.get(addr, 1000), "volume_h24": 3_400_000,
                                                 "exact_match": True, "socials": []}]}
 
-    def fake_aggregate(query=None, *, hours=72, max_stories=30, category=None, refresh=False):
+    def fake_aggregate(query=None, *, hours=72, max_stories=30, category=None, refresh=False, patient=False):
         with w.lock:
             w.news_calls.append({"query": query, "hours": hours, "category": category})
         if w.delay:

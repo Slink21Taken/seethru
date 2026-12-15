@@ -130,6 +130,12 @@ export default function SourcesDrawer({ open, onClose, coverage, sources, status
             </div>
           )}
 
+          {coverage.pending.length > 0 && (
+            <p className="nv-quiet">
+              Still loading when this briefing was built: {coverage.pending.join(', ')}. Reload in a few seconds to include them.
+            </p>
+          )}
+
           {coverage.failed.length > 0 && (
             <div className="nv-failbox" role="group" aria-label="Sources that did not respond">
               <strong>

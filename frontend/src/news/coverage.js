@@ -22,6 +22,7 @@ export function summarizeCoverage(stats, sources) {
     checked,
     ok,
     failed,
+    pending: (stats?.pending ?? []).map((id) => nameFor.get(id.toLowerCase()) || id),
     articles: stats?.articlesFetched ?? null,
     stories: stats?.stories ?? null,
     durationMs: stats?.durationMs ?? null,

@@ -54,6 +54,8 @@ _BOILERPLATE_RES = [
     re.compile(r"\b(?:Read more|Continue reading|Click here to read more|Read the full (?:article|story))\b[^.]{0,60}$", re.I),
     re.compile(r"\bSubscribe to (?:our )?newsletter\b.*$", re.I),
 ]
+# every pattern above needs one of these (or a "]"), lower-case
+_BOILERPLATE_HINTS = ("first on", "read more", "continue reading", "read the full", "subscribe to")
 _ZW_RE = re.compile("[​‌‍⁠﻿­]")
 _WS_RE = re.compile(r"\s+")
 
@@ -81,8 +83,10 @@ def strip_html(text: str | None, max_len: int | None = None) -> str:
     s = _ZW_RE.sub("", s)
     s = s.replace("\xa0", " ")
     s = _WS_RE.sub(" ", s).strip()
-    for r in _BOILERPLATE_RES:
-        s = r.sub("", s).strip()
+    low = s.lower()
+    if "]" in s or any(w in low for w in _BOILERPLATE_HINTS):      # the regexes are costly and almost never match
+        for r in _BOILERPLATE_RES:
+            s = r.sub("", s).strip()
     if max_len is not None:
         s = truncate(s, max_len)
     return s

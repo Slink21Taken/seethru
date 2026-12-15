@@ -2,25 +2,38 @@
 
 ``fetch_source(src, ctx)`` never raises: it returns a ``FetchResult`` with
 either enriched ``Article`` objects (or a market-data fragment) or an error
-string.  Politeness: per-host concurrency limits, client-side spacing for
-GDELT, honouring ``Retry-After`` / 429 with host-level back-off, a failure
-cool-down per source, a response-size cap and hard per-source time limits.
+string.  Politeness: conditional requests (ETag / Last-Modified, so an
+unchanged feed costs the outlet an empty 304), per-host concurrency limits,
+client-side spacing for GDELT and Google News, honouring ``Retry-After`` / 429 with host-level
+back-off, a failure cool-down per source, a response-size cap and hard
+per-source time limits.
+
+CPU matters as much as the network here: Render's free plan gives 0.1 CPU, and
+on 15 Dec 2026 one wave of 76 feeds cost over 5 s of CPU, so only 9 finished
+inside the wave's time limit. Hence the shared TLS context, the expat feed
+parser (feedparser is the fallback) and the skipping of old items before any
+text analysis.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import re
 import threading
 import time
+import xml.etree.ElementTree as ET
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from urllib.parse import quote, quote_plus, urlsplit
 
+import certifi
 import feedparser
 import requests
 from requests.adapters import HTTPAdapter
+from urllib3.util.ssl_ import create_urllib3_context
 
 import news_sources as ns
 from news_coins import extract_tickers
@@ -42,6 +55,10 @@ class FetchError(Exception):
     def __init__(self, message: str, *, ours: bool = False) -> None:
         super().__init__(message)
         self.ours = ours
+
+
+class NotModified(Exception):
+    """HTTP 304: the outlet says its feed has not changed since our last copy."""
 
 
 BUSY = "not reached in time (Seethru's server was busy)"
@@ -82,6 +99,7 @@ class FetchResult:
     duration_ms: int = 0
     fetched_at: float = 0.0
     skipped: bool = False              # not attempted (cool-down / back-off)
+    ours: bool = False                 # error caused by Seethru's own limits, not by the outlet
 
 
 # --------------------------------------------------------------------------
@@ -108,6 +126,8 @@ def reset_state() -> None:
     """Test helper: forget health, back-offs and host spacing."""
     with _HEALTH_LOCK:
         _HEALTH.clear()
+    with _KEPT_LOCK:
+        _KEPT.clear()
     with _HOST_LOCK:
         _BACKOFF.clear()
         for h in _HOSTS.values():
@@ -152,7 +172,8 @@ class _Host:
 _HOST_LOCK = threading.Lock()
 _HOSTS: dict[str, _Host] = {}
 _BACKOFF: dict[str, float] = {}
-_HOST_LIMITS = {"news.google.com": (3, 0.2), "api.gdeltproject.org": (1, 5.0), "www.bing.com": (2, 0.0),
+# Google News: a dozen searches within a few seconds earned a 429 that took ten sources out at once (15 Dec 2026).
+_HOST_LIMITS = {"news.google.com": (2, 1.5), "api.gdeltproject.org": (1, 5.0), "www.bing.com": (2, 0.0),
                 "api.coingecko.com": (2, 0.0), "www.sec.gov": (2, 0.5)}
 
 
@@ -179,6 +200,53 @@ def _retry_after(headers, default: float) -> float:
             return default
 
 
+# --- conditional requests: what we remember about the last good copy of a fixed feed
+@dataclass
+class Validators:
+    etag: str | None = None
+    last_modified: str | None = None
+
+
+@dataclass
+class _Kept:
+    validators: Validators
+    digest: bytes
+    articles: list
+    market: dict | None
+
+
+_KEPT_LOCK = threading.Lock()
+_KEPT: "OrderedDict[str, _Kept]" = OrderedDict()      # url -> last good copy (query-driven URLs are not kept)
+MAX_KEPT = 120
+
+CA_BUNDLE = certifi.where()
+_SSL_LOCK = threading.Lock()
+_SSL_CTX = None
+
+
+def _ssl_context():
+    """One verifying TLS context for every outlet. requests re-reads the whole CA bundle for each connection, which cost about
+    a second of CPU per wave."""
+    global _SSL_CTX
+    with _SSL_LOCK:
+        if _SSL_CTX is None:
+            ctx = create_urllib3_context()      # verifies certificates and host names by default
+            ctx.load_verify_locations(cafile=CA_BUNDLE)
+            _SSL_CTX = ctx
+        return _SSL_CTX
+
+
+class _SharedTLSAdapter(HTTPAdapter):
+    def init_poolmanager(self, *args, **kw):
+        kw["ssl_context"] = _ssl_context()
+        return super().init_poolmanager(*args, **kw)
+
+    def cert_verify(self, conn, url, verify, cert):
+        super().cert_verify(conn, url, verify, cert)
+        if verify is True:                      # default bundle: already loaded in the shared context
+            conn.ca_certs = conn.ca_cert_dir = None
+
+
 _TLS = threading.local()
 
 
@@ -188,7 +256,7 @@ def _session() -> requests.Session:
         s = requests.Session()
         s.headers.update({"User-Agent": USER_AGENT,
                           "Accept": "application/rss+xml, application/atom+xml, application/xml;q=0.9, application/json;q=0.9, text/xml;q=0.8, */*;q=0.5"})
-        ad = HTTPAdapter(pool_connections=8, pool_maxsize=8, max_retries=0)
+        ad = _SharedTLSAdapter(pool_connections=8, pool_maxsize=8, max_retries=0)
         s.mount("https://", ad)
         s.mount("http://", ad)
         s.max_redirects = 4
@@ -196,8 +264,11 @@ def _session() -> requests.Session:
     return s
 
 
-def http_get(url: str, *, timeout: float, max_bytes: int, deadline: float | None = None, connect: float = CONNECT_TIMEOUT) -> bytes:
-    """GET ``url``; raises FetchError with a short, URL-free message."""
+def http_get(url: str, *, timeout: float, max_bytes: int, deadline: float | None = None, connect: float = CONNECT_TIMEOUT,
+             validators: Validators | None = None) -> bytes:
+    """GET ``url``; raises FetchError with a short, URL-free message.
+
+    ``validators`` (updated in place from the response) makes the request conditional: NotModified is raised on a 304."""
     host = (urlsplit(url).hostname or "").lower()
     with _HOST_LOCK:
         until = _BACKOFF.get(host, 0.0)
@@ -218,9 +289,21 @@ def http_get(url: str, *, timeout: float, max_bytes: int, deadline: float | None
             time.sleep(wait)
     if not h.sem.acquire(timeout=max(0.1, total_limit - time.time())):
         raise FetchError(BUSY, ours=True)
+    if not deadline:
+        # Nobody is waiting on this fetch. Waiting for our own slot is not the outlet's time, and on a starved CPU neither is most
+        # of the rest: each read still has `timeout`, the whole body gets three times that before the outlet is called slow.
+        total_limit = time.time() + 3 * timeout
+    cond = {}
+    if validators and validators.etag:
+        cond["If-None-Match"] = validators.etag
+    if validators and validators.last_modified:
+        cond["If-Modified-Since"] = validators.last_modified
     try:
-        resp = _session().get(url, timeout=(min(connect, timeout), timeout), stream=True, allow_redirects=True)
+        resp = _session().get(url, timeout=(min(connect, timeout), timeout), stream=True, allow_redirects=True,
+                              **({"headers": cond} if cond else {}))
         try:
+            if resp.status_code == 304 and cond:
+                raise NotModified()
             if resp.status_code in (429, 503):
                 wait = _retry_after(resp.headers, 120.0 if resp.status_code == 429 else 60.0)
                 with _HOST_LOCK:
@@ -235,10 +318,12 @@ def http_get(url: str, *, timeout: float, max_bytes: int, deadline: float | None
                     break  # size cap: parse what we have (feedparser is lenient)
                 if time.time() > total_limit:
                     raise FetchError(BUSY, ours=True) if cut_by_wave else FetchError("timeout (slow response)")
+            if validators is not None:
+                validators.etag, validators.last_modified = resp.headers.get("ETag"), resp.headers.get("Last-Modified")
             return bytes(buf)
         finally:
             resp.close()
-    except FetchError:
+    except (FetchError, NotModified):
         raise
     except requests.exceptions.ConnectTimeout:
         raise FetchError("connect timeout") from None
@@ -264,7 +349,84 @@ def _entry_date(e):
     return e.get("published_parsed") or e.get("updated_parsed") or e.get("published") or e.get("updated")
 
 
+_ATOM = "{http://www.w3.org/2005/Atom}"
+_RSS1 = "{http://purl.org/rss/1.0/}"
+_DC_DATE = "{http://purl.org/dc/elements/1.1/}date"
+_CONTENT = "{http://purl.org/rss/1.0/modules/content/}encoded"
+
+
+def _text(el) -> str:
+    return ("".join(el.itertext()) if len(el) else el.text or "").strip()
+
+
+def _rss_item(item, ns_: str) -> dict:
+    e: dict = {}
+    for c in item:
+        tag = c.tag[len(ns_):] if ns_ and isinstance(c.tag, str) and c.tag.startswith(ns_) else c.tag
+        if tag == "title":
+            e.setdefault("title", _text(c))
+        elif tag == "link":
+            e.setdefault("link", _text(c))
+        elif tag == "description":
+            e.setdefault("summary", _text(c))
+        elif tag == _CONTENT:
+            e.setdefault("content", [{"value": _text(c)}])
+        elif tag == "pubDate":
+            e.setdefault("published", _text(c))
+        elif tag == _DC_DATE:
+            e.setdefault("updated", _text(c))
+        elif tag == "guid":
+            e.setdefault("id", _text(c))
+        elif tag == "source":
+            e.setdefault("source", {"title": _text(c), "href": c.get("url", "")})
+        elif tag == _ATOM + "link" and c.get("rel", "alternate") == "alternate":
+            e.setdefault("_alt", c.get("href", ""))
+        elif isinstance(tag, str) and tag.endswith("}Source"):      # Bing's News:Source
+            e.setdefault("news_source", _text(c))
+    if not e.get("link"):
+        e["link"] = e.pop("_alt", "")
+    return e
+
+
+def _atom_entry(entry) -> dict:
+    e: dict = {}
+    for c in entry:
+        tag = c.tag[len(_ATOM):] if isinstance(c.tag, str) and c.tag.startswith(_ATOM) else None
+        if tag in ("title", "summary", "published", "updated", "id"):
+            e.setdefault(tag, _text(c))
+        elif tag == "content":
+            e.setdefault("content", [{"value": _text(c)}])
+        elif tag == "link" and c.get("rel", "alternate") == "alternate":
+            e.setdefault("link", c.get("href", ""))
+    return e
+
+
+def _fast_entries(content: bytes) -> list | None:
+    """RSS 2.0 / RSS 1.0 / Atom through expat, some 20 times cheaper than feedparser. None = not plain well-formed XML of a known
+    kind (broken markup, a cut-off body, relative links, a DTD): let feedparser deal with it."""
+    if b"<!DOCTYPE" in content[:4096] or b"<!ENTITY" in content:
+        return None
+    try:
+        root = ET.fromstring(content.lstrip())
+    except (ET.ParseError, ValueError, LookupError):
+        return None
+    if root.tag == "rss":
+        out = [_rss_item(i, "") for i in root.iterfind("channel/item")]
+    elif root.tag == "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}RDF":
+        out = [_rss_item(i, _RSS1) for i in root.iterfind(_RSS1 + "item")]
+    elif root.tag == _ATOM + "feed":
+        out = [_atom_entry(i) for i in root.iterfind(_ATOM + "entry")]
+    else:
+        return None
+    if any(not str(e.get("link") or e.get("id") or "").startswith(("http://", "https://")) for e in out):
+        return None
+    return out
+
+
 def parse_feed_entries(content: bytes) -> list:
+    fast = _fast_entries(content)
+    if fast:
+        return fast
     d = feedparser.parse(content)
     if not d.entries:
         if d.get("bozo") or not d.get("version"):
@@ -510,15 +672,15 @@ def _build(raw: dict, src: ns.Source, now: datetime, now_ts: float) -> Article |
     else:
         sid, name = ns.source_outlet(src)
         region = src.region
+    pub = parse_date(raw.get("published"), now)
+    if pub and (now_ts - pub.timestamp()) > MAX_AGE_DAYS * 86400:
+        return None
     title = clean_title(raw.get("title"), raw.get("outlet_name") or name)
     if not title or len(title) < 8 or is_reference_page(title):
         return None
     summary = strip_html(raw.get("summary"), 300)
     if summary and summary.lower().rstrip(". ") == title.lower().rstrip(". "):
         summary = ""
-    pub = parse_date(raw.get("published"), now)
-    if pub and (now_ts - pub.timestamp()) > MAX_AGE_DAYS * 86400:
-        return None
     if not passes_gate(src.gate, title, summary):
         return None
     crypto_ctx = src.crypto and not raw.get("community")
@@ -537,7 +699,18 @@ def build_articles(raws: list[dict], src: ns.Source, now: datetime | None = None
     now_ts = now.timestamp()
     seen: set[str] = set()
     arts: list[Article] = []
+    # Newest first, and stop once the source's quota is full: the text analysis of items that are dropped anyway was pure waste.
+    dated = []
     for r in raws:
+        try:
+            pub = parse_date(r.get("published"), now)
+        except Exception:  # noqa: BLE001 - one odd date must not lose the feed
+            pub = None
+        dated.append((pub.timestamp() if pub else 0.0, {**r, "published": pub}))
+    dated.sort(key=lambda t: t[0], reverse=True)
+    for _, r in dated:
+        if len(arts) >= src.max_items:
+            break
         try:
             a = _build(r, src, now, now_ts)
         except Exception as e:  # one bad entry must not lose the feed
@@ -547,8 +720,7 @@ def build_articles(raws: list[dict], src: ns.Source, now: datetime | None = None
             continue
         seen.add(a.key)
         arts.append(a)
-    arts.sort(key=lambda a: a.published.timestamp() if a.published else 0.0, reverse=True)
-    return arts[: src.max_items]
+    return arts
 
 
 # --------------------------------------------------------------------------
@@ -573,21 +745,36 @@ def fetch_source(src: ns.Source, *, q_encoded: str = "", days: int = 3, force: b
                 _record(src.id, ok=False, skipped=True)
                 return res
         url = render_url(src, q_encoded, days)
-        body = http_get(url, timeout=src.timeout, max_bytes=src.max_bytes, deadline=deadline,
-                        connect=8.0 if src.slow else CONNECT_TIMEOUT)
-        if src.role == "market":
+        with _KEPT_LOCK:
+            kept = None if src.query else _KEPT.get(url)
+        val = None if src.query else Validators(kept.validators.etag, kept.validators.last_modified) if kept else Validators()
+        body, digest = None, b""
+        try:
+            body = http_get(url, timeout=src.timeout, max_bytes=src.max_bytes, deadline=deadline,
+                            connect=8.0 if src.slow else CONNECT_TIMEOUT, validators=val)
+            digest = hashlib.sha1(body).digest()
+        except NotModified:
+            pass
+        if kept and (body is None or digest == kept.digest):        # unchanged: nothing to parse or analyse again
+            res.articles, res.market = kept.articles, kept.market
+        elif src.role == "market":
             res.market = _MARKET_PARSERS[src.parser](body)
-            count = len(res.market)
         else:
-            raws = _PARSERS[src.parser](body, src)
-            res.articles = build_articles(raws, src)
-            count = len(res.articles)
+            res.articles = build_articles(_PARSERS[src.parser](body, src), src)
+        if val is not None and body is not None:
+            with _KEPT_LOCK:
+                _KEPT[url] = _Kept(val, digest, res.articles, res.market)
+                _KEPT.move_to_end(url)
+                while len(_KEPT) > MAX_KEPT:
+                    _KEPT.popitem(last=False)
+        count = len(res.market) if src.role == "market" else len(res.articles)
         res.duration_ms = int((time.time() - t0) * 1000)
         _record(src.id, ok=True, count=count, dur_ms=res.duration_ms)
     except FetchError as e:
         res.error = str(e)
         if e.ours:
             # Seethru ran out of time, not the outlet: no cool-down, and the outlet is tried early in the next wave.
+            res.ours = True
             res.duration_ms = int((time.time() - t0) * 1000)
             return res
     except Exception as e:  # parser bug / unexpected payload: isolate to this source

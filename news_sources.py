@@ -242,6 +242,20 @@ SOURCES: list[Source] = [
     _dead("tradingview_ideas", "TradingView Ideas", "https://www.tradingview.com/feed/", "Excluded by choice: user chart ideas, not news"),
 ]
 
+# How long one copy of a source stays fresh, as a multiple of news_aggregator.CACHE_TTL (5 min). Asking an outlet more often than
+# it publishes only costs both sides: official bodies post a few items a day, news outlets a few an hour.
+_SLOW_MOVING = {"sec_press", "sec_litigation", "cftc", "fed_press", "ecb_press", "boe", "fca", "fsb", "doj", "sfc_hk", "whitehouse",
+                "chainalysis", "ethereum_blog", "wamda", "forbes_me", "fintechnews_me", "nftevening", "llama_hacks"}
+
+
+def refresh_factor(s: Source) -> float:
+    if s.id in _SLOW_MOVING:
+        return 6.0
+    if s.role == "market" or s.query:
+        return 1.0
+    return 3.0 if s.parser == "gnews" else 2.0      # a dozen searches on one host: Google answers 429 when asked too often
+
+
 BY_ID: dict[str, Source] = {s.id: s for s in SOURCES}
 assert len(BY_ID) == len(SOURCES), "duplicate source id"
 

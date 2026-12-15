@@ -260,6 +260,7 @@ export default function NewsView() {
                 {coverage.durationMs != null ? ` in ${formatDuration(coverage.durationMs)}` : ''}
                 {coverage.cached ? ' · cached' : ''}
                 {coverage.failed.length > 0 ? ` · ${coverage.failed.length} unavailable` : ''}
+                {coverage.pending.length > 0 ? ` · ${coverage.pending.length} still loading` : ''}
               </span>
               <button type="button" className="nv-linkbtn" onClick={() => setDrawerOpen(true)}>
                 Source details

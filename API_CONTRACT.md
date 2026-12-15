@@ -20,7 +20,9 @@ def aggregate_news(query: str | None = None, *, hours: int = 72,
 def list_sources() -> list[dict]
 ```
 - Blocking, thread-safe, **never raises** (per-source failures go in `stats`).
-- Fetches sources concurrently; TTL cache (~5 min); `refresh=True` bypasses it.
+- Fetches sources concurrently; TTL cache (~5 min per result, 5-30 min per source); `refresh=True` bypasses it,
+  except that no source is asked twice within 2 minutes.
+- `patient=True` (News page, start-up warm-up) waits up to 40 s for 95% of the sources instead of 18 s for 80%.
 - Target: < 10 s cold, < 300 ms warm.
 
 `aggregate_news` returns:
@@ -32,6 +34,7 @@ def list_sources() -> list[dict]
   "stats": {
     "sources_checked": 24, "sources_ok": 21,
     "sources_failed": [{"source": "coindesk", "error": "HTTP 429"}],
+    "sources_pending": ["fsb"],   // additive: still being fetched; not failed, included in the next result
     "articles_fetched": 412, "stories": 30, "duration_ms": 4200, "cached": false
   },
   "market": {                       // null if unavailable

@@ -3,7 +3,7 @@ import { REGION_LABELS } from './newsModel'
 
 /** Rail card: how many outlets responded, a dot per source, and who failed. */
 export default function CoverageCard({ coverage, sources, sourcesStatus, loading, onOpen, onLens, uaeCount }) {
-  const { checked, ok, failed } = coverage
+  const { checked, ok, failed, pending } = coverage
   const enabled = sources.filter((s) => s.enabled)
   const byRegion = enabled.reduce((acc, s) => ({ ...acc, [s.region]: (acc[s.region] || 0) + 1 }), {})
   const failedNames = new Set(failed.map((f) => f.name.toLowerCase()))
@@ -50,6 +50,9 @@ export default function CoverageCard({ coverage, sources, sourcesStatus, loading
                 <strong>{failed.length} didn’t respond:</strong> {failed.slice(0, 3).map((f) => f.name).join(', ')}
                 {failed.length > 3 ? ` +${failed.length - 3} more` : ''}
               </p>
+            )}
+            {pending.length > 0 && (
+              <p className="nv-quiet">{pending.length} still loading. Reload in a few seconds to include them.</p>
             )}
           </>
         ) : (

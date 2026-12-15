@@ -98,7 +98,7 @@ def patch_aggregator(monkeypatch):
     calls: list[dict] = []
 
     def install(payload=None, *, sources=None, raises: Exception | None = None, per_query=None):
-        def fake_aggregate(query=None, *, hours=72, max_stories=30, category=None, refresh=False):
+        def fake_aggregate(query=None, *, hours=72, max_stories=30, category=None, refresh=False, patient=False):
             calls.append({"query": query, "hours": hours, "max_stories": max_stories,
                           "category": category, "refresh": refresh})
             if raises:

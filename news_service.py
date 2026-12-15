@@ -52,12 +52,12 @@ def empty_payload(query: str | None, hours: int, error: str | None = None) -> di
 
 
 def fetch_news(query: str | None = None, *, hours: int = 72, max_stories: int = 30,
-               category: str | None = None, refresh: bool = False) -> dict:
+               category: str | None = None, refresh: bool = False, patient: bool = False) -> dict:
     """aggregate_news() that can never raise and always returns a contract-shaped dict."""
     try:
         from news_aggregator import aggregate_news
         payload = aggregate_news(query or None, hours=hours, max_stories=max_stories,
-                                 category=category or None, refresh=refresh)
+                                 category=category or None, refresh=refresh, **({"patient": True} if patient else {}))
         if not isinstance(payload, dict) or not isinstance(payload.get("stories", []), list):
             raise ValueError("malformed aggregate_news payload")
         payload.setdefault("stories", [])
@@ -181,8 +181,12 @@ def render_answer_markdown(briefing: dict, payload: dict, *, notes: list[str] | 
 def failed_sources_warning(payload: dict) -> str | None:
     stats = payload.get("stats") or {}
     failed = stats.get("sources_failed") or []
+    pending = stats.get("sources_pending") or []
     checked = stats.get("sources_checked")
+    of = f" of {checked}" if checked else ""
+    parts = []
     if failed:
-        of = f" of {checked}" if checked else ""
-        return f"{len(failed)}{of} news source(s) did not respond; coverage may be incomplete."
-    return None
+        parts.append(f"{len(failed)}{of} news source(s) did not respond")
+    if pending:
+        parts.append(f"{len(pending)}{'' if failed else of} news source(s) still loading")
+    return "; ".join(parts) + "; coverage may be incomplete." if parts else None

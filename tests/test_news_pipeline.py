@@ -1,4 +1,5 @@
 """Aggregator pipeline tests against canned fixtures (offline, deterministic)."""
+import threading
 import time
 from datetime import datetime, timezone
 
@@ -225,7 +226,15 @@ def test_warm_call_is_cached_fast_and_isolated(net):
     assert na.aggregate_news()["stories"]
 
 
-def test_refresh_bypasses_cache(net):
+def test_refresh_does_not_ask_an_outlet_twice_within_two_minutes(net):
+    na.aggregate_news()
+    n = len(net.calls)
+    r = na.aggregate_news(refresh=True)
+    assert len(net.calls) == n and r["stats"]["cached"] is False and r["stats"]["sources_ok"] == r["stats"]["sources_checked"]
+
+
+def test_refresh_bypasses_cache(net, monkeypatch):
+    monkeypatch.setattr(na, "MIN_REFRESH_S", 0.0)
     na.aggregate_news()
     n = len(net.calls)
     r = na.aggregate_news(refresh=True)
@@ -245,6 +254,50 @@ def test_ttl_expiry_refetches(net, monkeypatch):
     monkeypatch.setattr(na, "CACHE_TTL", 0.0)
     na.aggregate_news()
     assert len(net.calls) > n
+
+
+def test_slow_moving_sources_stay_fresh_longer():
+    by = ns.BY_ID
+    assert ns.refresh_factor(by["sec_press"]) > ns.refresh_factor(by["cointelegraph"]) > ns.refresh_factor(by["coingecko_price"])
+    assert ns._SLOW_MOVING <= set(by)
+
+
+def test_a_source_that_is_late_is_pending_not_failed_and_lands_in_the_next_result(net, monkeypatch):
+    # Render, 15 Dec 2026: "9 of 76 outlets responded" although 67 had answered; their downloads were cut off and thrown away.
+    gate = threading.Event()
+
+    def slow(url, **kw):
+        if "decrypt.test" in url:
+            gate.wait(5)
+        return net(url, **kw)
+    monkeypatch.setattr(nf, "http_get", slow)
+    monkeypatch.setattr(na, "GLOBAL_DEADLINE", 0.5)
+    monkeypatch.setattr(na, "PARTIAL_TTL", 0.0)
+    st = na.aggregate_news()["stats"]
+    assert st["sources_pending"] == ["decrypt"] and st["sources_failed"] == []
+    assert st["sources_ok"] == st["sources_checked"] - 1
+    gate.set()
+    for _ in range(100):
+        if na._cache_get(("decrypt",)):
+            break
+        time.sleep(0.02)
+    st = na.aggregate_news()["stats"]
+    assert st["sources_pending"] == [] and st["sources_ok"] == st["sources_checked"]
+    assert net.count("decrypt.test") == 1, "the late download was used, not repeated"
+
+
+def test_the_news_page_waits_for_late_sources_and_a_hurried_caller_does_not(net, monkeypatch):
+    def slow(url, **kw):
+        if "decrypt.test" in url:
+            time.sleep(1.0)
+        return net(url, **kw)
+    monkeypatch.setattr(nf, "http_get", slow)
+    monkeypatch.setattr(na, "GLOBAL_DEADLINE", 0.3)
+    monkeypatch.setattr(na, "PATIENT_SHARE", 1.0)
+    assert na.aggregate_news()["stats"]["sources_pending"] == ["decrypt"]
+    st = na.aggregate_news(patient=True)["stats"]        # right after: does not settle for the partial result
+    assert st["sources_pending"] == [] and st["sources_ok"] == st["sources_checked"]
+    assert net.count("decrypt.test") == 1
 
 
 # ---- failure handling ---------------------------------------------------------------------------

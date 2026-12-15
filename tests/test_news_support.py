@@ -103,7 +103,7 @@ class FakeNet:
         self.fail_all: str | None = None
         self.overrides: dict[str, bytes] = {}
 
-    def __call__(self, url, *, timeout, max_bytes, deadline=None, connect=3.05):
+    def __call__(self, url, *, timeout, max_bytes, deadline=None, connect=3.05, validators=None):
         self.calls.append(url)
         if self.fail_all:
             raise nf.FetchError(self.fail_all)
