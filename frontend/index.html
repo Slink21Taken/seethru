@@ -43,6 +43,8 @@
          Synchronous external script (public/theme-init.js): runs before first paint,
          and keeps the production CSP free of 'unsafe-inline' for scripts. -->
     <script src="/theme-init.js"></script>
+    <!-- Vercel Web Analytics. Served from our own origin, so the CSP allows it. -->
+    <script defer src="/_vercel/insights/script.js"></script>
     <style>
       html { background: #0a0b14; color-scheme: dark; }
       html[data-theme='light'] { background: #f5f4fb; color-scheme: light; }
