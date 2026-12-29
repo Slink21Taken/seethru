@@ -128,14 +128,14 @@ def test_non_object_and_empty_replies_are_rejected():
 
 def test_verification_block_copies_card_values_by_code():
     block = v.verification_block(CANDS, make_ledger())
-    assert "**$WIF** (solana): risk score 38/100 (higher = riskier); partially verified" in block and "[E1]" in block
+    assert "**$WIF** (solana): risk score 38/100 (higher = riskier); some checks returned no data" in block and "[E1]" in block
     unscored = [dict(CANDS[0], score={"risk_score": None, "data_completeness": "none"})]
-    assert "not scored; unverified" in v.verification_block(unscored, make_ledger())
+    assert "not scored; no source returned data" in v.verification_block(unscored, make_ledger())
 
 
 def test_deterministic_composition_cannot_say_safe_and_cites_rows():
     final = v.compose_deterministic("check wif", make_ledger(), CANDS, reason="validation")
-    assert "risk score 38/100" in final.answer_md and "partially verified" in final.answer_md and final.fallback == "validation"
+    assert "risk score 38/100" in final.answer_md and "some checks returned no data" in final.answer_md and final.fallback == "validation"
     assert not v.safety_problems(final.answer_md, CANDS) and final.claims and final.claims[0]["evidence_ids"] == ["E1"]
     empty = v.compose_deterministic("x", Ledger(), [], reason="validation")
     assert "could not collect any evidence" in empty.answer_md
@@ -186,7 +186,7 @@ def test_two_bad_outputs_fall_back_to_deterministic_composition(client, world, l
     a = done["agent"]
     assert llm.writer_calls == 2 and a["fallback"] == "validation" and a["confidence"] is None and a["mode"] == "agent"
     assert done["summary_source"] == "deterministic" and "E99" not in done["answer"]
-    assert "risk score 0/100" in done["answer"] and "failed Seethru's validation" in " ".join(done["warnings"])
+    assert "risk score 0/100" in done["answer"] and "did not match the evidence" in " ".join(done["warnings"])
     assert not v.safety_problems(done["answer"], done["candidates"])
 
 
@@ -210,7 +210,9 @@ def test_the_final_answer_never_carries_html(client, world, llm, agent_on):
 
 def test_fullwidth_citation_brackets_become_ordinary_citations():
     """Live: the writer sometimes cites as 【E4】, which the site cannot turn into a link."""
-    assert v.sanitize_text("Prices fell【E4】 and rates rose 【E2、E3】.") == "Prices fell [E4] and rates rose [E2,E3]."
+    assert v.sanitize_text("Prices fell【E4】 and rates rose 【E2、E3】.") == "Prices fell [E4] and rates rose [E2, E3]."
+    # M16, live: "[ E1 ][ E6 ]" stayed plain text in 2 of 6 answers
+    assert v.sanitize_text("VARA acted [ E1 ][ E6 ] and [ E2 ,E3 ].") == "VARA acted [E1][E6] and [E2, E3]."
 
 
 def test_uae_search_falls_back_to_the_regional_desk(world):
@@ -220,4 +222,4 @@ def test_uae_search_falls_back_to_the_regional_desk(world):
     spec = tools.get("uae_regulatory_search")
     args, _ = tools.parse_args(spec, {"queries": ["WIF", "BONK"], "why": "t"})
     out = tools.execute(spec, args)
-    assert out.ok and "found nothing specific" in out.evidence[0].text and any(r.kind == "news_story" for r in out.evidence)
+    assert out.ok and "Nothing was found on that exact point" in out.evidence[0].text and any(r.kind == "news_story" for r in out.evidence)

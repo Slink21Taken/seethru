@@ -1,54 +1,36 @@
-// The agent's final answer: markdown with evidence chips, a grounding badge
-// computed by code ("evidence-checked", never "safe"), the claims it rests on,
-// and follow-up suggestions.
+// The agent's final answer: markdown with evidence chips, how many of its statements match their evidence (counted by
+// code, never by the model, and never worded as a grade), the statements themselves, and questions to ask next.
 
 import { useId, useState } from 'react'
-import AgentIcon from './AgentIcon'
 import AgentMarkdown from './AgentMarkdown'
 import ClaimChecks from './ClaimChecks'
-import { stripClaimsBlock } from './agentModel'
+import { fallbackReason, stripClaimsBlock } from './agentModel'
 import Icon from '../components/Icon'
 
-function ConfidenceBadge({ value }) {
+function MatchBadge({ claims, confidence, newsOnly, words }) {
   const [open, setOpen] = useState(false)
   const id = useId()
-  const pct = Math.round(value * 100)
+  const matched = Math.round(confidence * claims)
   return (
     <div className="ag-conf-wrap">
-      <span className="ag-conf">
-        <AgentIcon name="verifier" size={14} />
-        <span className="ag-conf-label">Evidence-checked</span>
-        <strong className="ag-conf-pct tnum">{pct}%</strong>
-        <span className="ag-conf-bar" aria-hidden="true">
-          <span style={{ width: `${pct}%` }} />
-        </span>
-      </span>
-      <button
-        type="button"
-        className="ag-conf-info"
-        aria-expanded={open}
-        aria-controls={id}
-        aria-label="What does evidence-checked mean?"
-        onClick={() => setOpen((v) => !v)}
-      >
+      <span className="ag-conf">{words.matched(matched, claims)}</span>
+      <button type="button" className="ag-conf-info" aria-expanded={open} aria-controls={id} aria-label={words.matchedHelp} onClick={() => setOpen((v) => !v)}>
         <Icon name="help" size={14} />
       </button>
       <p className="ag-conf-explain" id={id} hidden={!open}>
-        Computed by code, not reported by the model: the share of the answer’s claims whose evidence ids exist and whose numbers appear in
-        that evidence. It measures grounding, not truth, and it is never a safety rating.
-        {pct < 60 && ' Fewer claims than usual could be matched to evidence, so double-check the details before relying on this.'}
+        {words.matchedWhy}
       </p>
+      {newsOnly && <p className="ag-conf-only">{words.newsOnly}</p>}
     </div>
   )
 }
 
-function Claims({ claims, known, onEvidence }) {
+function Claims({ claims, known, onEvidence, words }) {
   if (claims.length === 0) return null
   return (
     <details className="ag-claims">
       <summary>
-        <span>How this answer is grounded</span>
-        <span className="ag-count tnum">{claims.length} {claims.length === 1 ? 'claim' : 'claims'}</span>
+        <span>{words.statements(claims.length)}</span>
         <Icon name="chevron-down" size={14} className="ag-chev" />
       </summary>
       <ul className="ag-claim-list">
@@ -56,7 +38,7 @@ function Claims({ claims, known, onEvidence }) {
           <li key={i} className="ag-claim">
             <span className="ag-claim-text">{c.text}</span>
             {c.evidenceIds.length > 0 ? (
-              <span className="ag-claim-ev" role="group" aria-label="Evidence for this claim">
+              <span className="ag-claim-ev" role="group" aria-label="Evidence for this statement">
                 {c.evidenceIds.map((id) =>
                   known.has(id) ? (
                     <button key={id} type="button" className="ag-ev" onClick={() => onEvidence(id)} aria-label={`Show evidence ${id}`}>
@@ -71,7 +53,7 @@ function Claims({ claims, known, onEvidence }) {
                 )}
               </span>
             ) : (
-              <span className="ag-claim-none">no evidence cited</span>
+              <span className="ag-claim-none">{words.noEvidence}</span>
             )}
           </li>
         ))}
@@ -80,28 +62,23 @@ function Claims({ claims, known, onEvidence }) {
   )
 }
 
-export default function AgentAnswer({ state, known, onEvidence, onFollowUp, running }) {
+const NEWS_KINDS = new Set(['news_story', 'news_summary', 'news_context'])
+
+export default function AgentAnswer({ state, known, onEvidence, onFollowUp, running, words }) {
   const a = state.answer
-  const mode = state.mode
-  const head =
-    mode === 'fallback'
-      ? { icon: 'gauge', text: 'Rule-based answer', note: 'Written by deterministic code from the verified data, without an AI model. Scores are rule-based.' }
-      : mode === 'fast_lane'
-        ? { icon: 'bolt', text: 'Fast lane', note: 'A single-token question answered directly from verified data. Scores are rule-based, not model output.' }
-        : { icon: 'sparkle', text: 'AI agent answer', note: 'Written from the evidence listed below. Scores are rule-based, not model output.' }
+  const byCode = Boolean(state.fallback) || (a && !a.byAi)
+  const reason = words.dir === 'ltr' ? fallbackReason(state.fallback) : ''
+  const cited = (a?.claims ?? []).flatMap((c) => c.evidenceIds).map((id) => a.evidence.byId[id]).filter(Boolean)
+  const newsOnly = cited.length > 0 && cited.every((e) => NEWS_KINDS.has(e.kind))
 
   return (
-    <section className="answer card ag-answer" aria-label="Agent answer" aria-live="polite" aria-busy={running}>
+    <section className="answer card ag-answer" dir={words.dir} aria-label={words.answer} aria-live="polite" aria-busy={running}>
       <header className="answer-head">
-        <span className="answer-badge">
-          <AgentIcon name={head.icon} size={14} />
-          {head.text}
-        </span>
-        <span className="answer-note">{head.note}</span>
-        {a?.confidence != null && <ConfidenceBadge value={a.confidence} />}
+        <h2 className="answer-title">{words.answer}</h2>
+        {a && <span className="answer-note">{byCode ? `${words.byCode}${reason && ` ${reason}.`}` : words.byAi}</span>}
       </header>
 
-      <ClaimChecks checks={state.claimChecks} known={known} onEvidence={onEvidence} query={state.query} />
+      <ClaimChecks checks={state.claimChecks} known={known} onEvidence={onEvidence} words={words} />
 
       {a?.md.trim() ? (
         <AgentMarkdown markdown={state.claimChecks?.length ? stripClaimsBlock(a.md) : a.md} known={known} onEvidence={onEvidence} />
@@ -113,16 +90,27 @@ export default function AgentAnswer({ state, known, onEvidence, onFollowUp, runn
         </div>
       )}
 
-      {a && <Claims claims={a.claims} known={known} onEvidence={onEvidence} />}
+      {a?.warnings.length > 0 && (
+        <ul className="answer-notes">
+          {a.warnings.map((w) => (
+            <li key={w}>{w}</li>
+          ))}
+        </ul>
+      )}
+
+      {a?.confidence != null && a.claims.length > 0 && !byCode && (
+        <MatchBadge claims={a.claims.length} confidence={a.confidence} newsOnly={newsOnly} words={words} />
+      )}
+
+      {a && !a.claims.every((c) => a.md.includes(c.text.replace(/[ .]+$/, ''))) && <Claims claims={a.claims} known={known} onEvidence={onEvidence} words={words} />}
 
       {a && a.suggestions.length > 0 && (
-        <div className="ag-follow" role="group" aria-label="Suggested follow-up questions">
-          <span className="ag-label">Ask next</span>
+        <div className="ag-follow" role="group" aria-label={words.next}>
+          <span className="ag-label">{words.next}</span>
           <ul className="ag-follow-list">
             {a.suggestions.map((s) => (
               <li key={s}>
                 <button type="button" className="ag-follow-btn" onClick={() => onFollowUp(s)}>
-                  <AgentIcon name="reply" size={14} />
                   <span className="ag-follow-text" dir="auto">{s}</span>
                 </button>
               </li>

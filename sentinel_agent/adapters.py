@@ -15,13 +15,21 @@ import logging
 import re
 import time
 from dataclasses import dataclass, field
+from datetime import datetime, timezone
 from typing import Any, AsyncIterator
 
 from safety import clean_text, safe_error_message
-from score import market_result
+from score import market_result, market_since
+from news_text import is_advert, is_forecast, passes_gate
+from synthesize import count, verification_phrase
 
 from . import guard
 from .types import MAX_EVIDENCE_TEXT_CHARS, Evidence
+
+# What a reader knows the checks as; a row that says "goplus_solana" explains nothing.
+SOURCE_NAMES = {"dexscreener": "DexScreener", "helius": "Helius", "goplus": "GoPlus", "goplus_solana": "GoPlus", "birdeye": "Birdeye",
+                "birdeye_market": "Birdeye", "geckoterminal": "GeckoTerminal", "sell_test": "the sell test",
+                "solscan_creator_history": "the creator's history", "news_corroboration": "news"}
 
 log = logging.getLogger("sentinel.agent.adapters")
 
@@ -71,8 +79,8 @@ def synthesize_guarded(query: str, scored: list[dict]) -> dict:
     return a.synthesize(query, scored, llm_call_fn=a.groq_llm_call_fn)
 
 
-def failed_sources_warning(payload: dict) -> str | None:
-    return _app().news_service.failed_sources_warning(payload)
+def failed_sources_warning(payload: dict, *, arabic: bool = False) -> str | None:
+    return _app().news_service.failed_sources_warning(payload, arabic=arabic)
 
 
 def greeting_answer() -> str:
@@ -131,13 +139,6 @@ def _http_url(url: Any) -> str | None:
     if isinstance(url, str) and re.match(r"^https?://[^\s<>()\"']{1,400}$", url):
         return url
     return None
-
-
-VERIFICATION_PHRASE = {
-    "complete": "verified (all expected checks returned data)",
-    "partial": "partially verified (some checks returned no data)",
-    "none": "unverified (no check returned data)",
-}
 
 
 class RowSink:
@@ -300,10 +301,13 @@ def holder_row(c: dict) -> tuple[str, dict] | None:
             data[key] = value
 
     if d.get("holder_count"):
-        add("holder_count", f"{d['holder_count']:,} holders", d["holder_count"])
+        add("holder_count", count(d["holder_count"], "holder"), d["holder_count"])
     v = d.get("top10_holder_percent")
-    add("top10_holder_percent", f"top wallets hold {v}% of supply (pools, locks and burns excluded; may include exchanges)", v)
-    top = [f"{short_addr(h.get('address'))} {h.get('percent')}%" for h in (d.get("top_holders") or [])[:3] if h.get("address")]
+    add("top10_holder_percent", f"top wallets hold {v}% of supply (pools, locks and burns excluded)", v)
+    v = d.get("exchange_holder_percent")
+    if v:
+        add("exchange_holder_percent", f"{v}% of supply is in labelled exchange wallets", v)
+    top = [f"{short_addr(h.get('address'))} {h.get('percent')}% ({h.get('label') or 'owner not identified'})" for h in (d.get("top_holders") or [])[:3] if h.get("address")]
     if top:
         parts.append("largest: " + ", ".join(top))
         data["top_holder_percents"] = [h.get("percent") for h in d["top_holders"][:3]]
@@ -343,10 +347,10 @@ def _market_parts(dex: dict) -> tuple[list[str], dict]:
     if pc:
         parts.append(f"24h price change {pc}")
         mdata["price_change_h24"] = float(dex["price_change_h24"])
-    created = dex.get("pair_created_at")
+    created = market_since(dex)
     if isinstance(created, (int, float)) and created > 0:
         days = max(0.0, (time.time() - created / 1000) / 86400)
-        parts.append(f"pair age {days:,.0f} days" if days >= 1 else f"pair age {days * 24:.0f} hours")
+        parts.append(f"trading for {days:,.0f} days" if days >= 1 else f"trading for {days * 24:.0f} hours")
         mdata["pair_age_days"] = round(days, 1)
     if dex.get("pair_count"):
         mdata["pair_count"] = dex["pair_count"]
@@ -354,7 +358,7 @@ def _market_parts(dex: dict) -> tuple[list[str], dict]:
             noun = "markets" if dex.get("source") == "birdeye" else "pairs"
             parts.append(f"liquidity and volume summed over {dex['pair_count']} {noun}" + (" (more exist)" if dex.get("pairs_truncated") else ""))
     if dex.get("holder_count"):
-        parts.append(f"{dex['holder_count']:,} holders")
+        parts.append(count(dex["holder_count"], "holder"))
         mdata["holder_count"] = dex["holder_count"]
     if dex.get("buys_h24") is not None and dex.get("sells_h24") is not None:
         parts.append(f"24h trades {dex['buys_h24']:,} buys / {dex['sells_h24']:,} sells")
@@ -392,16 +396,16 @@ def evidence_from_candidate(sink: RowSink, c: dict) -> tuple[list[str], str]:
                 f"That is not the same as low risk.")
         digest = f"{label}{where}: not scored, no live market found"
     elif unscored:
-        text = (f"{label}{where}: not scored; {VERIFICATION_PHRASE['none']}. It may not exist, may not trade on a DEX yet, "
+        text = (f"{label}{where}: not scored; no source returned data. It may not exist, may not trade on a DEX yet, "
                 f"or may be on a chain Seethru cannot check.")
         digest = f"{label}{where}: not scored, unverified (no data)"
     else:
-        text = f"{label}{where}: risk score {rs}/100 (higher = riskier); {VERIFICATION_PHRASE.get(completeness, 'unverified')}."
+        text = f"{label}{where}: risk score {rs}/100 (higher = riskier); {verification_phrase(score)}."
         if flagged:
             text += " Risk factors: " + "; ".join(flagged) + "."
         digest = f"{label}{where}: risk {rs}/100, {verification.replace('_', ' ')}"
     if failed:
-        text += " Unavailable checks: " + ", ".join(sorted(failed)) + "."
+        text += " Did not answer: " + ", ".join(sorted({SOURCE_NAMES.get(n, n) for n in failed})) + "."
     data = {"ticker": (c.get("ticker") or "").lstrip("$") or None, "chain": chain, "address": c.get("contract_address"),
             "risk_score": rs, "bucket": score.get("bucket"), "data_completeness": completeness,
             "verification": verification}
@@ -463,8 +467,8 @@ def evidence_from_candidate(sink: RowSink, c: dict) -> tuple[list[str], str]:
     news = c.get("news_context") or {}
     if news.get("stories"):
         top, bad = guard.withhold_if_hostile((news["stories"][0] or {}).get("headline"), limit=140)
-        txt = (f"{label} news context: {news.get('story_count', len(news['stories']))} recent "
-               f"stor{'y' if news.get('story_count', 1) == 1 else 'ies'} across {news.get('outlet_count', '?')} outlet(s)"
+        txt = (f"{label} in the news: {count(news.get('story_count', len(news['stories'])), 'recent story', 'recent stories')} from "
+               f"{count(news.get('outlet_count') or 1, 'outlet')}"
                + (f"; top headline: \"{top}\"" if not bad else "") + ".")
         ids.append(sink.add("news_context", "news", txt, url=(news["stories"][0] or {}).get("url"),
                             data={"story_count": news.get("story_count"), "outlet_count": news.get("outlet_count")}))
@@ -476,6 +480,12 @@ def evidence_from_candidate(sink: RowSink, c: dict) -> tuple[list[str], str]:
 def fetch_news(query: str | None, *, hours: int = 72, max_stories: int = 8, category: str | None = None) -> dict:
     """aggregate_news that never raises (news_service.fetch_news), resolved at call time."""
     return _app().news_service.fetch_news(query or None, hours=hours, max_stories=max_stories, category=category)
+
+
+def is_news(story: dict) -> bool:
+    """An advert or a price guess is not evidence for an answer, whoever printed it."""
+    headline = str(story.get("headline") or "")
+    return not is_advert(headline) and not is_forecast(headline)
 
 
 def merge_payloads(payloads: list[dict], *, label: str | None = None, max_stories: int = 30) -> dict:
@@ -545,9 +555,11 @@ def evidence_from_story(sink: RowSink, story: dict, *, window_hours: int | None 
         summ, bad = guard.withhold_if_hostile(story.get("summary"), limit=130)
         summary = "" if bad else summ
     text = f"{headline}" + (f" -- {summary}" if summary and summary.lower() not in headline.lower() else "")
-    text = f"{text} ({reported}{': ' + who if who else ''}; {trust.replace('_', ' ')})"
+    age = age_days(story.get("published_at"))
+    when = f"; published {story_date(story.get('published_at'))}" if age is not None else ""
+    text = f"{text} ({reported}{': ' + who if who else ''}; {trust.replace('_', ' ')}{when})"
     data = {"story_id": story.get("id"), "source_count": n, "trust": trust, "published_at": story.get("published_at"),
-            "category": story.get("category"), "flagged": flagged}
+            "category": story.get("category"), "flagged": flagged, "age_days": age}
     if window_hours:
         data["window_hours"] = window_hours
     rid = sink.add("news_story", outlets[0] if outlets else "news", text, url=story.get("url"),
@@ -556,14 +568,51 @@ def evidence_from_story(sink: RowSink, story: dict, *, window_hours: int | None 
     return rid, digest
 
 
+def _published(value: Any) -> datetime | None:
+    try:
+        when = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def age_days(value: Any) -> float | None:
+    """How old a story is, in days (None when it carries no date)."""
+    when = _published(value)
+    return round(max(0.0, (datetime.now(timezone.utc) - when).total_seconds() / 86400), 1) if when else None
+
+
+def story_date(value: Any) -> str:
+    when = _published(value)
+    return f"{when.day} {when:%b %Y}" if when else ""
+
+
+def stories_span(stories: list[dict]) -> str:
+    """"published between 2 Dec 2026 and 14 Dec 2026", from the stories themselves and not from the window that was asked for."""
+    dates = sorted(d for d in (_published(s.get("published_at")) for s in stories) if d)
+    if not dates:
+        return ""
+    first, last = (story_date(d.isoformat()) for d in (dates[0], dates[-1]))
+    return f"published on {first}" if first == last else f"published between {first} and {last}"
+
+
+# UAE crypto regulation: a regulator's name is enough; a place needs a crypto term next to it. The desk's own tags are not
+# enough: live, "UAE" stories were Nigerian refineries, Egyptian startups, European shares and a sports index.
+_UAE_REGULATOR = re.compile(r"\b(?:VARA|ADGM|DFSA|FSRA|CBUAE)\b|\bvirtual assets regulatory authority\b|\bdigital dirham\b|\be-dirham\b", re.I)
+_UAE_PLACE = re.compile(r"\b(?:uae|u\.a\.e|dubai|abu dhabi|sharjah|ras al khaimah|emirates|emirati|difc|dmcc)\b|دبي|الإمارات|الامارات|أبوظبي|أبو ظبي|ابوظبي", re.I)
+_CRYPTO_TERM = re.compile(
+    r"\b(?:crypto\w*|bitcoin|btc|ethereum|ether|solana|ripple|xrp|stable ?coins?|tokeni[sz]\w+|tokens?|blockchain|virtual[- ]assets?|digital[- ]assets?|"
+    r"digital currenc\w+|cbdc|web3|defi|nfts?|vasps?|binance|okx|bybit|kraken|coinbase|deribit|tether|usdt|usdc|circle|bitget|kucoin|memecoins?)\b|"
+    r"مشفر|كريبتو|بلوك ?تشين|بيتكوين|الأصول الافتراضية|الأصول الرقمية|العملات الرقمية|العملات المستقرة", re.I)
+
+
 def uae_story(story: dict) -> bool:
-    """A story that is plausibly about UAE / Gulf crypto regulation."""
-    if story.get("category") == "uae":
-        return True
-    haystack = " ".join([str(story.get("headline") or ""), str(story.get("summary") or "")])
-    if re.search(r"\b(?:uae|dubai|abu dhabi|vara|adgm|dfsa|fsra|cbuae|difc|dmcc|emirates|digital dirham)\b", haystack, re.I):
-        return True
-    return any((a or {}).get("region") == "uae" for a in story.get("articles") or [])
+    """Is this story about crypto or its rules in the UAE? Decided by its own words."""
+    headline, summary = str(story.get("headline") or ""), str(story.get("summary") or "")
+    text = f"{headline} {summary}"
+    # ADGM and the DFSA also regulate banks and flats, so a regulator's name alone is not enough (passes_gate knows VARA is).
+    return bool((_UAE_REGULATOR.search(text) or _UAE_PLACE.search(text))
+                and (_CRYPTO_TERM.search(text) or passes_gate("crypto", headline, summary)))
 
 
 # ----------------------------------------------------------------------- market

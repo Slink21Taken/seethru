@@ -11,9 +11,8 @@ import './report.css'
 const EDGES = [0, ...RISK_RANGES.map((r) => r.to)]
 const TICKS = Array.from({ length: 51 }, (_, i) => i * 2)
 
-export default function Ruler({ score, segments = [], active = null, onActive, compact = false }) {
+export default function Ruler({ score, band = riskBand(score), segments = [], active = null, onActive, compact = false }) {
   const scored = score != null
-  const band = riskBand(score)
   const sum = segments.reduce((n, s) => n + s.points, 0)
   const scale = sum > 0 && scored ? Math.max(sum, score) : 1
 
@@ -27,7 +26,7 @@ export default function Ruler({ score, segments = [], active = null, onActive, c
       aria-valuenow={scored ? score : undefined}
       aria-valuetext={scored ? `${score} out of 100, ${RISK_LABELS[band]}` : undefined}
       aria-hidden={scored ? undefined : 'true'}
-      style={{ '--score': scored ? score : 0, '--band': scored ? `var(--risk-${band})` : 'var(--border-strong)' }}
+      style={{ '--score': scored ? score : 0, '--band': scored && band !== 'incomplete' ? `var(--risk-${band})` : 'var(--border-strong)' }}
     >
       <div className="ruler-bar">
         {scored &&

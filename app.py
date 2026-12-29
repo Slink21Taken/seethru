@@ -108,19 +108,21 @@ log = logging.getLogger("sentinel.api")
 from warm_store import WarmStore
 from retrieve import Intent, retrieve_candidates, handle_user_query
 from orchestrate import (
-    credible_activity, orchestrate_candidate, resolve_evm_chain, resolve_pair_address, search_dexscreener_by_ticker,
+    credible_activity, forget_token, orchestrate_candidate, resolve_evm_chain, resolve_pair_address, search_dexscreener_by_ticker,
     search_ticker_fallback,
 )
-from score import market_result, score_candidate
-from synthesize import synthesize
+from score import market_result, market_since, score_candidate
+from synthesize import count, synthesize
 from run_query import stored_message_to_candidate, groq_llm_call_fn
-from address_detect import detect_contract_address
+from address_detect import almost_an_address, detect_contract_address
 from briefing import generate_briefing
 from cache import TTLCache
-from chains import normalize_chain
+from chains import EVM_CHAINS, normalize_chain
 from known_assets import known_stablecoin, stablecoin_contracts
 from routing import Route, classify_query, extract_news_topic
+import deployments
 import news_service
+import verdict
 from news_service import CATEGORIES, news_context_for_term
 
 DB_PATH = os.environ.get("WARM_STORE_DB", "sentinel.db")
@@ -144,6 +146,9 @@ WEIGHT_IMPERSONATION = 35
 # (clustering is still ticker-keyed first) and a ticker match without a
 # social match should still get the base bump.
 WEIGHT_IMPERSONATION_CONFIRMED_SOCIAL = 25
+# The ticker is shared with a far bigger token, but this one carries another name, or is the older of the two. That is not what
+# a copy looks like, yet somebody searching for the ticker can still end up with the wrong token.
+WEIGHT_SHARED_TICKER = 15
 
 # ---- Runtime knobs --------------------------------------------------------
 KEEPALIVE_SECONDS = 10.0            # SSE comment frame cadence while work is in flight
@@ -372,13 +377,18 @@ def _cluster_sizes_by_ticker(candidates: list[dict]) -> dict[str, dict[str, Any]
         # a "clone" exactly like the impersonators sharing its ticker. If our own
         # search saw trading stats for every sibling, the one with overwhelmingly
         # more trading is the established token: it gets an annotation, not points.
-        leader = _pick_dominant({a: addr_stats.get(a) for a in addresses})
+        group_stats = {a: addr_stats.get(a) for a in addresses}
+        leader = _pick_dominant(group_stats)
+        senior = None if leader else _pick_senior(group_stats)
+        leader = leader or senior
         for addr in addresses:
             info: dict[str, Any] = {"cluster_size": len(addresses), "shared_social": shared_social}
             if leader:
                 info["leader"] = leader
                 info["leader_stats"] = addr_stats[leader]
                 info["runner_up_stats"] = _runner_up_stats({a: addr_stats[a] for a in addresses}, leader)
+                if senior:
+                    info["senior"] = True
                 if addr == leader:
                     info["dominant"] = True
                     info["shared_social"] = False   # a clone copying the real project's handle must not penalise the real one
@@ -429,9 +439,35 @@ def _pick_dominant(stats_by_addr: dict[str, dict[str, Any] | None]) -> str | Non
     return None
 
 
+# Third route, for a quiet market: the token was there first. A copy cannot be older than what it copies, so when one token is
+# clearly the oldest AND leads on activity AND nobody has more liquidity, it is the original (live: MAGA, 3.4 years old with
+# $317K of liquidity, was charged +60 like the later MAGA with $46K).
+SENIOR_MIN_LEAD_MS = 90 * 86400 * 1000
+SENIOR_ACTIVITY_RATIO = 3.0
+SENIOR_MIN_LIQUIDITY_USD = 50_000
+
+
+def _pick_senior(stats_by_addr: dict[str, dict[str, Any] | None]) -> str | None:
+    """Address of the clearly older and larger token among same-ticker siblings, else None. Needs an age for every sibling."""
+    if len(stats_by_addr) < 2 or any(not (v or {}).get("pair_created_at") for v in stats_by_addr.values()):
+        return None
+    ranked = sorted(stats_by_addr.items(), key=lambda kv: kv[1]["pair_created_at"])
+    (addr, first), rest = ranked[0], [v for _, v in ranked[1:]]
+    liquidity = float(first.get("liquidity_usd") or 0)
+    if (rest[0]["pair_created_at"] - first["pair_created_at"] >= SENIOR_MIN_LEAD_MS and liquidity >= SENIOR_MIN_LIQUIDITY_USD
+            and all(liquidity >= float(v.get("liquidity_usd") or 0) for v in rest)
+            and credible_activity(first) >= SENIOR_ACTIVITY_RATIO * max(credible_activity(v) for v in rest) and credible_activity(first) > 0):
+        return addr
+    return None
+
+
 def _runner_up_stats(stats_by_addr: dict[str, dict[str, Any] | None], leader: str) -> dict[str, Any] | None:
     rest = [(a, v) for a, v in stats_by_addr.items() if a != leader]
     return max(rest, key=lambda kv: _vol(kv[1]))[1] if rest else None
+
+
+def _short(address: str) -> str:
+    return f"{address[:6]}...{address[-4:]}"
 
 
 def _activity(stats: dict[str, Any] | None) -> str:
@@ -465,13 +501,40 @@ def _apply_cluster_bump(
     if not cluster_info:
         return score_dict
 
+    def charge(points: int, text: str) -> None:
+        if score_dict.get("risk_score") is not None and points:
+            score_dict["risk_score"] = min((score_dict.get("risk_score") or 0) + points, 100)
+            text += f" (+{points})"
+        else:
+            text += " -- context only"
+        score_dict.setdefault("reasons", []).append(text)
+
+    original = cluster_info.get("version_of")
+    if original:
+        score_dict["version_of"] = {"address": original["address"], "chain": original.get("chain")}
+        charge(0, f"a listed version of the same coin that trades on {original['chain']} ({_short(original['address'])}): CoinGecko names both "
+                  f"contracts, so this one is not counted as a copy of the token with the same ticker")
+        return score_dict
+
     namesake = cluster_info.get("namesake")
-    if namesake:
+    if namesake and not cluster_info.get("leader"):
         a = namesake["address"]
         score_dict["namesake"] = {"address": a, "chain": namesake.get("chain")}     # structured, for Claim Check
-        score_dict.setdefault("reasons", []).append(
-            f"a far more active token with the same ticker trades on {namesake['chain']} ({a[:6]}...{a[-4:]}); this may be a bridged version "
-            f"or an unrelated copy -- context only")
+        where = f"a far more active token with the same ticker trades on {namesake['chain']} ({_short(a)}"
+        if namesake.get("stats"):
+            where += f", {_activity(namesake['stats'])}"
+        where += ")"
+        if namesake.get("older"):
+            charge(0, f"{where}, but this one is older, so it is not a copy of it")
+        elif namesake.get("same_name") is False:
+            charge(WEIGHT_SHARED_TICKER, f"{where}. The names differ, so it may be an unrelated token; make sure this is the one you mean")
+        elif namesake.get("same_coin") is None:
+            charge(0, f"{where}; this may be a bridged version or an unrelated copy, and Seethru could not find out which")
+        else:
+            score_dict["copy_of"] = score_dict["impersonates"] = {"address": a, "chain": namesake.get("chain")}
+            charge(WEIGHT_IMPERSONATION, f"{where}, and this contract is not a listed version of it: likely a copy")
+        if (cluster_info.get("cluster_size") or 0) > 1:
+            score_dict["impersonation_cluster_size"] = cluster_info["cluster_size"]
         return score_dict
 
     cluster_size = cluster_info["cluster_size"]
@@ -485,10 +548,20 @@ def _apply_cluster_bump(
         lead_v = _vol(cluster_info.get("leader_stats"))
         run_v = _vol(cluster_info.get("runner_up_stats"))
         score_dict["ticker_dominant"] = True
+        why = ("this one is the oldest and the most active" if cluster_info.get("senior") else
+               f"this one has by far the most trading (24h volume {_usd(lead_v)} vs {_usd(run_v)})")
         score_dict.setdefault("reasons", []).append(
-            f"{cluster_size - 1} other token{'s' if cluster_size > 2 else ''} share this ticker on this chain; this one has by far "
-            f"the most trading (24h volume {_usd(lead_v)} vs {_usd(run_v)}). Confirm the contract address before trusting a ticker -- context only"
+            f"{cluster_size - 1} other {'tokens share' if cluster_size > 2 else 'token shares'} this ticker on this chain; {why}. "
+            f"Confirm the contract address before trusting a ticker -- context only"
         )
+        return score_dict
+
+    if cluster_info.get("undecided"):
+        # Somebody gave this exact address, and no token stands out as the original: say how many there are, charge nothing.
+        score_dict["ticker_undecided"] = True
+        score_dict.setdefault("reasons", []).append(
+            f"{cluster_size - 1} other {'tokens share' if cluster_size > 2 else 'token shares'} this ticker on this chain and none stands out as "
+            f"the original; compare the full address with the one the project publishes -- context only")
         return score_dict
 
     if score_dict.get("risk_score") is None:
@@ -514,6 +587,13 @@ def _apply_cluster_bump(
                 f"has far more real activity ({_activity(cluster_info.get('leader_stats'))} vs this one's "
                 f"{_activity(candidate.get('search_stats'))}) -- likely a clone or impersonator (+{WEIGHT_IMPERSONATION})"
             )
+            if cluster_info.get("older_than_leader"):
+                # A copy cannot be older than the token it copies: an unrelated or replaced token, then.
+                bump, shared_social = WEIGHT_SHARED_TICKER, False
+                score_dict.pop("impersonates", None)
+                reason = (f"another token with this ticker on this chain ({lead[:4]}...{lead[-4:]}) has far more real activity "
+                          f"({_activity(cluster_info.get('leader_stats'))}). This one is older, so it may be an unrelated or a replaced "
+                          f"token (+{WEIGHT_SHARED_TICKER})")
     if shared_social:
         bump += WEIGHT_IMPERSONATION_CONFIRMED_SOCIAL
         reason = (
@@ -598,7 +678,7 @@ def _resolve_chain_for_pasted_evm(candidate: dict) -> dict:
         log.info("evm chain resolution failed: %s", type(exc).__name__)
         chain = ""
     if chain:
-        candidate = {**candidate, "chain": chain}
+        candidate = {**candidate, "chain": chain, "chain_resolved": True}
     return candidate
 
 
@@ -680,8 +760,7 @@ def _ticker_search_ex(user_query: str) -> tuple[list[dict], list[dict], bool]:
                 "source": "dexscreener_search",
                 "message_timestamp": None,
                 "socials_hint": c.get("socials") or [],
-                "search_stats": {"volume_h24": c.get("volume_h24"), "liquidity_usd": c.get("liquidity_usd"),
-                                 "market_cap": c.get("market_cap")},
+                "search_stats": _search_stats(c),
                 **({"search_provider": c["source"]} if result.get("fallback") and c.get("source") else {}),
             })
         elif len(suggestions) < MAX_SUGGESTIONS:
@@ -743,13 +822,71 @@ def _dex_found(orch_dict: dict) -> bool:
     return dex.get("status") == "ok" and bool((dex.get("data") or {}).get("found"))
 
 
-def _impersonation_of(candidate: dict, dex: dict) -> dict[str, dict[str, Any]]:
-    """
-    Cluster info for an exact contract someone pasted (or saved), so a fake is called out there too. The clone check used to
-    run only for ticker searches: a token that merely calls itself USDC scored 5/100 "verified" when pasted by address.
+COPY_SOURCES = ("regex_detected", "watchlist", "dexscreener_search")      # candidates that name one exact contract
+# A token on another chain is "the original" when it is far more active, or clearly more active and worth many times more.
+# Volume alone is not enough: live, copies of Pepe on Solana traded $110K a day against the original's $369K.
+ELSEWHERE_ACTIVITY_RATIO = 2.0
+ELSEWHERE_MARKET_CAP_RATIO = 20.0
+AGE_MARGIN_MS = 30 * 86400 * 1000
 
-    Only a clearly dominant OTHER token of the same ticker on the same chain counts. When none stands out, the user already
-    gave the exact address, so there is nothing to disambiguate. Never raises.
+
+def _search_stats(c: dict) -> dict[str, Any]:
+    return {k: c.get(k) for k in ("volume_h24", "liquidity_usd", "market_cap", "price_usd", "pair_created_at")}
+
+
+def _dex_stats(dex: dict) -> dict[str, Any]:
+    price = dex.get("price_usd")
+    try:
+        price = float(price) if price is not None else None
+    except (TypeError, ValueError):
+        price = None
+    return {"volume_h24": dex.get("volume_h24"), "liquidity_usd": dex.get("liquidity_usd"),
+            "market_cap": dex.get("market_cap") or dex.get("fdv"), "price_usd": price, "pair_created_at": market_since(dex)}
+
+
+def _dwarfs(big: dict[str, Any], small: dict[str, Any]) -> bool:
+    lead, mine = credible_activity(big), max(credible_activity(small), 1.0)
+    if lead < DOMINANT_MIN_VOLUME_USD:
+        return False
+    if lead >= DOMINANT_VOLUME_RATIO * mine:
+        return True
+    liquidity, worth, my_worth = (float(x or 0) for x in (big.get("liquidity_usd"), big.get("market_cap"), small.get("market_cap")))
+    return (lead >= ELSEWHERE_ACTIVITY_RATIO * mine and liquidity >= DOMINANT_COMBINED_MIN_LIQUIDITY_USD
+            and _vol(big) >= DOMINANT_COMBINED_MIN_TURNOVER * liquidity and my_worth > 0 and worth >= ELSEWHERE_MARKET_CAP_RATIO * my_worth)
+
+
+def _older(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """Did ``a`` start trading well before ``b``? False when either date is unknown."""
+    first, second = a.get("pair_created_at"), b.get("pair_created_at")
+    return bool(first and second and second - first >= AGE_MARGIN_MS)
+
+
+def _plain_name(value: Any) -> str:
+    return re.sub(r"[^a-z0-9]", "", str(value or "").lower())
+
+
+MAX_OTHER_MATCHES = 24
+
+
+def _same_ticker(candidate: dict, scored: dict) -> list[dict]:
+    """The other tokens with exactly this ticker, on every chain, most active first: named, not checked."""
+    symbol = (market_result(scored["tool_results"]).get("data") or {}).get("base_token_symbol")
+    try:
+        found = _search_cached(str(symbol)).get("candidates") or [] if symbol else []
+    except Exception:  # noqa: BLE001 - a list of namesakes is an extra
+        return []
+    mine = str(candidate.get("contract_address") or "").lower()
+    rest = [c for c in found if c.get("exact_match", True) and c.get("contract_address") and str(c["contract_address"]).lower() != mine]
+    rest.sort(key=credible_activity, reverse=True)
+    return [{k: c.get(k) for k in ("ticker", "name", "chain", "contract_address", "volume_h24", "liquidity_usd")} for c in rest[:MAX_OTHER_MATCHES]]
+
+
+def _impersonation_of(candidate: dict, dex: dict) -> dict[str, dict[str, Any]] | None:
+    """
+    Is this exact contract a copy of a bigger token with the same ticker, on its own chain or on another one? The same lookup
+    serves a pasted address, a ticker search, Ask and the watchlist, so all of them count the same tokens.
+
+    Returns cluster info for _apply_cluster_bump, {} when nothing shares the ticker, None when the lookup failed. Never raises.
     """
     symbol, address, chain = dex.get("base_token_symbol"), candidate.get("contract_address"), normalize_chain(candidate.get("chain"))
     if not symbol or not address or known_stablecoin(chain, address):
@@ -758,30 +895,41 @@ def _impersonation_of(candidate: dict, dex: dict) -> dict[str, dict[str, Any]]:
         found = _search_cached(str(symbol)).get("candidates") or []
     except Exception as exc:  # noqa: BLE001
         log.info("impersonation lookup failed: %s", type(exc).__name__)
-        return {}
+        return None
 
     def same(a: str) -> bool:
         return a.lower() == address.lower() if address.startswith("0x") else a == address
+    others = [c for c in found if c.get("contract_address") and c.get("exact_match", True) and not same(c["contract_address"])]
+    itself = next((_search_stats(c) for c in found if same(str(c.get("contract_address") or ""))), {})
+    mine = {k: v if v is not None else itself.get(k) for k, v in _dex_stats(dex).items()}
+    here = [c for c in others if normalize_chain(c.get("chain")) == chain]
     group = [{"claim_type": "contract_address", "ticker": symbol, "chain": chain, "contract_address": address,
-              "search_stats": {"volume_h24": dex.get("volume_h24"), "liquidity_usd": dex.get("liquidity_usd")},
-              "socials_hint": dex.get("socials") or []}]
-    for c in found:
-        other = c.get("contract_address")
-        if not other or not c.get("exact_match", True) or normalize_chain(c.get("chain")) != chain or same(other):
-            continue
-        group.append({"claim_type": "contract_address", "ticker": symbol, "chain": chain, "contract_address": other,
-                      "search_stats": {"volume_h24": c.get("volume_h24"), "liquidity_usd": c.get("liquidity_usd")},
-                      "socials_hint": c.get("socials") or []})
-    info = _cluster_sizes_by_ticker(group).get(address) or {}
-    if info.get("leader"):
-        return {address: info}
-    # A much bigger namesake on ANOTHER chain is worth knowing but proves nothing (it may be the same project, bridged).
-    mine = credible_activity({"volume_h24": dex.get("volume_h24"), "liquidity_usd": dex.get("liquidity_usd")})
-    elsewhere = [c for c in found if c.get("exact_match", True) and normalize_chain(c.get("chain")) != chain]
-    top = max(elsewhere, key=credible_activity, default=None)
-    if top and credible_activity(top) >= DOMINANT_MIN_VOLUME_USD and credible_activity(top) >= DOMINANT_VOLUME_RATIO * max(mine, 1.0):
-        return {address: {"cluster_size": 0, "shared_social": False, "namesake": {"chain": top.get("chain"), "address": top["contract_address"]}}}
-    return {}
+              "search_stats": mine, "socials_hint": dex.get("socials") or []}]
+    group += [{"claim_type": "contract_address", "ticker": symbol, "chain": chain, "contract_address": c["contract_address"],
+               "search_stats": _search_stats(c), "socials_hint": c.get("socials") or []} for c in here]
+    info = dict(_cluster_sizes_by_ticker(group).get(address) or {})
+
+    bigger = [c for c in others if normalize_chain(c.get("chain")) != chain and _dwarfs(_search_stats(c), mine)]
+    original = max(bigger, key=credible_activity, default=None)
+    leader = info.get("leader") if not info.get("dominant") else None
+    if original:
+        token = {"chain": chain, "address": address, "price_usd": mine["price_usd"]}
+        same_coin = deployments.same_coin(token, {"chain": original.get("chain"), "address": original["contract_address"],
+                                                  "price_usd": original.get("price_usd")})
+        if same_coin:
+            return {address: {"cluster_size": info.get("cluster_size", 0), "shared_social": False,
+                              "version_of": {"chain": original.get("chain"), "address": original["contract_address"]}}}
+        if not leader:
+            names = _plain_name(dex.get("base_token_name")), _plain_name(original.get("name"))
+            return {address: {"cluster_size": info.get("cluster_size", 0), "shared_social": False, "namesake": {
+                "chain": original.get("chain"), "address": original["contract_address"], "stats": _search_stats(original),
+                "older": _older(mine, _search_stats(original)), "same_coin": same_coin,
+                "same_name": names[0] == names[1] if all(names) else None}}}
+    if leader:
+        info["older_than_leader"] = _older(mine, info.get("leader_stats") or {})
+    elif info and not info.get("dominant") and candidate.get("source") != "dexscreener_search":
+        info["undecided"] = True
+    return {address: info} if info else {}
 
 
 def _orchestrate_and_score(candidate: dict, cluster_sizes: dict) -> dict:
@@ -815,13 +963,23 @@ def _orchestrate_and_score(candidate: dict, cluster_sizes: dict) -> dict:
                          "summary": f"Token resolved from DexScreener pair address {pair_address}"}
             orch_dict = _run(candidate).to_dict()
     score_result = score_candidate(orch_dict)
-    if not cluster_sizes and candidate.get("source") in ("regex_detected", "watchlist") and _dex_found(orch_dict):
+    copy_checked = False
+    if candidate.get("source") in COPY_SOURCES and _dex_found(orch_dict):
         dex_data = market_result(orch_dict["tool_results"])["data"]
-        cluster_sizes = _impersonation_of(candidate, dex_data)
+        found = _impersonation_of(candidate, dex_data)
+        copy_checked = found is not None
+        cluster_sizes = cluster_sizes if found is None else found
         candidate = {**candidate, "source": "dexscreener_search",      # selects the "share this ticker on this chain" wording below
                      "search_stats": {"volume_h24": dex_data.get("volume_h24"), "liquidity_usd": dex_data.get("liquidity_usd")}}
-    score_dict = _apply_cluster_bump(score_result.to_dict(), candidate, cluster_sizes)
+    score_dict = _apply_cluster_bump({**score_result.to_dict(), "copy_checked": copy_checked}, candidate, cluster_sizes)
     scored = {**orch_dict, "score": score_dict}
+    others = _same_ticker(candidate, scored) if copy_checked else []
+    if others:
+        scored["other_matches"] = others
+    if (candidate.get("chain_guess") == "evm" and not candidate.get("chain_from_link") and not candidate.get("chain_resolved")
+            and score_dict.get("data_completeness") == "none"):
+        # The address alone does not name a chain, and no source knew the token: "Ethereum" was only where Seethru looked.
+        scored["chain"] = None
     # A pasted address has no ticker; once DexScreener answered, show the real
     # on-chain symbol/name (after scoring, so the ticker-mismatch check never
     # compares the on-chain symbol with itself).
@@ -831,7 +989,10 @@ def _orchestrate_and_score(candidate: dict, cluster_sizes: dict) -> dict:
         scored["ticker_source"] = "onchain_symbol"
     if dex.get("base_token_name"):
         scored.setdefault("token_name", dex["base_token_name"])
-    return scored
+    fetched = [r["fetched_at"] for r in (scored.get("tool_results") or {}).values() if r.get("status") == "ok" and r.get("fetched_at")]
+    scored["checked_at"] = time.time()
+    scored["data_from"] = min(fetched, default=None)          # the oldest answer in the report: some come from a short-lived cache
+    return verdict.finish(scored)
 
 
 def _news_term_for(scored: dict) -> str | None:
@@ -861,6 +1022,9 @@ def _news_belongs_to(scored: dict, primary: bool) -> bool:
     # the real token's headlines were shown on four clones (WIF) and on same-named tokens on other chains (BONK, POPCAT).
     # Only the clearly dominant token, or the first-ranked one when nothing shares its ticker, gets it.
     sc = scored.get("score") or {}
+    # A suspected copy must not wear the original's headlines (live: every Pepe copy showed the news about Pepe).
+    if any(sc.get(k) for k in ("impersonates", "copy_of", "imitates", "namesake")):
+        return False
     dominant = bool(sc.get("ticker_dominant"))
     return dominant or (primary and (sc.get("impersonation_cluster_size") or 0) <= 1)
 
@@ -1149,7 +1313,7 @@ async def _briefing_events(query: str | None, hours: int, category: str | None, 
     stats = payload.get("stats") or {}
     sources_ok = stats.get("sources_ok", 0)
     yield ("stage", {"step": "fetch", "status": "done",
-                     "label": f"Fetched {stats.get('articles_fetched', 0)} articles from {sources_ok} source(s)"})
+                     "label": f"Fetched {stats.get('articles_fetched', 0)} articles from {count(sources_ok, 'source')}"})
     yield ("stage", {"step": "cluster", "status": "running", "label": "Grouping articles into stories"})
     yield ("stage", {"step": "cluster", "status": "done",
                      "label": f"{len(payload.get('stories') or [])} stor{'y' if len(payload.get('stories') or []) == 1 else 'ies'}"})
@@ -1256,7 +1420,7 @@ async def _news_flow(user_query: str, topic: str | None, notes: list[str], reque
     n = len(payload.get("stories") or [])
     stats = payload.get("stats") or {}
     yield ("stage", {"step": "retrieve", "status": "done",
-                     "label": f"Found {n} stor{'y' if n == 1 else 'ies'} from {stats.get('sources_ok', 0)} source(s)"})
+                     "label": f"Found {n} stor{'y' if n == 1 else 'ies'} from {count(stats.get('sources_ok', 0), 'source')}"})
     yield ("stories", payload)
 
     await _check_disconnected(request)
@@ -1359,7 +1523,7 @@ async def _score_stream(candidates: list[dict], request: Request | None,
                 finished += 1
                 out[i] = scored
                 yield ("candidate", {"index": i, "total": total, "label": label, "candidate": scored})
-        yield ("stage", {"step": "orchestrate", "status": "done", "label": f"Checked {total} candidate(s)"})
+        yield ("stage", {"step": "orchestrate", "status": "done", "label": f"Checked {count(total, 'token')}"})
     finally:
         for t in tasks:
             if not t.done():
@@ -1372,8 +1536,8 @@ GREETING_ANSWER = (
     "outlets. I report what was verified and what could not be checked; I never call a token \"safe\"."
 )
 TOKEN_HELP_ANSWER = (
-    "Seethru could not find a contract address or an exact token ticker/name in that text. Paste a contract address "
-    "(Solana, or an EVM chain such as Ethereum, Base or BNB Chain) or type a ticker like $BONK."
+    "That does not look like a token. Paste a contract address (Solana, or an EVM chain such as Ethereum, Base or BNB Chain), "
+    "a link to a token, or a ticker like $BONK."
 )
 
 
@@ -1389,7 +1553,7 @@ def _retrieve_rows(mode: str, user_query: str, store: WarmStore):
     return handle_user_query(user_query, store)
 
 
-async def _events(user_query: str, mode: str, request: Request | None = None) -> AsyncIterator[Event]:
+async def _events(user_query: str, mode: str, request: Request | None = None, *, fresh: bool = False, chain: str | None = None) -> AsyncIterator[Event]:
     """
     Core of every query endpoint. Yields (event, data) tuples:
     stage / candidate / error / done (+ additive stories / briefing for news).
@@ -1407,7 +1571,7 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
         payload.setdefault("channel_feed", feed)
         return ("done", payload)
 
-    yield ("stage", {"step": "retrieve", "status": "running", "label": "Parsing query and retrieving candidates"})
+    yield ("stage", {"step": "retrieve", "status": "running", "label": "Reading your question"})
 
     # ------------------------------------------------------------------ routing
     # 1) token intent: explicit token mode, or the Ask box saw an address/ticker
@@ -1431,6 +1595,8 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
         try:
             if route.kind == "token_address" or detect_contract_address(user_query):
                 detected = detect_contract_address(user_query)
+                if chain and (chain == "solana") == (detected.chain_guess == "solana"):
+                    detected.chain_hint = chain                       # a link to a report names the chain; no need to guess it
                 synthetic = await asyncio.to_thread(_resolve_chain_for_pasted_evm, _address_to_candidate(detected))
                 candidates = [synthetic]
             elif route.kind == "token_ticker":
@@ -1475,7 +1641,7 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
                 yield finish(ev[1]) if ev[0] == "done" else ev
             return
 
-    yield ("stage", {"step": "retrieve", "status": "done", "label": f"Retrieved {len(candidates)} candidate(s)"})
+    yield ("stage", {"step": "retrieve", "status": "done", "label": f"Found {count(len(candidates), 'token')}" if candidates else "Nothing found under that name"})
 
     if not candidates:
         if token_intent and route.kind == "token_ticker":
@@ -1495,16 +1661,18 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
         elif token_intent and route.kind == "token_address":
             msg = "That contract address could not be resolved."
         elif token_intent and mode == "token":
-            msg = TOKEN_HELP_ANSWER
+            msg = almost_an_address(user_query) or TOKEN_HELP_ANSWER
         else:
-            msg = ("No recent token candidates matched, and no contract address or ticker was found in the query. "
-                   "Paste a contract address or type a ticker (e.g. $BONK) to scan it directly.")
+            msg = almost_an_address(user_query) or ("No token was found for that question. Paste a contract address or type a ticker (e.g. $BONK) to check it.")
         if not feed["fresh"] and not (token_intent and (route.kind in ("token_ticker", "token_address") or mode == "token")):
             msg = feed["message"] + " " + msg
         yield finish({"answer": msg, "warnings": [], "candidates": [], "suggestions": suggestions})
         return
 
     # ------------------------------------------------------------- verify + score
+    if fresh:                                   # "Re-check": ask the providers again instead of using the short-lived copies
+        for c in candidates:
+            forget_token(str(c.get("contract_address") or ""))
     scored_slots: list[dict | None] = [None] * len(candidates)
     async for ev in _score_stream(candidates, request, scored_slots):
         yield ev
@@ -1528,7 +1696,7 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
         log.warning("synthesis failed: %s", type(exc).__name__)
         from synthesize import deterministic_answer
         synthesis = {"answer": deterministic_answer(user_query, scored_candidates),
-                     "warnings": ["AI summary unavailable; showing a summary generated directly from the verification data."],
+                     "warnings": ["The AI summary is unavailable. This one was written by code from the checks."],
                      "summary_source": "deterministic"}
     yield ("stage", {"step": "synthesize", "status": "done", "label": "Summary ready"})
     warnings = list(synthesis.get("warnings") or [])
@@ -1539,10 +1707,10 @@ async def _events(user_query: str, mode: str, request: Request | None = None) ->
     yield finish({**synthesis, "warnings": warnings, "candidates": scored_candidates})
 
 
-async def _stream_pipeline(user_query: str, mode: str, request: Request | None = None):
+async def _stream_pipeline(user_query: str, mode: str, request: Request | None = None, *, fresh: bool = False, chain: str | None = None):
     """SSE generator for /scan/news/stream, /scan/token/stream, /query/stream."""
     async for frame in _sse_from_events(
-        _events(user_query, mode, request),
+        _events(user_query, mode, request, fresh=fresh, chain=chain),
         final_error_step="stream",
         fatal_done={"answer": public_error("stream"), "warnings": [], "candidates": []},
     ):
@@ -1584,9 +1752,13 @@ async def scan_news_stream(request: Request, query: str = Query(..., min_length=
 
 
 @app.get("/scan/token/stream")
-async def scan_token_stream(request: Request, query: str = Query(..., min_length=1, max_length=MAX_QUERY_CHARS)):
+async def scan_token_stream(request: Request, query: str = Query(..., min_length=1, max_length=MAX_QUERY_CHARS), fresh: bool = False,
+                            chain: str | None = Query(None, max_length=20)):
+    """``chain``: the chain a report link names. ``fresh``: "Re-check", which skips stored answers older than 20 seconds."""
     q = _validated_query(query)
-    return StreamingResponse(_stream_pipeline(q, "token", request), media_type="text/event-stream", headers=SSE_HEADERS)
+    named = normalize_chain(chain) if chain else None
+    named = named if named == "solana" or named in EVM_CHAINS else None
+    return StreamingResponse(_stream_pipeline(q, "token", request, fresh=fresh, chain=named), media_type="text/event-stream", headers=SSE_HEADERS)
 
 
 @app.get("/query/stream")

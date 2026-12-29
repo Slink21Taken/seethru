@@ -2,11 +2,11 @@ import { SOURCE_ROLES } from '../components/sources'
 import { hrefOf } from '../shell/routes'
 import './about.css'
 
-// Benchmark figures: bench/RESULTS_test.md (12 December 2026) and bench/RESULTS_claims.md (14 December 2026).
+// Benchmark figures: bench/RESULTS_test.md (29 December 2026) and bench/RESULTS_claims.md (14 December 2026).
 const RECORD = [
-  { on: 36, of: 44, kind: 'hit', title: '36 of 44 reported scams were flagged', text: 'Ethereum and BNB Chain tokens that published research lists as scams. Most no longer trade. Judged on the contract alone, it was 30 of 38.' },
-  { on: 0, of: 64, kind: 'hit', title: 'None of 64 bad tokens was shown as low risk', text: 'The scams plus 20 Solana tokens whose pools were drained. On the day, nine of those scored 10. Tokens without a live market now get no score, and this count includes that fix.' },
-  { on: 17, of: 60, kind: 'miss', title: '17 of 60 established tokens were flagged by mistake', text: 'Mostly tokens whose issuer keeps strong control, or that a few wallets hold. Seethru reports those powers even when the issuer is trusted.' },
+  { on: 38, of: 44, kind: 'hit', title: '38 of 44 reported scams were flagged', text: 'Ethereum and BNB Chain tokens that published research lists as scams. Most no longer trade. Judged on the contract alone, it was 37 of 38.' },
+  { on: 0, of: 64, kind: 'hit', title: 'None of 64 bad tokens was shown as low risk', text: 'The scams plus 20 Solana tokens whose pools were drained. Ten of those 20 were flagged. The other ten have no market left, so they get no score.' },
+  { on: 31, of: 60, kind: 'miss', title: '31 of 60 established tokens were flagged by mistake', text: 'Mostly tokens whose issuer keeps strong control, or that a few wallets hold. Seethru reports that on every token, however large or trusted. It was 20 before the largest wallets counted this much.' },
 ]
 
 const STEPS = [
@@ -62,8 +62,8 @@ export default function About({ onNavigate }) {
         <h2 id="about-record">How often it is right</h2>
         <div className="about-body">
           <p>
-            Measured once with live data on 12 December 2026, on 124 tokens that were not used to tune the rules. “Flagged” means a
-            score above 35.
+            Measured with live data on 29 December 2026, on 124 tokens that were not used to tune the rules. “Flagged” means a score
+            above 35.
           </p>
           <ul className="record">
             {RECORD.map((r) => (
@@ -116,8 +116,8 @@ export default function About({ onNavigate }) {
             logs keep your IP address, the page requested and the time it took, not what you asked.
           </p>
           <p>
-            There are no accounts. Follow-up questions are remembered in your browser tab until you close it, and a watchlist belongs to
-            the browser that made it. Page visits are counted with Vercel Web Analytics.
+            There are no accounts. The last two questions are remembered for a follow-up until you start a new check or reload the page, and a
+            watchlist belongs to the browser that made it. Page visits are counted with Vercel Web Analytics.
           </p>
         </div>
       </section>

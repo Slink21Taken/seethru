@@ -85,7 +85,10 @@ def test_missing_why_is_a_validation_error():
 # ----------------------------------------------------------- LLM down -> fallback
 def strip(card: dict) -> dict:
     card = json.loads(json.dumps(card))
-    card.pop("events", None)
+    for k in ("events", "checked_at", "data_from"):
+        card.pop(k, None)
+    for result in (card.get("tool_results") or {}).values():
+        result.pop("fetched_at", None)
     return card
 
 

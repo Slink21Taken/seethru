@@ -14,7 +14,7 @@ import Rosette from './Rosette'
 import TokenResults from './TokenResults'
 import { chainLabel } from './candidate'
 import { detectInput } from './detect'
-import { QUESTIONS } from './findings'
+import { ADJUSTMENTS, QUESTIONS } from './findings'
 import './query.css'
 
 // Real example inputs. The first address is Bonk's Solana mint; tickers resolve via
@@ -26,6 +26,7 @@ const MODE_COPY = {
     title: 'Token check',
     heading: 'Is it the real token, and can you sell it?',
     placeholder: 'Contract address, DexScreener link or ticker',
+    empty: 'Enter an address, link or ticker.',
     action: 'Check token',
     examples: [
       { label: 'Bonk, by address', text: BONK },
@@ -39,11 +40,12 @@ const MODE_COPY = {
     heading: 'Ask about a token, a claim or a story.',
     lede: 'Seethru picks the checks, runs them, and answers with numbered evidence. Write in English or Arabic.',
     placeholder: 'Ask about a token, address or story',
+    empty: 'Type a question, an address or a ticker.',
     action: 'Ask',
     examples: [
       { text: `Verify ${BONK}`, label: 'Verify DezXAZ8z…PB263', runs: 'Runs a token check' },
       { text: 'What is the latest on the Bitcoin ETF?', runs: 'Searches the news' },
-      { text: 'Check $PEPE', runs: 'Finds every token using that ticker' },
+      { text: 'Check $PEPE', runs: 'Checks the busiest token and lists the others' },
     ],
     zero: 'Nothing matched that question. Try a contract address, an exact ticker or a more specific story.',
   },
@@ -60,7 +62,7 @@ const AGENT_EXAMPLES = [
     runs: 'Checks the claim against the exchange’s own market list',
   },
   { text: 'ما آخر أخبار تنظيم العملات الرقمية في الإمارات؟', runs: 'Searches UAE news and answers in Arabic' },
-  { text: 'Check $PEPE', runs: 'Finds every token using that ticker' },
+  { text: 'Check $PEPE', runs: 'Checks the busiest token and lists the others' },
 ]
 
 // What the page can already say about the input, before anything is sent.
@@ -94,7 +96,7 @@ function ErrorBanner({ message, onRetry, canRetry }) {
   )
 }
 
-export default function QueryPanel({ mode, active = true, handoff = null }) {
+export default function QueryPanel({ mode, active = true, handoff = null, onReport }) {
   const baseCopy = MODE_COPY[mode] ?? COPY_FALLBACK
   const inputRef = useRef(null)
   const abortRef = useRef(null)
@@ -104,6 +106,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
 
   const [query, setQuery] = useState('')
   const [submitted, setSubmitted] = useState('')
+  const chainRef = useRef(null) // the chain named by the link that started this check, if any
   const [status, setStatus] = useState('idle') // idle | running | done | error
   const [stages, setStages] = useState([])
   const [candidateEvents, setCandidateEvents] = useState([])
@@ -167,7 +170,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
 
   // The classic pipeline: GET /query/stream (or /scan/token/stream).
   const startLegacy = useCallback(
-    (value) => {
+    (value, { fresh = false } = {}) => {
       setRunKind('legacy')
       setSubmitted(value)
       setStatus('running')
@@ -205,7 +208,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
           setStatus('error')
           setEndedAt(Date.now())
         }
-      })
+      }, { chain: chainRef.current, fresh })
     },
     [mode],
   )
@@ -230,9 +233,14 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
   )
 
   const submitQuery = useCallback(
-    (text) => {
+    (text, { chain = null, fresh = false } = {}) => {
       const value = text.trim()
       if (!value || running) return
+      const broken = detectInput(value).problem
+      if (broken) {
+        setInputError(`${broken} Copy it again.`)
+        return
+      }
       if (value.length > MAX_QUERY_CHARS) {
         setInputError(`That is ${value.length.toLocaleString('en-US')} characters; the limit is ${MAX_QUERY_CHARS}. Paste just the contract address, link or ticker.`)
         return
@@ -242,9 +250,10 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
       abortRef.current?.()
       agent.reset()
       const ticket = ++submitRef.current
+      chainRef.current = chain
 
       if (!agentEnabled) {
-        startLegacy(value)
+        startLegacy(value, { fresh })
         return
       }
       if (caps.status === 'on') {
@@ -281,14 +290,20 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
     if (!handoff || running || handledRef.current === handoff.at) return
     handledRef.current = handoff.at
     setQuery(handoff.text)
-    submitQuery(handoff.text)
+    submitQuery(handoff.text, { chain: handoff.chain })
   }, [handoff, running, submitQuery])
 
   const onSubmit = (e) => {
     e.preventDefault()
     if (query.trim()) submitQuery(query)
-    else inputRef.current?.focus()
+    else {
+      setInputError(copy.empty)
+      inputRef.current?.focus()
+    }
   }
+
+  const again = (options) => submitQuery(submitted, { chain: chainRef.current, ...options })
+  const showReport = useCallback((token) => onReport?.(token, submitted), [onReport, submitted])
 
   const runExample = (text) => {
     setQuery(text)
@@ -320,6 +335,9 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
     setResult(null)
     setError(null)
     setQuery('')
+    setInputError(null)
+    convo.clear() // "New check" starts over: the next question must not be read as a follow-up to the last ones
+    if (!agentEnabled) onReport?.(null)
     inputRef.current?.focus()
   }
 
@@ -351,6 +369,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
   const hasIncompleteData = candidates.some(
     (c) => c?.score?.data_completeness && c.score.data_completeness !== 'complete',
   )
+  const aSourceFailed = candidates.some((c) => Object.values(c?.tool_results ?? {}).some((r) => r?.status === 'unavailable'))
   // QA FIX: results with no candidates (a news answer in Ask, "did you mean", a greeting, "nothing found") used to be
   // swallowed by the generic "Nothing to verify" card, hiding the answer the backend had written.
   const hasAnswer = Boolean(result?.answer && String(result.answer).trim())
@@ -359,7 +378,13 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
   const suggestions = Array.isArray(result?.suggestions) ? result.suggestions.filter((x) => x?.contract_address) : []
 
   const results = (candidates.length > 0 || pending > 0) && (
-    <TokenResults slots={slots} running={running} seed={detectInput(submitted).address} />
+    <TokenResults
+      slots={slots}
+      running={running}
+      seed={detectInput(submitted).address}
+      onRecheck={agentEnabled ? undefined : () => again({ fresh: true })}
+      onShown={agentEnabled ? undefined : showReport}
+    />
   )
 
   // Notes about the input belong at the top; notes about the wording of the summary belong with the summary.
@@ -475,10 +500,10 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
         )}
         {mode === 'token' && !hasActivity && !inputError && (
           <p className="qp-hint" id={`${inputId}-hint`}>
-            {HINTS[typed.kind]}
+            {typed.problem ?? HINTS[typed.kind]}
           </p>
         )}
-        {agentOn && <FollowUpContext conversation={convo.conversation} onClear={clearMemory} showHint={hasActivity} />}
+        {agentOn && <FollowUpContext conversation={convo.conversation} onClear={clearMemory} />}
       </div>
 
       {!hasActivity && (mode === 'token' ? <TokenIdle examples={copy.examples} onPick={runExample} /> : <AskIdle examples={copy.examples} onPick={runExample} />)}
@@ -512,7 +537,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
               <Fold show={!progressInRecap}>{progress}</Fold>
 
               {status === 'error' && (
-                <ErrorBanner message={error} onRetry={() => submitQuery(submitted)} canRetry={!running} />
+                <ErrorBanner message={error} onRetry={() => again()} canRetry={!running} />
               )}
 
               {topNotes.length > 0 && (
@@ -530,8 +555,8 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
                 <div className="banner banner--info">
                   <Icon name="info" />
                   <div className="banner-body">
-                    <span className="banner-title">Partial picture</span>
-                    Some checks could not run for this result. Treat unverified or partially verified scores as incomplete, not as a clean bill of health.
+                    {aSourceFailed ? 'Some sources did not answer.' : 'The sources do not know everything about this token.'} The report marks each
+                    question that stayed open, and an open question is not a clean result.
                   </div>
                 </div>
               </Fold>
@@ -557,7 +582,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
                       <li key={`${x.chain}-${x.contract_address}`}>
                         <button type="button" className="btn btn-secondary btn-sm" onClick={() => runExample(x.contract_address)}>
                           {x.ticker || 'token'}
-                          {x.name && x.name !== x.ticker ? `, ${x.name}` : ''} on {chainLabel(x.chain)}
+                          {x.name && x.name !== x.ticker ? `, ${x.name}` : ''} on {chainLabel(x.chain, x.contract_address)}
                         </button>
                       </li>
                     ))}
@@ -615,6 +640,26 @@ function TokenIdle({ examples, onPick }) {
                 <th scope="row">{r.q}</th>
                 <td>{r.how}</td>
                 <td>{r.stake}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <div className="blank-intro">
+          <h2 id="blank-adjust">When the points change</h2>
+          <p>The same finding does not always weigh the same.</p>
+        </div>
+        <table className="blank-table blank-table--two" aria-labelledby="blank-adjust">
+          <thead>
+            <tr>
+              <th scope="col">When</th>
+              <th scope="col">What happens to the score</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ADJUSTMENTS.map((r) => (
+              <tr key={r.id}>
+                <th scope="row">{r.when}</th>
+                <td>{r.then}</td>
               </tr>
             ))}
           </tbody>

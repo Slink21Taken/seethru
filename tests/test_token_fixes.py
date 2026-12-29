@@ -115,13 +115,15 @@ def test_token_2022_traps():
     assert _solana(permanent_delegate=True).risk_score == sc.WEIGHT_PERMANENT_DELEGATE
 
 
-def test_holder_and_lp_risk_is_charged_on_new_tokens_and_only_reported_on_established_ones():
+def test_holder_risk_is_charged_on_every_token_and_a_long_history_only_discounts_the_pool():
     facts = dict(top10_holder_percent=65.0, lp_top_unlocked_percent=95.0, lp_locked_percent=0.0)
     assert _solana(holder_count=300, **facts).risk_score == sc.WEIGHT_HOLDER_CONCENTRATION + sc.WEIGHT_LP_WITHDRAWABLE
     old = {"liquidity_usd": 3_000_000, "pair_created_at": NOW_MS - 400 * 86400_000, "volume_h24": 900_000}
     r = _solana(dex=old, holder_count=250_000, **facts)
-    assert r.risk_score == 0 and any("65% of supply" in x for x in r.reasons)
-    # an airdrop to many wallets alone does not buy the exemption
+    # C1: a long history used to waive the holder points altogether, on the guess that the big wallets were exchanges.
+    assert r.risk_score == sc.WEIGHT_HOLDER_CONCENTRATION + round(sc.WEIGHT_LP_WITHDRAWABLE * sc.ESTABLISHED_POWER_FACTOR)
+    assert any("65% of supply" in x for x in r.reasons)
+    # an airdrop to many wallets alone does not buy the discount
     assert _solana(dex={"pair_created_at": NOW_MS - 86400_000 * 2}, holder_count=250_000, **facts).risk_score > 0
 
 
@@ -247,7 +249,7 @@ def test_one_faked_property_does_not_make_a_token_established(fake):
     (dict(liquidity_usd=160_000, volume_h24=9_000), 8, 30),
     (dict(liquidity_usd=8_000_000, volume_h24=139_000, market_cap=28_000_000), 92_683, 0),                    # BOME, real
     (dict(liquidity_usd=2_400_000, volume_h24=7_300, market_cap=28_000_000), 2_256, 0),                       # MTX, real and quiet
-    (dict(liquidity_usd=90_000, volume_h24=1, market_cap=100_000), 900, 0)])                                  # too small to judge
+    (dict(liquidity_usd=90_000, volume_h24=1, market_cap=100_000), 900, sc.WEIGHT_NO_TRADING)])               # too small to look staged, but nobody trades it
 def test_staged_markets(dex, holders, points):
     base = {"pair_created_at": NOW_MS - 60 * 86400_000}
     r = _solana(dex={**base, **dex}, holder_count=holders)
@@ -315,7 +317,7 @@ def test_impersonation_lookup_outage_is_harmless(pasted, app_module, monkeypatch
     pasted({}, [])
     monkeypatch.setattr(app_module, "search_dexscreener_by_ticker", down)
     app_module._TICKER_SEARCH_CACHE.clear()
-    assert app_module._impersonation_of({"contract_address": SOL, "chain": "solana"}, {"base_token_symbol": "FOO"}) == {}
+    assert app_module._impersonation_of({"contract_address": SOL, "chain": "solana"}, {"base_token_symbol": "FOO"}) is None      # "not checked", not "no copies"
 
 
 def test_searching_a_stablecoin_lists_the_issuers_contracts_first(app_module, monkeypatch):

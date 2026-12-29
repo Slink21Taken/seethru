@@ -68,7 +68,7 @@ def test_farm_never_counts_toward_source_count_but_stays_listed():
     assert story["source_count"] == 1 and story["trust"]["level"] == "single_source"
     listed = {a["source"]: a["counted"] for a in story["articles"]}
     assert listed == {"CoinDesk": True, "Traders Union": False, "BigGo Finance": False}
-    assert "not counted" in story["trust"]["note"]
+    assert "Not counted: 2" in story["trust"]["note"]
 
 
 def test_farm_only_story_is_not_called_independent_reporting():
@@ -76,7 +76,7 @@ def test_farm_only_story_is_not_called_independent_reporting():
     arts = [_gn_article(title, "tradersunion.com", "Traders Union", "https://tradersunion.com/a"),
             _gn_article(title, "coincodex.com", "CoinCodex", "https://coincodex.com/a", 5)]
     story = na._story(na._cluster(arts)[0], datetime.now(timezone.utc).timestamp(), {})
-    assert story["trust"]["note"].startswith("Community / syndicated posts only")
+    assert story["trust"]["note"].startswith("Only reposts and community posts") and "no outlet was found" in story["trust"]["note"]
 
 
 def test_corroboration_ignores_content_farm_outlets(monkeypatch):

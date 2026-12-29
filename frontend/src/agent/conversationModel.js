@@ -8,11 +8,10 @@
 
 import { cleanText } from '../news/newsModel.js'
 
-export const MAX_TURNS = 6
+export const MAX_TURNS = 4 // two questions and their answers: enough for "compare it with ...", no more
 export const MAX_TURN_CHARS = 600
 export const MAX_ENTITIES = 5
 export const MAX_QUERY_CHARS = 500
-export const STORAGE_KEY = 'sentinel.agent.conversation.v1'
 
 const EVM = /^0x[a-fA-F0-9]{40}$/
 const SOLANA = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/
@@ -123,44 +122,10 @@ export function describeContext(conversation) {
 
 export const EMPTY_CONVERSATION = Object.freeze({ turns: [], entities: [] })
 
-export function parseConversation(json) {
-  try {
-    const raw = typeof json === 'string' ? JSON.parse(json) : json
-    return { turns: sanitizeTurns(raw?.turns), entities: sanitizeEntities(raw?.entities) }
-  } catch {
-    return { turns: [], entities: [] }
-  }
-}
-
 /** Fold a finished run into the conversation. Entities are replaced only when the server sent the key. */
 export function recordExchange(conversation, { query, answer, entities }) {
   return {
     turns: appendExchange(conversation?.turns, query, answer),
     entities: Array.isArray(entities) ? sanitizeEntities(entities) : sanitizeEntities(conversation?.entities),
-  }
-}
-
-// -- storage (sessionStorage only; injected so tests can pass a fake) -----------------
-
-export function loadConversation(storage) {
-  try {
-    return parseConversation(storage?.getItem(STORAGE_KEY))
-  } catch {
-    return { turns: [], entities: [] }
-  }
-}
-
-export function saveConversation(storage, conversation) {
-  try {
-    if (!conversation || (conversation.turns.length === 0 && conversation.entities.length === 0)) {
-      storage?.removeItem(STORAGE_KEY)
-    } else {
-      storage?.setItem(
-        STORAGE_KEY,
-        JSON.stringify({ turns: sanitizeTurns(conversation.turns), entities: sanitizeEntities(conversation.entities) }),
-      )
-    }
-  } catch {
-    // storage full / blocked (private mode): memory just lasts for the page view
   }
 }

@@ -6,8 +6,9 @@ const META = {
   neutral: { label: 'Neutral', Icon: DashIcon },
 }
 
-/** Sentiment of the coverage (automated). Label + arrow, so it is not colour-only. */
+/** Sentiment of the coverage (automated). Label + arrow, so it is not colour-only. A guess the backend is unsure of is not shown. */
 export default function SentimentPill({ sentiment }) {
+  if (!sentiment.confident) return null
   const meta = META[sentiment.label] || META.neutral
   const score = sentiment.score == null ? '' : ` (score ${sentiment.score > 0 ? '+' : ''}${sentiment.score.toFixed(2)})`
   return (

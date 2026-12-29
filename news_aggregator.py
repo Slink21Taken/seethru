@@ -30,7 +30,8 @@ from datetime import datetime, timezone
 import news_fetch as nf
 import news_sources as ns
 from news_coins import PRIMARY_NAME, QuerySpec, encode_query_param, expand_query, match_score
-from news_text import (CATEGORIES, blend_sentiment, iso_z, recency_weight, themes_of, title_similarity, truncate)
+from news_text import (CATEGORIES, blend_sentiment, event_key, iso_z, passes_gate, recency_weight, same_text, subject_region, themes_of,
+                       title_similarity, title_tokens, truncate)
 
 log = logging.getLogger("sentinel.news")
 
@@ -97,6 +98,9 @@ def list_sources() -> list[dict]:
             # additive fields
             "category": s.category, "role": s.role, "query_driven": s.query, "priority": s.priority,
             "disabled_reason": s.disabled_reason, "note": s.note or None,
+            "publisher": ns.source_outlet(s)[1] if ns.is_publisher(s) else None,      # None: a search feed, a community or a data API
+            "standby": s.id == "coinpaprika_price",                                   # only asked when another source fails
+            "problem": nf.plain_error(h.get("last_error") if s.enabled else (s.disabled_reason or "disabled")),
             "last_duration_ms": h.get("last_duration_ms") if s.enabled else None,
             "consecutive_failures": int(h.get("fails") or 0) if s.enabled else 0,
         })
@@ -200,6 +204,8 @@ def _select_sources(spec: QuerySpec, mode: str) -> list[ns.Source]:
                 continue
             if mode == "pool+fast" and s.id not in ("gn_query", "bing_query"):
                 continue
+            if s.id == "gn_query_ae" and not subject_region(spec.raw):
+                continue        # the Gulf edition only for Gulf questions: it halves the calls to Google for all others
         out.append(s)
     # Slow sources first so they start early, then the user's own query; then the ones tried least recently. A fixed order left
     # the same sources at the back of every wave on a slow host (Render's free plan). On a cold start, major outlets go first.
@@ -254,7 +260,7 @@ def _collect(spec: QuerySpec, hours: int, refresh: bool, mode: str, t_start: flo
         elif res.ours:
             late.append(s.id)
         else:
-            failed.append({"source": s.id, "error": res.error})
+            failed.append({"source": s.id, "error": res.error, "name": s.name, "problem": nf.plain_error(res.error)})
     # serve old data for sources that just failed or are still loading
     failed_by_id = {f["source"]: f for f in failed}
     for sid in [*failed_by_id, *late]:
@@ -360,10 +366,61 @@ def _cluster(arts: list[nf.Article]) -> list[list[nf.Article]]:
             lst = index.setdefault(tok, [])
             if not lst or lst[-1] != best:
                 lst.append(best)
-    return [c["arts"] for c in clusters]
+    return _merge_same_event([c["arts"] for c in clusters])
 
 
-_KIND_ORDER = {"outlet": 0, "syndicated": 1, "community": 2, "farm": 3}
+EVENT_WINDOW_H = 120.0
+
+
+def _merge_same_event(groups: list[list[nf.Article]]) -> list[list[nf.Article]]:
+    """Join stories about one company and one event whose headlines share too few words ("Bitget Secured Full VARA License",
+    "Bitget's Dubai Entity Receives VARA License"). See news_text.event_key."""
+    out: list[list[nf.Article]] = []
+    by_event: dict[tuple, list[int]] = {}
+    for arts in groups:
+        keys = [k for k in (event_key(a.title) for a in arts) if k]
+        key, votes = Counter(keys).most_common(1)[0] if keys else (None, 0)
+        if key is None or votes * 2 < len(arts):
+            out.append(arts)
+            continue
+        times = [a.published.timestamp() for a in arts if a.published]
+        joined = False
+        for i in by_event.get(key, []):
+            other = [a.published.timestamp() for a in out[i] if a.published]
+            if not times or not other or (min(times) - max(other) <= EVENT_WINDOW_H * 3600 and min(other) - max(times) <= EVENT_WINDOW_H * 3600):
+                out[i] = out[i] + arts
+                joined = True
+                break
+        if not joined:
+            by_event.setdefault(key, []).append(len(out))
+            out.append(arts)
+    return out
+
+
+# Agencies whose text other outlets print. When one of them is in a group of identical texts, it is the one that reported.
+_WIRES = {"reuters", "bloomberg", "associatedpress", "apnews", "afp", "wam", "pti", "ani", "ians", "dowjones", "pressassociation"}
+
+
+def _reprints(outlets: list[nf.Article]) -> dict[int, nf.Article]:
+    """{id(article): the article it repeats}. Outlets that print the same headline or the same text did not each report the story:
+    live, four sites with Reuters' own headline were counted as four independent outlets."""
+    copies: dict[int, nf.Article] = {}
+    groups: list[list[nf.Article]] = []
+    texts = {id(a): title_tokens(a.summary) for a in outlets}
+    for a in outlets:
+        for g in groups:
+            if any(same_text(a.tokens, b.tokens) or (len(texts[id(a)]) >= 12 and same_text(texts[id(a)], texts[id(b)])) for b in g):
+                g.append(a)
+                break
+        else:
+            groups.append([a])
+    for g in groups:
+        first = min(g, key=lambda a: (a.source_id not in _WIRES, a.published.timestamp() if a.published else 1e12, -a.priority))
+        copies.update({id(a): first for a in g if a is not first})
+    return copies
+
+
+_KIND_ORDER = {"outlet": 0, "database": 1, "syndicated": 2, "community": 3, "farm": 4}
 
 
 def _story(cluster: list[nf.Article], now_ts: float, match: dict[int, float]) -> dict:
@@ -373,7 +430,8 @@ def _story(cluster: list[nf.Article], now_ts: float, match: dict[int, float]) ->
         by_outlet.setdefault(a.source_id, a)
     arts = sorted(by_outlet.values(), key=lambda a: (_KIND_ORDER.get(a.kind, 3), -a.priority,
                                                       a.published.timestamp() if a.published else 1e12, a.source_id))
-    independent = [a for a in arts if a.kind == "outlet"]
+    copies = _reprints([a for a in arts if a.kind == "outlet"])
+    independent = [a for a in arts if a.kind == "outlet" and id(a) not in copies]
     others = [a for a in arts if a.kind != "outlet"]
     # Never count re-posts, community posts or content farms as outlets, not even when nothing else covers the story: two of them
     # used to make a story "corroborated". The note says that no direct coverage was found.
@@ -401,12 +459,20 @@ def _story(cluster: list[nf.Article], now_ts: float, match: dict[int, float]) ->
     tickers = [t for t, _ in tc.most_common(6)]
     names = [a.source for a in independent] or [a.source for a in arts]
     shown = ", ".join(names[:4]) + (f" +{len(names) - 4} more" if len(names) > 4 else "")
-    extra = f" ({len(others)} syndicated / aggregator / community / content-farm post{'s' if len(others) != 1 else ''} also shown, not counted)" if (others and independent) else ""
+    also = []
+    if copies:
+        also.append(f"{len(copies)} {'outlet prints' if len(copies) == 1 else 'outlets print'} the same text")
+    entries, posts = [a for a in others if a.kind == "database"], [a for a in others if a.kind != "database"]
+    if entries:
+        also.append("1 database entry" if len(entries) == 1 else f"{len(entries)} database entries")
+    if posts:
+        also.append(f"{len(posts)} {'repost or community post' if len(posts) == 1 else 'reposts and community posts'}")
+    extra = f" Not counted: {' and '.join(also)}." if also else ""
     if not independent:
-        level, note = "single_source", \
-            f"Community / syndicated posts only ({shown}); no direct outlet coverage found."
+        only = "a database lists it" if not posts else "reposts and community posts"
+        level, note = "single_source", f"Only {only} ({shown}); no outlet was found reporting it."
     elif count == 1:
-        level, note = "single_source", f"Single outlet ({shown}); not yet corroborated by other tracked sources.{extra}"
+        level, note = "single_source", f"One outlet ({shown}); no other outlet we follow has reported it yet.{extra}"
     elif count == 2:
         level, note = "corroborated", f"Reported by 2 independent outlets: {shown}.{extra}"
     else:
@@ -423,15 +489,20 @@ def _story(cluster: list[nf.Article], now_ts: float, match: dict[int, float]) ->
         "published_at": iso_z(newest),
         "category": category if category in CATEGORIES else "other",
         "tickers": tickers,
-        "sentiment": blend_sentiment([a.sent for a in cluster]),
+        "sentiment": blend_sentiment([a.sent for a in cluster], titles=[primary.title],
+                                     about_crypto=any(passes_gate("crypto", a.title, a.summary) for a in cluster)),
+        "region": subject_region(primary.title, summary),          # additive: where it happens, not where it was printed
         "source_count": count,
+        "copy_count": len(arts) - len(independent) if independent else 0,      # additive: shown but not counted
         "independent_count": len(independent),      # additive: 0 = only syndicated / community / content-farm posts
         "trust": {"level": level, "note": note},
         "outlets": [a.source for a in arts],
         "articles": [{
             "source": a.source, "source_id": a.source_id, "region": a.region, "title": a.title, "url": a.url,
             "published_at": iso_z(a.published), "snippet": truncate(a.summary or "", 300),
-            "counted": a.kind == "outlet",          # additive: false = syndicated / community / content-farm (shown, not counted)
+            "counted": a.kind == "outlet" and id(a) not in copies,      # additive: false = repost, community, content farm, reprint
+            **({"copy_of": copies[id(a)].source} if id(a) in copies else {}),
+            "via_google": not a.direct and "news.google." in a.url,      # additive: Google opens the outlet's page
         } for a in arts],
         "_rank": round(rank, 4),
         "_independent": [a.source_id for a in independent],

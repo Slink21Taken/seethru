@@ -129,6 +129,32 @@ def is_reference_page(title: str) -> bool:
     return bool(_REFERENCE_PAGE.search(title or ""))
 
 
+# Advertising written as news. Live, on token reports: "5 Best Crypto Presales to Buy Now Before 2027", "20+ Best Bonk Coin (BONK)
+# Casinos & Gambling Sites". A report ABOUT such a scheme (a lawsuit, a hack) is news and stays.
+_ADVERT = re.compile(
+    r"\bpre-?sales?\b|\bcasinos?\b|\bgambling\b|\bbetting sites?\b|\bsportsbooks?\b|\b(?:promo|bonus|referral) codes?\b|"
+    r"\b(?:best|top)\b.{0,30}\b(?:crypto\w*|coins?|altcoins?|tokens?|memecoins?)\b.{0,20}\b(?:to (?:buy|invest|watch)|for 20\d\d)\b|"
+    r"\b(?:next|potential)\s+(?:\d+x|100x|1000x|big (?:crypto|coin))\b|\b\d{2,5}x\b.{0,20}\b(?:gains?|returns?|potential|crypto|coin)\b", re.I)
+_FORECAST = re.compile(
+    r"\bprice (?:prediction|forecast|outlook|target)s?\b|\b(?:could|can|will|may|might) .{0,30}\b(?:hit|reach|explode|surge to|soar to)\b.{0,15}\$|"
+    r"\bis (?:it )?(?:a good time|too late) to buy\b|\bshould you buy\b|\bpredicts?\b.{0,40}\bprice\b|"
+    # not a forecast but no news either: a page that only shows a price ("Pepe Price (PEPE) in US Dollars and Euros")
+    r"\bprice \([a-z0-9]{2,10}\)|\bprice in (?:usd|us dollars|euros?)\b|\blive price\b|\bprice today\b.{0,40}\b(?:chart|market cap)\b", re.I)
+_REPORTED_CASE = re.compile(
+    r"\b(?:sec|cftc|fbi|doj|police|court|judge|lawsuit|sued?|sues|charge[sd]?|fraud\w*|scams?|ponzi|hack\w*|exploit\w*|stolen|stole|drain\w*|arrest\w*|"
+    r"ban(?:s|ned)?|fined?|regulat\w*|warn\w*|investigat\w*|sanction\w*|illegal\w*|launder\w*|seiz\w*)\b", re.I)
+
+
+def is_advert(title: str) -> bool:
+    """True for a presale, casino or "best coins to buy" piece, unless it reports a case or a warning."""
+    return bool(_ADVERT.search(title or "")) and not _REPORTED_CASE.search(title or "")
+
+
+def is_forecast(title: str) -> bool:
+    """True for a price prediction: an opinion about the future that has no place next to the facts of a token report."""
+    return bool(_FORECAST.search(title or "")) and not _REPORTED_CASE.search(title or "")
+
+
 # --------------------------------------------------------------------------
 # URLs
 # --------------------------------------------------------------------------
@@ -465,6 +491,7 @@ _NEG_WORDS = {
     "drain": -1.8, "drains": -1.8, "draining": -1.8, "hackers": -1.8, "hacker": -1.6, "flaw": -1.2, "flaws": -1.2,
     "weakness": -0.8, "weaknesses": -1.0, "rout": -1.5, "nosedive": -1.8, "tanks": -1.5, "tanked": -1.5, "lowest": -0.8,
     "shed": -1.0, "sheds": -1.0, "shedding": -1.0, "shelves": -1.0, "shelved": -1.0, "scraps": -1.0, "scrapped": -1.0, "wipeout": -1.8,
+    "falter": -1.2, "falters": -1.2, "faltered": -1.2, "faltering": -1.2, "struggle": -0.8, "struggles": -0.8, "extortion": -1.8,
     "outage": -1.2, "outages": -1.2, "squeeze": -0.6, "manipulated": -1.0, "manipulation": -1.2,
     "exploiters": -1.8, "stole": -2.0, "steals": -2.0, "stolen": -2.0,
 }
@@ -509,11 +536,21 @@ def sentiment(title: str, summary: str = "") -> dict:
     return {"label": label, "score": round(score, 2)}
 
 
-def blend_sentiment(scores: list[float]) -> dict:
+def mixed_signals(title: str) -> bool:
+    """Good news about one thing and bad news about another in one headline ("Dollar gains and stocks falter")."""
+    words = _SENT_WORD_RE.findall((title or "").lower())
+    return any(_POS_WORDS.get(w, 0) >= 0.7 for w in words) and any(_NEG_WORDS.get(w, 0) <= -0.7 for w in words)
+
+
+def blend_sentiment(scores: list[float], *, titles: list[str] | None = None, about_crypto: bool = True) -> dict:
+    """The mood of one story. ``confident`` is what decides whether the page shows it: a clear score, headlines that agree with each
+    other, no mixed message, and a story that is about crypto at all (a strong dollar is not a bullish crypto story)."""
     if not scores:
-        return {"label": "neutral", "score": 0.0}
+        return {"label": "neutral", "score": 0.0, "confident": False}
     s = sum(scores) / len(scores)
-    return {"label": "bullish" if s >= 0.15 else "bearish" if s <= -0.15 else "neutral", "score": round(s, 2)}
+    agree = sum(1 for x in scores if x * s > 0) / len(scores)
+    confident = about_crypto and abs(s) >= 0.3 and agree >= 0.75 and not any(mixed_signals(t) for t in titles or [])
+    return {"label": "bullish" if s >= 0.15 else "bearish" if s <= -0.15 else "neutral", "score": round(s, 2), "confident": confident}
 
 
 # --------------------------------------------------------------------------
@@ -521,7 +558,7 @@ def blend_sentiment(scores: list[float]) -> dict:
 # --------------------------------------------------------------------------
 _CRYPTO_WORDS = (
     r"crypto\w*|bitcoin\w*|\bbtc\b|ethereum|\beth\b|\bether\b|blockchain\w*|\btoken\w*|stablecoin\w*|digital[- ]assets?|virtual[- ]assets?|"
-    r"web3|\bdefi\b|\bnfts?\b|altcoin\w*|binance|coinbase|\bvara\b|\badgm\b|\bdfsa\b|\bfsra\b|\bcbuae\b|digital dirham|\bcbdc\w*|"
+    r"web3|\bdefi\b|\bnfts?\b|altcoin\w*|binance|coinbase|\bvara\b|digital dirham|\bcbdc\w*|"
     r"tokeni[sz]\w*|memecoin\w*|solana|\bxrp\b|ripple|dogecoin|\bsatoshi\b|\bmining rigs?\b|\bledger\b|spot etf|bitcoin etf|ether etf|"
     r"microstrategy|\bstrategy inc\b|tether|circle internet|\bdao\b|\bdex\b|fintech|payment token|digital currency|digital dirhams?"
 )
@@ -541,13 +578,19 @@ GATES = {
 }
 
 
+# These also regulate banks, insurers and flats (live: "Abu Dhabi introduces new index-based framework for residential tenancy
+# renewals", issued by ADGM, was shown as crypto news), so they only count next to a crypto company.
+_GENERAL_REGULATOR = re.compile(r"\badgm\b|\bdfsa\b|\bfsra\b|\bcbuae\b", re.I)
+
+
 def passes_gate(gate: str | None, title: str, summary: str) -> bool:
     if not gate:
         return True
     rx = GATES.get(gate)
     if rx is None:
         return True
-    return bool(rx.search(title) or rx.search(summary or ""))
+    text = f"{title}\n{summary or ''}"
+    return bool(rx.search(text) or (_GENERAL_REGULATOR.search(text) and _COMPANY_RE.search(text)))
 
 
 # --------------------------------------------------------------------------
@@ -558,7 +601,7 @@ _CAT_RULES: dict[str, re.Pattern] = {
     "security": re.compile(
         r"\bhack(?:ed|s|er|ers)?\b|\bexploit(?:ed|s|er)?\b|\bdrain(?:ed|s)?\b|\bstolen\b|\btheft\b|\brug[- ]?pull\b|\bphishing\b|\bscam(?:s|med)?\b|"
         r"\bmalware\b|\bransomware\b|\bbreach(?:ed)?\b|\bvulnerabilit\w+|\bsecurity incident\b|\bde-?peg(?:ged|s)?\b|\bdrainer\b|\bsim[- ]swap\b|"
-        r"\blazarus\b|\bbug bounty\b|\battack(?:er|ers|ed)?\b|\bpoisoning\b|\bcompromised\b|\bfraud\b", re.I),
+        r"\bextort\w*|\bblackmail\w*|\bransoms?\b|\blaunder\w*|\bkidnap\w*|\bscammers?\b|\blazarus\b|\bbug bounty\b|\battack(?:er|ers|ed)?\b|\bpoisoning\b|\bcompromised\b|\bfraud\b", re.I),
     "regulation": re.compile(
         r"\bregulat\w+|\blawsuit\b|\bsues?\b|\bsued\b|\bcourt\b|\bjudge\b|\bsec\b|\bcftc\b|\bdoj\b|\bfatf\b|\bmica\b|\bcompliance\b|\blegislat\w+|"
         r"\bbill\b|\bsenate\b|\bcongress\b|\blicen[sc]e[ds]?\b|\bban(?:s|ned)?\b|\bcrackdown\b|\bindict\w+|\bsettle(?:s|ment|d)?\b|\bsanction\w*|"
@@ -571,7 +614,7 @@ _CAT_RULES: dict[str, re.Pattern] = {
         r"\btvl\b|\bamm\b|\bperpetual\w*|\bperps?\b|\bdao\b|\bgovernance\b|\bairdrop\w*|\bstablecoin\w*|\btokeni[sz]\w+|\bhyperliquid\b|\bmakerdao\b|\bpendle\b|\beigenlayer\b", re.I),
     "tech": re.compile(
         r"\bupgrade\b|\bhard fork\b|\bmainnet\b|\btestnet\b|\blayer[- ]?[123]\b|\bl2\b|\brollups?\b|\bzk\b|\bprotocol\b|\bdeveloper\w*|\bopen[- ]source\b|\bcode\b|"
-        r"\bquantum\b|\bencryption\b|\bcryptograph\w+|\bai\b|\bartificial intelligence\b|\bnode\b|\bvalidator\w*|\bconsensus\b|\bbitcoin core\b|\bbip-?\d+|\beip-?\d+|\bsdk\b|\bwallet\b", re.I),
+        r"\btransactions?\b|\bhash ?rate\b|\bblock size\b|\bmin(?:ers?|ing)\b|\bquantum\b|\bencryption\b|\bcryptograph\w+|\bai\b|\bartificial intelligence\b|\bnode\b|\bvalidator\w*|\bconsensus\b|\bbitcoin core\b|\bbip-?\d+|\beip-?\d+|\bsdk\b|\bwallet\b", re.I),
     "macro": re.compile(
         r"\bfed\b|\bfomc\b|federal reserve|\binflation\b|\bcpi\b|\binterest rates?\b|\brate (?:cut|hike)s?\b|\btreasury\b|\btariffs?\b|\brecession\b|\bjobs report\b|\bgdp\b|"
         r"\becb\b|\bcentral bank\b|\bdollar\b|\bnasdaq\b|\bs&p\b|\bstocks?\b|\bwall street\b|\boil\b|\bgold\b|\bpowell\b|\byields?\b|\bbonds?\b|\bequities\b|\bgeopolit\w+", re.I),
@@ -598,7 +641,9 @@ def classify(title: str, summary: str = "", hint: str | None = None, region: str
         sc = 2.0 * min(t, 3) + 0.6 * min(s, 3)
         if sc:
             scores[cat] = sc
-    if hint in _CAT_RULES:
+    # What an outlet usually writes about only breaks a tie: a DeFi outlet also covers extortion and Bitcoin's transaction record,
+    # and both were tagged DeFi. The word of an official body or a dedicated search is enough on its own.
+    if hint in _CAT_RULES and (hint in scores or hint in ("regulation", "security", "macro")):
         scores[hint] = scores.get(hint, 0.0) + 1.2
     # UAE / Gulf: needs an explicit geographic signal
     core_t = len(_UAE_CORE.findall(title))
@@ -610,9 +655,7 @@ def classify(title: str, summary: str = "", hint: str | None = None, region: str
     elif core_s >= 2 or (core_s and region in ("uae", "mena")):
         uae = 2.5
     elif region == "uae" and geo:
-        uae = 2.0
-    elif region == "uae":
-        uae = 1.5
+        uae = 2.0          # a Gulf outlet writing about the Gulf; one writing about India or Cuba is not UAE news
     if uae:
         # UAE regulatory / crypto-in-the-Gulf items; a pure hack stays `security`
         if scores.get("security", 0) >= 4.0 and not (region == "uae" and core_t):
@@ -623,9 +666,62 @@ def classify(title: str, summary: str = "", hint: str | None = None, region: str
         # A feed that searches for UAE news also returns items about other countries: never label those "uae" on the feed's word.
         if hint == "uae" and not geo and region not in ("uae", "mena"):
             return "other"
-        return hint if hint in CATEGORIES else "other"
+        return hint if hint in ("uae", "markets") else "other"
     best = max(scores.items(), key=lambda kv: (kv[1], -_PRIORITY.index(kv[0]) if kv[0] in _PRIORITY else -99))
     return best[0]
+
+
+def subject_region(title: str, summary: str = "") -> str | None:
+    """"uae", "mena" or None: where the story takes place, not where it was printed."""
+    if _UAE_CORE.search(title or "") or len(_UAE_CORE.findall(summary or "")) >= 2:
+        return "uae"
+    return "mena" if _UAE_GEO.search(title or "") else None
+
+
+# --------------------------------------------------------------------------
+# One event, told differently: company + what happened to it
+# --------------------------------------------------------------------------
+_COMPANIES = (
+    "binance", "bitget", "bybit", "okx", "kraken", "coinbase", "kucoin", "crypto.com", "gemini", "bitfinex", "bitstamp", "deribit", "robinhood",
+    "upbit", "bithumb", "htx", "mexc", "gate.io", "bitmex", "bitpanda", "bitoasis", "hashkey", "hextrust", "hex trust", "bitgo", "fireblocks",
+    "circle", "tether", "paxos", "ripple", "consensys", "metamask", "trezor", "chainalysis", "blackrock", "fidelity", "grayscale",
+    "revolut", "paypal", "visa", "mastercard", "stripe", "moonpay", "animoca", "polygon", "aave", "uniswap", "hyperliquid", "nexo", "wintermute", "flowdesk",
+    "securitize", "standard chartered", "laser digital", "worldcoin", "telegram", "microstrategy", "metaplanet", "bitmine",
+)
+_COMPANY_RE = re.compile(r"(?<![\w.])(" + "|".join(re.escape(c) for c in sorted(_COMPANIES, key=len, reverse=True)) + r")(?![\w])", re.I)
+_EVENTS = (
+    ("licence", re.compile(r"\blicen[sc]\w*|\bauthori[sz]ation\b|\bregulatory approval\b|\b(?:vara|adgm|fsra|dfsa|mica)\b.{0,30}\b(?:approv\w+|nod|greenlight)|"
+                           r"\b(?:approv\w+|nod|greenlight)\b.{0,30}\b(?:vara|adgm|fsra|dfsa|mica|regulator)\b", re.I)),
+    ("hack", re.compile(r"\bhack\w*|\bexploit\w*|\bdrain(?:ed|s)?\b|\bstolen\b|\bbreach\w*", re.I)),
+    ("penalty", re.compile(r"\bfine[sd]?\b|\bpenalt\w+|\bsettle[sd]?\b|\bsettlement\b", re.I)),
+    ("takeover", re.compile(r"\bacquir\w+|\bacquisition\b|\btakeover\b|\bto buy\b|\bbuys\b", re.I)),
+)
+_PRELIMINARY = re.compile(r"\bin-?principle\b|\bpreliminary\b|\binitial approval\b|\bapplies\b|\bapplication\b|\bseeks?\b", re.I)
+_PLACES = (("uae", re.compile(r"\buae\b|\bdubai\b|\babu dhabi\b|\bvara\b|\badgm\b|\bfsra\b|\bdfsa\b|\bemirates\b", re.I)),
+           ("eu", re.compile(r"\bmica\b|\beu\b|\beurop\w+|\bmalta\b|\baustria\b|\bluxembourg\b|\bgermany\b|\bfrance\b", re.I)),
+           ("us", re.compile(r"\bus\b|\bu\.s\.|\bnew york\b|\boccs?\b|\bamerican?\b", re.I)),
+           ("asia", re.compile(r"\bhong kong\b|\bsingapore\b|\bjapan\b|\bkorea\b|\bindia\b|\bthailand\b|\bvietnam\b", re.I)))
+
+
+def event_key(title: str) -> tuple | None:
+    """(company, event, place, preliminary) when a headline is about one company and one kind of event; None otherwise.
+    "Bitget Secured Full VARA License" and "Bitget's Dubai Entity Receives VARA License" have the same key."""
+    companies = list(dict.fromkeys(m.group(1).lower() for m in _COMPANY_RE.finditer(title or "")))
+    events = [name for name, rx in _EVENTS if rx.search(title or "")]
+    if len(companies) != 1 or len(events) != 1:
+        return None
+    places = [name for name, rx in _PLACES if rx.search(title)]
+    if len(places) > 1 or (events[0] == "licence" and not places):
+        return None
+    return companies[0], events[0], places[0] if places else None, bool(_PRELIMINARY.search(title))
+
+
+def same_text(a: frozenset[str], b: frozenset[str]) -> bool:
+    """Two headlines (or summaries) that are one text: reprinted, or shortened by a word or two."""
+    if a == b:
+        return len(a) >= 6          # two outlets can both write "Bitcoin falls below $60,000" on their own
+    small, shared = min(len(a), len(b)), len(a & b)
+    return small >= 7 and shared / len(a | b) >= 0.85
 
 
 # --------------------------------------------------------------------------

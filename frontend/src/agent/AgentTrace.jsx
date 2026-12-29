@@ -18,16 +18,11 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import AgentIcon from './AgentIcon'
 import Icon from '../components/Icon'
 import { copyText } from './clipboard'
-import { elapsedSeconds, fallbackNotice, groupTimeline, itemTitle, selectActivity, selectMeters, selectSummary, traceToJson } from './agentModel'
+import { elapsedSeconds, groupTimeline, itemTitle, selectActivity, selectMeters, selectSummary, traceToJson } from './agentModel'
 import { useTicker } from './useTicker'
 import './agent.css'
 
 const STATUS_TEXT = { running: 'running', ok: 'done', error: 'failed', skipped: 'skipped', stopped: 'stopped', unknown: 'status not reported' }
-const MODE_META = {
-  agent: { label: 'Agent', icon: 'sparkle' },
-  fast_lane: { label: 'Fast lane', icon: 'bolt' },
-  fallback: { label: 'Rule-based fallback', icon: 'gauge' },
-}
 
 const fmtMs = (ms) => (ms == null ? '' : ms < 1000 ? `${Math.round(ms)} ms` : `${(ms / 1000).toFixed(1)} s`)
 const fmtAge = (s) => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`)
@@ -75,7 +70,7 @@ function WhyQuote({ text }) {
     <figure className="ag-why">
       <figcaption className="ag-label">
         <AgentIcon name="quote" size={12} />
-        Model’s stated reason
+        The AI’s reason
       </figcaption>
       <blockquote className="ag-why-text">“{text}”</blockquote>
     </figure>
@@ -211,39 +206,18 @@ function Meters({ meters }) {
   )
 }
 
-/** Banners that must stay visible even when the step list is collapsed. */
-function Notices({ state }) {
-  const budgetNote = state.budgetHit
-  const notice = fallbackNotice(state.fallback, state.mode)
+/** What a reader must know before the answer. Everything else about the run stays in the list of steps. */
+export function Notices({ state, words }) {
+  const age = state.answer?.cacheAgeS
   return (
     <div className="ag-notices">
-      {notice && (
-        <div className="banner banner--info ag-notice ag-notice--fallback" role="note">
-          <AgentIcon name="gauge" size={18} />
-          <div className="banner-body">
-            <span className="banner-title">{notice.title}</span>
-            {notice.body}
-            {notice.reason && <span className="ag-notice-reason"> Reason given: {notice.reason}.</span>}
-          </div>
-        </div>
-      )}
-      {state.answer?.cached && (
-        <div className="banner banner--neutral ag-notice ag-notice--cached" role="note">
-          <AgentIcon name="timer" size={18} />
-          <div className="banner-body">
-            <span className="banner-title">Replayed from cache</span>
-            This exact question was answered recently{state.answer.cacheAgeS != null ? ` (${fmtAge(state.answer.cacheAgeS)} ago)` : ''}, so no new AI or data calls were made.
-          </div>
-        </div>
-      )}
-      {(state.partial || (budgetNote && state.status === 'running')) && (
-        <div className="banner banner--warn ag-notice ag-notice--partial" role="note">
+      {state.answer?.cached && <p className="ag-cached">{words.cached(age == null ? '' : fmtAge(age))}</p>}
+      {state.partial && (
+        <div className="banner banner--warn ag-notice ag-notice--partial" role="note" dir={words.dir}>
           <Icon name="alert" />
           <div className="banner-body">
-            <span className="banner-title">{state.partial ? 'Partial result' : 'Budget limit reached'}</span>
-            {state.partial
-              ? 'The agent ran out of budget (steps, tool calls, tokens or time) before every check finished, so this answer may be incomplete. Everything shown is still backed by the evidence listed.'
-              : `${budgetNote}. Finishing with what has been gathered so far.`}
+            <span className="banner-title">{words.partial}</span>
+            {words.partialWhy}
           </div>
         </div>
       )}
@@ -251,8 +225,8 @@ function Notices({ state }) {
         <div className="banner banner--warn ag-notice ag-notice--errors" role="note">
           <Icon name="alert" />
           <div className="banner-body">
-            <span className="banner-title">{state.errors.length === 1 ? 'A step reported a problem' : `${state.errors.length} steps reported problems`}</span>
-            The run continued without it.
+            <span className="banner-title">{state.errors.length === 1 ? 'One check failed' : `${state.errors.length} checks failed`}</span>
+            The answer was written without {state.errors.length === 1 ? 'it' : 'them'}.
             <ul className="ag-notice-list">
               {state.errors.slice(0, 3).map((e, i) => (
                 <li key={i}>{e.message}</li>
@@ -265,7 +239,7 @@ function Notices({ state }) {
   )
 }
 
-export default function AgentTrace({ state, known, onEvidence, defaultOpen = null }) {
+export default function AgentTrace({ state, known, onEvidence, words, defaultOpen = null }) {
   const bodyId = useId()
   const live = state.status === 'running'
   const now = useTicker(live, 250)
@@ -281,7 +255,6 @@ export default function AgentTrace({ state, known, onEvidence, defaultOpen = nul
   const groups = useMemo(() => groupTimeline(state.timeline), [state.timeline])
   const activity = selectActivity(state)
   const seconds = elapsedSeconds(state, now)
-  const mode = MODE_META[state.mode] ?? (live ? null : MODE_META.agent)
   const finished = state.status === 'done'
   const stopped = state.status === 'error' || state.status === 'aborted'
 
@@ -295,15 +268,15 @@ export default function AgentTrace({ state, known, onEvidence, defaultOpen = nul
   const announce = live
     ? `${activity || 'Working'}. ${summary.steps} steps so far.`
     : finished
-      ? `Agent finished: ${summary.line}.`
+      ? `Finished: ${words.line(summary)}.`
       : stopped
-        ? 'Agent stopped before finishing.'
+        ? 'Stopped before finishing.'
         : ''
 
   const headMark = live ? 'running' : finished ? (state.partial ? 'partial' : 'ok') : stopped ? 'error' : 'unknown'
 
   return (
-    <section className={`ag-trace${live ? ' ag-trace--live' : ''}${finished ? ' ag-trace--done' : ''}${open ? ' ag-trace--open' : ''}`} aria-label="Agent trace">
+    <section className={`ag-trace${live ? ' ag-trace--live' : ''}${finished ? ' ag-trace--done' : ''}${open ? ' ag-trace--open' : ''}`} dir={words.dir} aria-label={words.how}>
       <header className="ag-head">
         <button
           type="button"
@@ -314,55 +287,46 @@ export default function AgentTrace({ state, known, onEvidence, defaultOpen = nul
         >
           <StatusMark status={headMark} />
           <span className="ag-head-text">
-            <span className="ag-eyebrow">Agent trace</span>
+            <span className="ag-eyebrow">{live ? words.live : words.how}</span>
             <span className="ag-head-title">
               {live ? (
                 <>
-                  {activity || 'Starting the agent'}
+                  {activity || 'Starting'}
                   <span className="ag-dots" aria-hidden="true">…</span>
                 </>
               ) : stopped ? (
                 <>
                   {state.status === 'aborted' ? 'Cancelled' : 'Stopped before finishing'}
-                  <span className="ag-head-sub"> · {summary.line}</span>
+                  <span className="ag-head-sub">, {words.line(summary)}</span>
                 </>
               ) : (
-                <span className="tnum">{summary.line}</span>
+                <span className="tnum">{words.line(summary)}</span>
               )}
             </span>
           </span>
           <span className="ag-head-end">
-            {mode && (
-              <span className={`ag-pill ag-pill--${state.mode ?? 'agent'}`}>
-                <AgentIcon name={mode.icon} size={12} />
-                {mode.label}
-              </span>
-            )}
-            {state.partial && <span className="ag-pill ag-pill--partial">Partial</span>}
             {live && seconds != null && <span className="ag-clock tnum">{fmtSecs(seconds)}</span>}
-            <span className="ag-toggle-text">{open ? 'Hide steps' : 'Show steps'}</span>
+            <span className="ag-toggle-text">{open ? words.hideSteps : words.showSteps}</span>
             <Icon name="chevron-down" size={16} className="ag-chev" />
           </span>
         </button>
-        <button
+        {open && !live && <button
           type="button"
           className="btn btn-ghost btn-sm ag-copy"
           onClick={copyTrace}
           disabled={state.timeline.length === 0}
-          aria-label="Copy trace as JSON"
-          title="Copy trace as JSON"
+          aria-label="Copy the steps as JSON"
+          title="Copy the steps as JSON"
         >
           <Icon name={copied === 'yes' ? 'check' : 'copy'} size={14} />
-          <span className="ag-copy-text">{copied === 'yes' ? 'Copied' : copied === 'fail' ? 'Copy failed' : 'Copy trace as JSON'}</span>
-        </button>
+          <span className="ag-copy-text">{copied === 'yes' ? 'Copied' : copied === 'fail' ? 'Copy failed' : 'Copy as JSON'}</span>
+        </button>}
       </header>
 
-      <Notices state={state} />
-
-      <div className="ag-body" id={bodyId} hidden={!open}>
+      <div className="ag-body" id={bodyId} hidden={!open} dir="ltr">
         <Meters meters={meters} />
         {groups.length === 0 ? (
-          <p className="ag-empty">Waiting for the agent’s first step…</p>
+          <p className="ag-empty">Waiting for the first step…</p>
         ) : (
           <ol className="ag-groups">
             {groups.map((g) => (
@@ -385,7 +349,7 @@ export default function AgentTrace({ state, known, onEvidence, defaultOpen = nul
         )}
         <p className="ag-legend">
           <AgentIcon name="info" size={13} />
-          Quoted text is the model’s own stated reason, not a fact. Results, numbers and scores are computed by code.
+          Quoted text is the AI’s own reason for a step, not a fact. Code computes the results, numbers and scores.
         </p>
       </div>
 

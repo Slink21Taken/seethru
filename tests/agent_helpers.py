@@ -261,7 +261,7 @@ def done_of(events):
 # Valid writer reply for COMPOUND below (ledger: E1-E3 WIF, E4-E6 BONK, E7 news summary, E8 VARA story, E9 ADGM story).
 COMPOUND = "Compare $WIF and $BONK and any UAE regulation news"
 GOOD_COMPOUND = {
-    "answer_md": ("$WIF has a risk score of 0/100 [E1] and $BONK 0/100 [E4]; every expected check returned data, so both are verified. "
+    "answer_md": ("$WIF has a risk score of 0/100 [E1] and $BONK 0/100 [E4]; not every question about them was answered. "
                   "VARA issued new virtual asset licensing rules, reported by 3 outlets [E8]."),
     "claims": [{"text": "$WIF has a risk score of 0/100", "evidence_ids": ["E1"]},
                {"text": "$BONK has a risk score of 0/100", "evidence_ids": ["E4"]},

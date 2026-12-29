@@ -20,7 +20,7 @@ export function useSources() {
       })
       .catch((err) => {
         if (ctl.signal.aborted || err?.name === 'AbortError') return
-        setState((prev) => ({ ...prev, status: 'error', error: err?.status ? `HTTP ${err.status}` : 'Could not reach the backend.' }))
+        setState((prev) => ({ ...prev, status: 'error', error: err?.status ? 'the list did not load' : 'no connection to Seethru' }))
       })
   }, [])
 

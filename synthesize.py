@@ -49,6 +49,7 @@ import unicodedata
 from typing import Any
 
 import lang
+import verdict
 from score import market_label, market_result
 
 MODEL_NAME = "openai/gpt-oss-120b"  # placeholder -- see docstring; swap for your synthesis model
@@ -60,14 +61,10 @@ verified against on-chain and news APIs) and the user's original question. Write
 conversational answer.
 
 Rules you must follow:
-1. Every candidate has a "data_completeness" field: "complete", "partial", or "none". \
-NEVER call any candidate "safe" -- Seethru only reports "verified" (every check returned \
-data) or "unverified"/"partially verified". NEVER use "clean", "looks good", "legit", \
-"trustworthy" or similar UNLESS data_completeness is "complete", and even then say only \
-what the checks found. If it is "partial" or "none", you MUST say the data is \
-incomplete or unverified, regardless of what risk_score says -- a low score with \
-incomplete data means "we don't know", not "it's safe". A risk_score is not a safety \
-guarantee. Never give buy/sell advice.
+1. NEVER describe a token, or anything about it, as safe, safety, secure, healthy, clean, legit, trustworthy, \
+low-risk, solid or reassuring, and never write "no red flags" -- say only what the checks found. Every candidate has a \
+"questions" field such as "8 of 9 questions answered; not answered: ...": when questions are open, name them. Never call \
+a token "verified". A low score with open questions means "we don't know". Never give buy/sell advice.
 2. Always mention the specific reasons behind a risk_score, not just the number.
 3. Candidates in the "informational" bucket (macro news, no ticker) are not token risk \
 assessments -- present them as news, not as something to ape into.
@@ -82,7 +79,7 @@ helius/goplus, goplus_solana, birdeye_meme_info, solscan_creator_history), keyed
 with "status" and "data". USE THIS to report what IS known -- liquidity, volume, authority \
 status, holder concentration, creator holding percentage -- not just the risk_score reasons, \
 which only ever describe what triggered a penalty and say nothing about factors that scored a \
-clean 0 (e.g. healthy liquidity or a fully renounced authority produce NO reasons entry, but \
+0 (e.g. deep liquidity or a renounced authority produce NO reasons entry, but \
 ARE known facts worth stating). If a tool's status is "unavailable", say specifically which \
 check failed (e.g. "holder concentration data unavailable") rather than vaguely citing \
 incomplete data. If a tool's status is "ok" but its data says "found": false, say the check \
@@ -100,12 +97,14 @@ as "the creator is a confirmed scammer."
 9. If a candidate has "recognised_asset", say it is a recognised issuer-backed stablecoin whose issuer \
 holds mint/freeze authority by design, and that Seethru does not assess issuer, reserve or de-peg risk.
 10. A token's own name or ticker may contain words such as "Safe" -- that is just its name, never an \
-assessment. Never describe any token as "no risk", "low risk" (unless data_completeness is "complete"), \
-"risk-free" or "safe"; describe what the checks found and whether the data is verified.
-11. Format: plain markdown, never HTML (no <br>). The reader sees a full card per candidate below your answer, so pick \
+assessment.
+11. Never say who owns a wallet (an exchange, the team, a founder, an insider) unless that wallet has a "label" in the data. \
+Without a label, write "one wallet" or "wallets nobody has identified".
+12. Always call a token by its name and ticker first, e.g. "Pepe ($PEPE)"; add the chain and shortened address only to tell \
+several apart. Format: plain markdown, never HTML (no <br>). The reader sees a full card per candidate below your answer, so pick \
 the facts that matter rather than repeating every figure. One candidate: two or three short paragraphs. Several: \
-exactly one bullet per candidate, highest risk first -- bold chain and shortened address (first 6 and last 4 \
-characters, e.g. AejoXu...pump), then score, verification and the one or two reasons that matter most, in one or two \
+exactly one bullet per candidate, highest risk first -- bold name and ticker, then chain and shortened address (first 6 and \
+last 4 characters, e.g. AejoXu...pump), then score, open questions and the one or two reasons that matter most, in one or two \
 sentences -- followed by ONE bottom line for the whole list. No per-candidate bottom lines, no headings, no tables. \
 Stay under 180 words."""
 
@@ -136,7 +135,20 @@ _MARKET_KEY_FIELDS = ("found", "liquidity_usd", "reported_liquidity_usd", "bondi
                       "price_usd", "price_change_h24", "holder_count", "pair_created_at", "pair_created_at_basis")
 
 
+def _taxes_in_percent(data: dict[str, Any]) -> dict[str, Any]:
+    """GoPlus writes a 1% tax as "0.01", and the model repeated it as "0.01%"."""
+    out = dict(data)
+    for key in ("buy_tax", "sell_tax"):
+        try:
+            out[f"{key}_percent"] = round(float(out.pop(key)) * 100, 2)
+        except (KeyError, TypeError, ValueError):
+            continue
+    return out
+
+
 def _prompt_tool_data(name: str, data: Any, *, merged: dict[str, Any] | None) -> Any:
+    if name == "goplus" and isinstance(data, dict):
+        return _taxes_in_percent(data)
     if merged is None or not isinstance(data, dict):
         return data
     if name in ("geckoterminal", "birdeye_market"):
@@ -148,6 +160,13 @@ def _prompt_tool_data(name: str, data: Any, *, merged: dict[str, Any] | None) ->
         out["field_sources"] = {k: v for k, v in (data.get("field_sources") or {}).items() if k in _MARKET_KEY_FIELDS}
         return out
     return data
+
+
+def _token_name(c: dict[str, Any]) -> str | None:
+    """The token's own name in plain characters. It is third-party text, so it is shortened and stripped of markup."""
+    data = market_result(c.get("tool_results") or {}).get("data") or {}
+    name = re.sub(r"[^\w $.\-]", "", str(c.get("token_name") or data.get("base_token_name") or "")).strip()
+    return name[:32].strip() or None
 
 
 def _format_candidate_for_prompt(scored_candidate: dict[str, Any]) -> dict[str, Any]:
@@ -177,9 +196,13 @@ def _format_candidate_for_prompt(scored_candidate: dict[str, Any]) -> dict[str, 
 
     out = {
         "claim_type": scored_candidate.get("claim_type"),
+        "name": _token_name(scored_candidate),
         "ticker": scored_candidate.get("ticker"),
         "contract_address": scored_candidate.get("contract_address"),
-        "chain": scored_candidate.get("chain"),
+        "chain": scored_candidate.get("chain") or ("unknown: no source knows this address, so do not name a chain"
+                                                   if scored_candidate.get("claim_type") == "contract_address" else None),
+        "questions": verdict.questions_phrase(score),
+        "label": (score.get("verdict") or {}).get("label"),
         "summary": scored_candidate.get("summary"),
         "risk_score": f"{risk_score}/100" if risk_score is not None else None,
         "bucket": score.get("bucket"),
@@ -238,7 +261,7 @@ def build_messages(user_query: str, scored_candidates: list[dict[str, Any]]) -> 
         f"Scored candidates (JSON):\n{json.dumps(compact, separators=(',', ':'), default=str)}"
     )
     if omitted > 0:
-        user_content += f"\n\n({omitted} further candidate(s) omitted for length; do not speculate about them.)"
+        user_content += f"\n\n({count(omitted, 'more token was', 'more tokens were')} left out for length; do not speculate about them.)"
     return [
         {"role": "system", "content": system},
         {"role": "user", "content": user_content},
@@ -286,8 +309,16 @@ _HARD_SAFETY = re.compile(
     re.IGNORECASE,
 )
 _SOFT_SAFETY = re.compile(
-    r"\b(?:clean|looks? (?:good|fine|ok|okay|solid|great)|legit(?:imate)?|trustworthy|low[- ]risk|"
+    r"\b(?:clean|looks? (?:good|fine|ok|okay|solid|great)|legit(?:imate)?|trustworthy|low[- ]risk(?!\s+signals?\b)|"
     r"good to (?:buy|go)|nothing (?:wrong|to worry))\b|\b(?:" + lang.SOFT_SAFETY + r")\b",
+    re.IGNORECASE,
+)
+# Words that are ordinary in news ("consumer safety rules", "a healthy market") but are a verdict when the text is about a
+# token (live: "further supporting its safety profile", "low-risk profile", "no immediate red flags"). Checked, together with
+# the soft list, in every text that describes checked tokens.
+_TOKEN_SAFETY = re.compile(
+    r"\b(?:safety|safeguard(?:s|ed)?|health(?:y|ier|iest)|reliable|reputable|sound\s+(?:token|project|contract)|"
+    r"no\s+(?:\w+\s+){0,2}(?:red\s+flags?|warning\s+signs?\s+at\s+all)|(?:positive|good|strong)\s+(?:sign|signal|indicator)s?)\b",
     re.IGNORECASE,
 )
 # Kept for backwards compatibility with anything importing the old name.
@@ -378,6 +409,67 @@ def check_for_safe_claims(synthesis_text: str) -> list[str]:
     ]
 
 
+def check_for_token_safety_wording(text: str) -> list[str]:
+    """Any wording that vouches for a token, however complete its data is. Only for text about checked tokens."""
+    hits = _affirmative_hits(text or "", _TOKEN_SAFETY) + _affirmative_hits(text or "", _SOFT_SAFETY)
+    if not hits:
+        return []
+    words = sorted({re.sub(r"\s+", " ", m.group(0).lower()) for m in hits})
+    return ["possible safety claim: output uses " + ", ".join(f"'{w}'" for w in words) + " about a token; say only what the checks found"]
+
+
+# ---- Who owns a wallet ---------------------------------------------------------
+# Live: "87% of supply sits in top wallets (mostly exchanges)" for TRUMP, whose 63% wallet nobody has identified. A statement
+# about the owner of a wallet needs a label from wallet_labels.py behind it.
+_WALLET_WORD = re.compile(r"\b(?:wallets?|holders?|address(?:es)?|whales?|custod\w+)\b|محفظ|محافظ|الحامل|حاملي", re.IGNORECASE)
+_SHARE_WORD = re.compile(r"\b(?:hold(?:s|ing|ings)?|held|owns?|owned|supply|concentrat\w+|largest|biggest|top|belong\w*|control\w*|"
+                         r"known|likely|probably|mostly|label\w*)\b|%|المعروض|يملك|تملك|اكبر", re.IGNORECASE)
+_EXCHANGE_WORD = re.compile(r"\b(?:(?<!decentralized )(?<!decentralised )exchanges?(?!\s+(?:rate|router|listing))|cex(?:es)?|custod(?:y|ial|ian|ians)|"
+                            r"binance|coinbase|kraken|okx|bybit|kucoin|bitfinex|robinhood|crypto\.com|upbit|gate(?:\.io)?|htx|huobi|bitget|mexc)\b|"
+                            r"منصات? (?:ال)?تداول|بورصات?", re.IGNORECASE)
+_INSIDER_WORD = re.compile(r"\b(?:team|founders?|insiders?|treasury|market[- ]makers?|foundation|developers?|devs?)\b|الفريق|المؤسس", re.IGNORECASE)
+_NOT_A_CLAIM = re.compile(r"\b(?:exclud\w+|except|apart from|besides|unlabell?ed|unidentified|unknown|not (?:known|identified|labell?ed|published)|"
+                          r"nobody|no one|no (?:label|published)|cannot tell|can't tell|whether|counted separately)\b|باستثناء|غير معروف|مجهول", re.IGNORECASE)
+_MOSTLY = re.compile(r"\b(?:most(?:ly)?|largely|mainly|primarily|chiefly|majority)\b|معظم|غالب", re.IGNORECASE)
+
+
+def _holder_facts(c: dict[str, Any]) -> tuple[set[str], float, float, bool]:
+    """(exchange names among the labelled wallets, their share, the whole top-10 share, is a creator's share known)."""
+    tools = c.get("tool_results") or {}
+    names, exchange, top10 = set(), 0.0, 0.0
+    for tool in ("goplus_solana", "goplus"):
+        d = (tools.get(tool) or {}).get("data") or {}
+        names |= {str(h["label"]).lower() for h in d.get("top_holders") or [] if h.get("label")}
+        exchange, top10 = max(exchange, d.get("exchange_holder_percent") or 0.0), max(top10, d.get("top10_holder_percent") or 0.0)
+    creator = any(k.startswith(("creator", "dev")) and v is not None
+                  for k, v in (((tools.get("birdeye_meme_info") or {}).get("data")) or {}).items())
+    return names, exchange, top10, creator
+
+
+def unsupported_owner_claims(text: str, scored_candidates: list[dict[str, Any]]) -> list[str]:
+    """Sentences that say who owns a big wallet although no label in the data says so."""
+    facts = [_holder_facts(c) for c in scored_candidates]
+    if not facts:
+        return []
+    names = set().union(*(f[0] for f in facts))
+    mostly_ok = any(exchange > top10 / 2 > 0 for _, exchange, top10, _ in facts)
+    creator_ok = any(f[3] for f in facts)
+    bad = []
+    for sentence in re.split(r"(?<=[.!?؟])\s+|\n+", text or ""):
+        if not (_WALLET_WORD.search(sentence) and _SHARE_WORD.search(sentence)) or _NOT_A_CLAIM.search(sentence):
+            continue
+        said = {m.group(0).lower() for m in _EXCHANGE_WORD.finditer(sentence)}
+        named = {w for w in said if not re.match(r"exchange|cex|custod|منص|بورص", w)}
+        wrong = bool(said) and (not names or any(not any(w.split(".")[0] in n for n in names) for w in named)
+                                or bool(_MOSTLY.search(sentence) and not mostly_ok))
+        insiders = {m.group(0).lower() for m in _INSIDER_WORD.finditer(sentence)}
+        if creator_ok:
+            insiders -= {"developer", "developers", "dev", "devs"}
+        if wrong or insiders:
+            bad.append(sentence.strip())
+    return bad
+
+
 def check_for_completeness_violations(
     synthesis_text: str, scored_candidates: list[dict[str, Any]]
 ) -> list[str]:
@@ -417,8 +509,7 @@ def check_for_completeness_violations(
 
 
 SAFETY_NOTE = (
-    "\n\n> Seethru note: a risk score or a verification result is not a safety guarantee. "
-    "Seethru only reports what its checks found (verified / unverified), never that a token is safe."
+    "\n\n> Seethru note: a risk score is not a safety guarantee. Seethru reports what its checks found, never that a token is safe."
 )
 
 
@@ -426,6 +517,66 @@ SAFETY_NOTE = (
 # Used when the LLM is rate-limited, down, or returns nothing. It is built only
 # from the scored data, so it cannot hallucinate -- and it is written in the
 # same verified/unverified vocabulary the prompt enforces.
+
+def count(n: Any, one: str, many: str | None = None) -> str:
+    """"1 outlet", "3 outlets": the text never says "outlet(s)"."""
+    return f"{n:,} {one if n == 1 else many or one + 's'}" if isinstance(n, int) else f"{n} {many or one + 's'}"
+
+
+def verification_phrase(score: dict[str, Any]) -> str:
+    """How complete a report is, in words the reader can check: "8 of 9 questions answered; not answered: ..."."""
+    if (score.get("data_completeness") or "none") == "none":
+        return "no source returned data"
+    phrase = verdict.questions_phrase(score)
+    if phrase and (score.get("verdict") or {}).get("band") == "incomplete":
+        return phrase + " (score incomplete)"
+    return phrase or ("every check that ran returned data" if score.get("data_completeness") == "complete"
+                                               else "some checks returned no data")
+
+
+# ---- "Is it safe?" -------------------------------------------------------------
+# Answered by code, never by the model: Seethru gives no safety verdict, and three of four model answers forgot to say so.
+_ASKS_SAFETY = re.compile(
+    r"\b(?:is|are|was|how|does|do|would|could|can|which|whether|if)\b[^?.!\n]{0,80}\b(?:safe(?:r|st|ty)?|legit(?:imate)?|trustworthy|a\s+scam|scams?|"
+    r"a\s+rug(?:\s*pull)?|rug\s*pull|risky|dangerous|secure)\b|\bcan\s+(?:i|we)\s+trust\b|\b(?:safe|legit|scam)\s*\?|"
+    r"(?:هل|ما مدي).{0,60}(?:آمن|امنه|امان|موثوق|احتيال|نصب)", re.IGNORECASE)
+
+
+def asks_safety(query: str | None) -> bool:
+    return bool(_ASKS_SAFETY.search(lang.normalize_arabic(query or "")))
+
+
+SAFETY_ANSWER = ("**Seethru does not call any token safe or unsafe.** A score counts the warning signs its checks found. It is not a "
+                 "safety verdict, and a low one does not rule out a loss.\n\n")
+
+
+def safety_answer(user_query: str, scored_candidates: list[dict[str, Any]], *, cite=None) -> str:
+    """The whole answer to a safety question about checked tokens. ``cite(candidate)`` may add an evidence marker."""
+    arabic = lang.is_arabic(user_query)
+    lines = []
+    for c in scored_candidates:
+        score = c.get("score") or {}
+        mark = f" {cite(c)}" if cite and cite(c) else ""
+        where = f" ({c['chain']})" if c.get("chain") else ""
+        rs, label = score.get("risk_score"), (score.get("verdict") or {}).get("label")
+        unscored = rs is None or (score.get("data_completeness") or "none") == "none"
+        signs = [re.sub(r"\s*\(\+\d+\)", "", r) for r in score.get("reasons") or [] if "(+" in r]
+        if arabic:
+            line = f"- **{_candidate_label(c)}**{where}: " + ("بدون درجة" if unscored else f"درجة المخاطر {rs}/100 (الأعلى أخطر)") + f"؛ {lang.questions_ar(score)}."
+            if signs and not unscored:
+                line += f" عدد إشارات التحذير: {len(signs)} (التفاصيل في البطاقة)."
+        else:
+            line = f"- **{_candidate_label(c)}**{where}: "
+            line += (("no live market was found, so there may be nowhere to sell it. " if score.get("no_market") else "no score. ") if unscored else
+                     f"{rs}/100 (higher = riskier)" + (f", \"{label}\"" if label else "") + ". ")
+            line += verification_phrase(score)[:1].upper() + verification_phrase(score)[1:] + "."
+            if signs and not unscored:
+                line += " Warning signs: " + "; ".join(signs[:3]) + "."
+            elif not unscored:
+                line += " None of the answered questions raised a warning."
+        lines.append(line + mark)
+    return (lang.ar("safety_answer") if arabic else SAFETY_ANSWER) + "\n".join(lines)
+
 
 def _fmt_usd(v: Any) -> str | None:
     try:
@@ -440,9 +591,11 @@ def _fmt_usd(v: Any) -> str | None:
 
 
 def _candidate_label(c: dict[str, Any]) -> str:
-    t = c.get("ticker")
+    t, name = str(c.get("ticker") or "").lstrip("$"), _token_name(c)
     if t:
-        return f"${str(t).lstrip('$')}"
+        return f"{name} (${t})" if name and name.lower() != t.lower() else f"${t}"
+    if name:
+        return name
     addr = c.get("contract_address")
     if addr:
         return f"{addr[:6]}...{addr[-4:]}"
@@ -450,12 +603,12 @@ def _candidate_label(c: dict[str, Any]) -> str:
 
 
 def _deterministic_answer_ar(scored_candidates: list[dict[str, Any]]) -> str:
-    """The model-free summary in Arabic. Detailed reasons stay on the card: they are generated in English."""
+    """The model-free summary in Arabic. Detailed reasons stay on the card: they are written in English."""
     lines: list[str] = []
     for c in scored_candidates:
         score, tools = c.get("score") or {}, c.get("tool_results") or {}
         completeness = score.get("data_completeness") or "none"
-        status = lang.ar({"complete": "verified", "partial": "partial"}.get(completeness, "none"))
+        status = lang.questions_ar(score)
         rs = score.get("risk_score")
         head = f"**{_candidate_label(c)}**" + (f" ({c['chain']})" if c.get("chain") else "")
         unscored = rs is None or (completeness == "none" and c.get("claim_type") == "contract_address")
@@ -489,6 +642,17 @@ def _deterministic_answer_ar(scored_candidates: list[dict[str, Any]]) -> str:
     return "\n".join(lines).strip()
 
 
+def lead_with_incidents(answer: str, scored_candidates: list[dict[str, Any]]) -> str:
+    """Put a documented rug pull or fraud first. The model wrote about a "severe" score and left out why (live: Squid Game)."""
+    lines = []
+    for c in scored_candidates:
+        incident = (c.get("score") or {}).get("incident")
+        year = str((incident or {}).get("date") or "").split(" ")[-1]
+        if incident and not (year and year in answer and incident["name"].lower() in answer.lower()):
+            lines.append(f"**{incident['name']}, {incident['date']}:** {incident['what']}.")
+    return "\n".join(lines + ["", answer]) if lines else answer
+
+
 def deterministic_answer(user_query: str, scored_candidates: list[dict[str, Any]]) -> str:
     if lang.is_arabic(user_query):
         return _deterministic_answer_ar(scored_candidates)
@@ -497,9 +661,7 @@ def deterministic_answer(user_query: str, scored_candidates: list[dict[str, Any]
         score = c.get("score") or {}
         tools = c.get("tool_results") or {}
         completeness = score.get("data_completeness") or "none"
-        status = {"complete": "verified (all expected checks returned data)",
-                  "partial": "partially verified (some checks returned no data)",
-                  "none": "unverified (no check returned data)"}.get(completeness, "unverified")
+        status = verification_phrase(score)
         label = _candidate_label(c)
         chain = c.get("chain")
         rs = score.get("risk_score")
@@ -556,9 +718,11 @@ def deterministic_answer(user_query: str, scored_candidates: list[dict[str, Any]
             facts.append("authority check not run")
         sec = (tools.get("goplus_solana") or tools.get("goplus") or {}).get("data") or {}
         if sec.get("holder_count"):
-            facts.append(f"{sec['holder_count']:,} holders")
+            facts.append(count(sec["holder_count"], "holder"))
         if sec.get("top10_holder_percent") is not None:
-            facts.append(f"top wallets hold {sec['top10_holder_percent']:.0f}% of supply")
+            facts.append(f"top wallets hold {sec['top10_holder_percent']:.0f}% of supply"
+                         + (f", of which {sec['exchange_holder_percent']:.0f}% in labelled exchange wallets"
+                            if (sec.get("exchange_holder_percent") or 0) >= 1 else ""))
         if sec.get("lp_locked_percent") is not None:
             facts.append(f"{sec['lp_locked_percent']:.0f}% of LP tokens burned or locked")
         if facts:
@@ -570,13 +734,10 @@ def deterministic_answer(user_query: str, scored_candidates: list[dict[str, Any]
         news = c.get("news_context")
         if news and news.get("stories"):
             top = news["stories"][0]
-            lines.append(
-                f"- News: {news.get('story_count', len(news['stories']))} recent stor"
-                f"{'y' if news.get('story_count', 1) == 1 else 'ies'} across {news.get('outlet_count', '?')} outlet(s); "
-                f"e.g. \"{top.get('headline')}\" ({top.get('source_count', '?')} outlet(s))."
-            )
+            lines.append(f"- News: {count(news.get('story_count', len(news['stories'])), 'recent story', 'recent stories')} from "
+                         f"{count(news.get('outlet_count') or 1, 'outlet')}, e.g. \"{top.get('headline')}\".")
         lines.append("")
-    lines.append("_This summary was generated from the checks above without an AI model (the AI summarizer was unavailable)._")
+    lines.append("_Written by code from the checks above, without an AI model._")
     return "\n".join(lines).strip()
 
 
@@ -607,6 +768,9 @@ def synthesize(
             "warnings": [],
             "summary_source": "none",
         }
+    tokens = [c for c in scored_candidates if c.get("claim_type") == "contract_address"]
+    if tokens and asks_safety(user_query):
+        return {"answer": safety_answer(user_query, tokens), "warnings": [], "summary_source": "deterministic"}
 
     answer: str | None = None
     warnings: list[str] = []
@@ -623,23 +787,45 @@ def synthesize(
     if not isinstance(answer, str) or not answer.strip():
         answer = deterministic_answer(user_query, scored_candidates)
         source = "deterministic"
-        warnings.append("AI summary unavailable; showing a summary generated directly from the verification data.")
+        warnings.append("The AI summary is unavailable. This one was written by code from the checks.")
     else:
         answer = answer.strip()
         if lang.is_arabic(user_query):
             answer = lang.western_digits(answer)
 
+    if source == "llm":
+        # Cut sentences that say who owns a wallet without a label behind it; if little is left, use the data-only summary.
+        claims = unsupported_owner_claims(normalize_for_check(answer, scored_candidates), scored_candidates)
+        if claims:
+            kept = "\n".join(" ".join(s for s in re.split(r"(?<=[.!?؟])\s+", line)
+                                     if not unsupported_owner_claims(normalize_for_check(s, scored_candidates), scored_candidates))
+                             for line in answer.split("\n"))
+            kept = re.sub(r"\n{3,}", "\n\n", kept).strip()
+            logging.getLogger("sentinel.synthesize").info("cut %d unsupported wallet-owner statement(s)", len(claims))
+            if len(kept) >= 80:
+                answer = kept
+            else:
+                answer, source = deterministic_answer(user_query, scored_candidates), "deterministic"
+
+    if source == "llm" and not lang.is_arabic(user_query):
+        answer = lead_with_incidents(answer, scored_candidates)
+
     checked = normalize_for_check(answer, scored_candidates)
     new_warnings = check_for_completeness_violations(checked, scored_candidates)
     new_warnings += check_for_safe_claims(checked)
+    if tokens and source == "llm":
+        new_warnings += check_for_token_safety_wording(checked)
     new_warnings += check_for_scale_violations(checked)
     if any("safety" in w or "completeness" in w for w in new_warnings) and source == "llm":
         # QA: appending a note under text that says "safe" still shows the user the word.
         # Replace the model's prose with the data-only summary (it cannot say it), and say why.
         answer = deterministic_answer(user_query, scored_candidates)
         source = "deterministic"
-        new_warnings.append("The AI summary used wording Seethru does not allow (a safety claim for data that is "
-                            "not fully verified); showing a summary generated directly from the verification data instead.")
+        # The reader gets one plain sentence; the exact words that were rejected belong in the log.
+        logging.getLogger("sentinel.synthesize").info("AI summary rejected: %s", "; ".join(new_warnings))
+        warnings.append("The AI summary vouched for a token, which Seethru does not allow. This one was written by code from the checks.")
+        new_warnings = []
+        answer += lang.ar("safety_note") if lang.is_arabic(user_query) else SAFETY_NOTE
     warnings += new_warnings
     if any("safety" in w or "completeness" in w for w in new_warnings):
         answer += lang.ar("safety_note") if lang.is_arabic(user_query) else SAFETY_NOTE

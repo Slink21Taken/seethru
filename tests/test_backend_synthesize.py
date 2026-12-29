@@ -84,7 +84,7 @@ def test_deterministic_answer_uses_verified_vocabulary_and_no_safe_words():
     }
     news = {"story_count": 2, "outlet_count": 3, "stories": [{"headline": "Bonk rallies", "source_count": 3}]}
     text = syn.deterministic_answer("q", [full, _c("WIF", "none", news_context=news)])
-    assert "verified" in text and "unverified" in text
+    assert "every check that ran returned data" in text and "no source returned data" in text
     assert "freeze authority NOT renounced" in text and "$174,000" in text.replace("$174,000", "$174,000")
     assert syn.check_for_safe_claims(text) == []
     assert syn.check_for_completeness_violations(text, [full, _c("WIF", "none")]) == []
@@ -103,7 +103,7 @@ def test_prompt_is_bounded_and_drops_events():
         c["tool_results"] = {"dexscreener": {"status": "ok", "data": {"found": True, "x": None, "y": []}}}
     msgs = syn.build_messages("q", many)
     body = msgs[1]["content"]
-    assert "raw http error" not in body and "omitted for length" in body
+    assert "raw http error" not in body and "left out for length" in body
     assert body.count('"ticker"') == syn.MAX_CANDIDATES_IN_PROMPT
     assert '"x"' not in body            # None/empty fields stripped to save tokens
 

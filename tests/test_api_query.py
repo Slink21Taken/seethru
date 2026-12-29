@@ -84,7 +84,9 @@ def test_token_address_stream_order_and_done_shape(client, sse, pipe):
     cand = next(d for e, d in ev if e == "candidate")
     assert {"index", "total", "label", "candidate"} <= set(cand)
     c = cand["candidate"]
-    assert c["score"]["data_completeness"] == "complete" and c["score"]["verification"] == "verified"
+    assert c["score"]["data_completeness"] == "complete"
+    # H3: the fixture has no holder, pool or sell data, so the report must not call itself verified
+    assert c["score"]["verification"] == "partially_verified" and c["score"]["questions"]["answered"] < c["score"]["questions"]["total"] == 9
     assert c["ticker"] == "BONK" and c["ticker_source"] == "onchain_symbol"   # pasted address gets the on-chain symbol
     done = ev[-1][1]
     assert {"answer", "warnings", "candidates"} <= set(done) and done["ok"] is True and len(done["candidates"]) == 1
@@ -161,7 +163,7 @@ def test_hung_candidate_times_out_but_scan_completes(client, sse, pipe, app_modu
     pipe["delays"] = {SOL: 1.0}
     _, ev = run(client, sse, "/scan/token/stream", query="$FOO")
     by_addr = {c["contract_address"]: c for c in ev[-1][1]["candidates"]}
-    assert by_addr[SOL]["score"]["verification"] == "unverified" and by_addr[WIF]["score"]["verification"] == "verified"
+    assert by_addr[SOL]["score"]["verification"] == "unverified" and by_addr[WIF]["score"]["verification"] == "partially_verified"
 
 
 def test_llm_failure_still_delivers_done_with_candidates(client, sse, pipe, app_module, monkeypatch):
@@ -208,7 +210,7 @@ def test_news_context_attached_with_contract_shape(client, sse, pipe, patch_aggr
     ctx = next(d for e, d in ev if e == "candidate")["candidate"]["news_context"]
     assert set(ctx) == {"story_count", "outlet_count", "stories"}
     assert ctx["story_count"] == 4 and ctx["outlet_count"] == 2 and len(ctx["stories"]) == 3     # max 3
-    assert set(ctx["stories"][0]) == {"id", "headline", "url", "source_count", "published_at", "sentiment"}
+    assert set(ctx["stories"][0]) == {"id", "headline", "url", "source_count", "outlets", "via_google", "published_at", "sentiment"}
     assert calls and calls[0]["query"] == "BONK" and calls[0]["max_stories"] == 5
 
 

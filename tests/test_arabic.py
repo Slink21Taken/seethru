@@ -36,9 +36,9 @@ def test_arabic_negations_and_lookalikes_are_not_flagged(text):
 
 
 def test_arabic_soft_wording_and_verified_need_complete_data():
-    for text in ("عملة $BONK موثوقة", "تم التحقق من $BONK"):
-        assert validators.safety_problems(text, PARTIAL), text
-        assert not validators.safety_problems(text, COMPLETE), text
+    assert validators.safety_problems("تم التحقق من $BONK", PARTIAL) and not validators.safety_problems("تم التحقق من $BONK", COMPLETE)
+    for cards in (PARTIAL, COMPLETE):            # C4: vouching for a token is refused however complete its data is
+        assert validators.safety_problems("عملة $BONK موثوقة", cards)
     assert not validators.safety_problems("تم التحقق من $BONK جزئيًا فقط", PARTIAL)
     assert not validators.safety_problems("لم يتم التحقق من $BONK", PARTIAL)
 
@@ -87,7 +87,7 @@ def test_unsafe_arabic_model_answer_is_replaced_by_the_arabic_data_summary():
 def test_agent_answers_an_arabic_question_in_arabic(client, world, llm, agent_on):
     llm.plan(call("check_token", queries=["BONK"]))
     llm.write({"answer_md": "تم فحص $BONK ونتيجته في البطاقة [E1].", "claims": [{"text": "تم فحص $BONK", "evidence_ids": ["E1"]}], "suggestions": []})
-    done = done_of(stream(client, "هل عملة BONK آمنة؟")[1])
+    done = done_of(stream(client, "ما رأيك في عملة BONK وما الذي فحصته؟")[1])
     md = done["agent"]["answer_md"]
     assert "فحوص Seethru" in md and "Seethru checks" not in md
     assert lang.INSTRUCTION in llm.writer_messages[0][0]["content"]

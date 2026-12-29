@@ -201,6 +201,8 @@ function normalizeArticle(raw) {
     url: safeUrl(raw.url),
     publishedAt,
     snippet: cleanText(raw.snippet, 280),
+    counted: raw.counted !== false, // false: a repost, a reprint or a community post, shown but not counted
+    viaGoogle: raw.via_google === true, // the link opens through Google News, which hides the outlet's own address
   }
 }
 
@@ -225,14 +227,21 @@ export function normalizeStory(raw, i) {
     return pb - pa || (b.publishedAt ?? -Infinity) - (a.publishedAt ?? -Infinity)
   })
 
-  const declared = num(raw.source_count)
-  const outletCount = Math.max(1, outlets.length, declared && declared > 0 ? Math.round(declared) : 0)
+  // Outlets with their own reporting, as counted by the backend. Everything else in the list is a copy.
+  const declared = num(raw.independent_count) ?? num(raw.source_count)
+  const outletCount = declared != null && declared >= 0 ? Math.round(declared) : outlets.filter((a) => a.counted).length
+  const copyCount = Math.max(0, outlets.length - outletCount)
   const trustLevel = TRUST_META[raw.trust?.level] ? raw.trust.level : levelFromCount(outletCount)
   const sentimentLabel = SENTIMENTS.has(raw.sentiment?.label) ? raw.sentiment.label : 'neutral'
   const url = safeUrl(raw.url) || outlets.find((a) => a.url)?.url || null
   const tickers = [...new Set((Array.isArray(raw.tickers) ? raw.tickers : []).map((t) => cleanText(t, 12).replace(/^\$/, '').toUpperCase()).filter(Boolean))].slice(0, 8)
 
-  const regions = new Set(outlets.map((a) => a.region))
+  // Where the story happens. Older payloads do not say, so there it is where the outlets are.
+  const regions = new Set(
+    'region' in raw
+      ? [REGIONS.has(raw.region) ? raw.region : 'global', ...(outlets.some((a) => a.region === 'community') ? ['community'] : [])]
+      : outlets.map((a) => a.region),
+  )
   const category = CATEGORY_LABELS[raw.category] ? raw.category : 'other'
   const publishedAt = parseTime(raw.published_at) ?? outlets.reduce((best, a) => (a.publishedAt && (!best || a.publishedAt > best) ? a.publishedAt : best), null)
 
@@ -245,8 +254,9 @@ export function normalizeStory(raw, i) {
     publishedAt,
     category,
     tickers,
-    sentiment: { label: sentimentLabel, score: num(raw.sentiment?.score) },
+    sentiment: { label: sentimentLabel, score: num(raw.sentiment?.score), confident: raw.sentiment?.confident !== false },
     outletCount,
+    copyCount,
     outlets,
     trust: { level: trustLevel, note: cleanText(raw.trust?.note, 240) },
     regions,
@@ -282,7 +292,7 @@ function normalizeTopics(raw) {
 function normalizeStats(raw) {
   if (!raw || typeof raw !== 'object') return null
   const failed = (Array.isArray(raw.sources_failed) ? raw.sources_failed : [])
-    .map((f) => ({ source: cleanText(f?.source, 80), error: cleanText(f?.error, 160) }))
+    .map((f) => ({ source: cleanText(f?.name, 80) || cleanText(f?.source, 80), error: cleanText(f?.problem, 160) || cleanText(f?.error, 160) }))
     .filter((f) => f.source)
   return {
     checked: num(raw.sources_checked),
@@ -340,6 +350,7 @@ export function normalizeBriefing(raw, stories) {
     summaryMd,
     keyPoints,
     model: cleanText(raw.model, 60),
+    byAi: raw.source !== 'extractive' && raw.model !== 'extractive', // false: a list of headlines put together by code
     generatedAt: parseTime(raw.generated_at),
   }
 }
@@ -362,7 +373,9 @@ export function normalizeSources(raw) {
         status: ['ok', 'error', 'never'].includes(s.last_status) ? s.last_status : 'never',
         lastOkAt: parseTime(s.last_ok_at),
         articleCount: num(s.last_article_count),
-        error: cleanText(s.last_error, 160),
+        error: cleanText(s.problem, 160) || cleanText(s.last_error, 160),
+        publisher: cleanText(s.publisher, 80) || null, // null: a search, a community or a price service, not an outlet
+        standby: s.standby === true, // only asked when another source fails
       }
     })
     .filter(Boolean)

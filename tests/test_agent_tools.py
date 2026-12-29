@@ -26,7 +26,7 @@ def test_check_token_returns_compact_cited_rows_and_ui_cards(client, world):
     assert kinds.count("token_fact") == 4 and kinds.count("market") == 2        # verification + authority rows, market rows
     assert all(e.id.startswith("@") for e in out.evidence) and "<<@1>>" in out.observation
     first = out.evidence[0]
-    assert first.data["risk_score"] == 0 and first.data["verification"] == "verified" and first.data["address"] == WIF_ADDR
+    assert first.data["risk_score"] == 0 and first.data["verification"] == "partially_verified" and first.data["address"] == WIF_ADDR
     assert out.summary == "WIF risk 0 · BONK risk 0" and {"WIF", "BONK", WIF_ADDR.lower()} <= set(out.meta["checked"])
     assert {"tool": "dexscreener", "status": "ok", "ms": out.subcalls[0]["ms"], "target": "WIF"} == out.subcalls[0]
     # committing assigns the real ids and rewrites the placeholders
@@ -40,7 +40,7 @@ def test_partial_data_is_copied_from_the_card_not_invented(client, world):
     out = run_tool("check_token", queries=["WIF"])
     row = out.evidence[0]
     assert row.data["verification"] == "partially_verified" and row.data["data_completeness"] == "partial"
-    assert "partially verified" in row.text and "Unavailable checks: helius" in row.text
+    assert "questions answered; not answered:" in row.text and "Did not answer: Helius." in row.text
 
 
 def test_unknown_ticker_and_provider_outage_are_distinguished(client, world, app_module, monkeypatch):
@@ -78,7 +78,7 @@ def test_search_news_merges_queries_and_keeps_every_topic_represented(client, wo
 
 def test_search_news_with_no_queries_means_top_headlines(client, world):
     out = run_tool("search_news")
-    assert out.ok and world.news_calls[0]["query"] is None and "top headlines" in out.evidence[0].text
+    assert out.ok and world.news_calls[0]["query"] is None and "Top crypto headlines" in out.evidence[0].text
 
 
 def test_a_dead_news_aggregator_is_an_outage_not_an_absence(client, world, monkeypatch):

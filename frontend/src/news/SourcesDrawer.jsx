@@ -4,11 +4,12 @@ import { AlertIcon, CloseIcon } from './icons'
 import { formatDuration, REGION_LABELS } from './newsModel'
 
 const REGION_ORDER = ['uae', 'mena', 'global', 'community']
-const STATUS_LABEL = { ok: 'OK', error: 'Failed', never: 'Not checked yet', disabled: 'Disabled' }
+const STATUS_LABEL = { ok: 'Answered', error: 'No answer', never: 'Not asked yet', disabled: 'Not used', standby: 'In reserve' }
+const KIND_LABEL = { rss: 'Feed', api: 'Data service', search: 'Search' }
 
 function SourceRow({ s, failedNames }) {
   const failedNow = failedNames.has(s.name.toLowerCase()) || failedNames.has(s.id.toLowerCase())
-  const status = !s.enabled ? 'disabled' : failedNow || s.status === 'error' ? 'error' : s.status
+  const status = !s.enabled ? 'disabled' : s.standby ? 'standby' : failedNow || s.status === 'error' ? 'error' : s.status
   return (
     <li className={`nv-src nv-src--${status}`}>
       <span className={`nv-src-dot nv-src-dot--${status}`} aria-hidden="true" />
@@ -17,25 +18,23 @@ function SourceRow({ s, failedNames }) {
           <ExtLink href={s.url} className="nv-src-name" icon={Boolean(s.url)}>
             {s.name}
           </ExtLink>
-          <span className="nv-kind">{s.kind.toUpperCase()}</span>
+          <span className="nv-kind">{KIND_LABEL[s.kind]}</span>
           <RegionBadge region={s.region} />
         </div>
         <div className="nv-src-meta">
           <span className={`nv-src-status nv-src-status--${status}`}>{STATUS_LABEL[status]}</span>
           {s.lastOkAt != null ? (
             <span>
-              last OK <RelTime ms={s.lastOkAt} />
+              last answer <RelTime ms={s.lastOkAt} />
             </span>
-          ) : (
-            <span>never succeeded</span>
-          )}
+          ) : null}
           {s.articleCount != null && (
             <span>
               {s.articleCount} article{s.articleCount === 1 ? '' : 's'}
             </span>
           )}
         </div>
-        {status === 'error' && s.error && <div className="nv-src-error">{s.error}</div>}
+        {(status === 'error' || status === 'disabled') && s.error && <div className="nv-src-error">{s.error}</div>}
       </div>
     </li>
   )
@@ -83,7 +82,11 @@ export default function SourcesDrawer({ open, onClose, coverage, sources, status
               <h2 className="nv-drawer-title" id="nv-drawer-title">
                 Sources &amp; coverage
               </h2>
-              <p className="nv-quiet">Every outlet Seethru checks, and what happened the last time.</p>
+              <p className="nv-quiet">
+                {coverage.outlets != null && coverage.checked != null
+                  ? `${coverage.checked} sources: the feeds of ${coverage.outlets} outlets, plus news searches, communities and price services.`
+                  : 'Every source Seethru asks, and what happened the last time.'}
+              </p>
             </div>
             <button type="button" className="nv-icon-btn" onClick={onClose} aria-label="Close sources panel">
               <CloseIcon width={18} height={18} />
@@ -95,9 +98,9 @@ export default function SourcesDrawer({ open, onClose, coverage, sources, status
               <p className="nv-cov-big">
                 <span className="nv-cov-num">{ok ?? '?'}</span>
                 <span className="nv-cov-of"> of {checked}</span>
-                <span className="nv-cov-cap"> outlets responded</span>
+                <span className="nv-cov-cap"> sources answered</span>
               </p>
-              <div className="nv-bar" role="img" aria-label={`${ok ?? 0} of ${checked} sources responded, ${coverage.failed.length} failed`}>
+              <div className="nv-bar" role="img" aria-label={`${ok ?? 0} of ${checked} sources answered, ${coverage.failed.length} did not`}>
                 <span className="nv-bar-ok" style={{ width: `${pctOk}%` }} />
                 <span className="nv-bar-fail" style={{ width: `${pctFail}%` }} />
               </div>
@@ -122,8 +125,8 @@ export default function SourcesDrawer({ open, onClose, coverage, sources, status
                     </div>
                   )}
                   <div>
-                    <dt>Cache</dt>
-                    <dd>{coverage.cached ? 'Cached' : 'Live fetch'}</dd>
+                    <dt>Fetched</dt>
+                    <dd>{coverage.cached ? 'A moment ago' : 'Just now'}</dd>
                   </div>
                 </dl>
               )}
@@ -137,19 +140,19 @@ export default function SourcesDrawer({ open, onClose, coverage, sources, status
           )}
 
           {coverage.failed.length > 0 && (
-            <div className="nv-failbox" role="group" aria-label="Sources that did not respond">
+            <div className="nv-failbox" role="group" aria-label="Sources that did not answer">
               <strong>
-                <AlertIcon width={14} height={14} /> {coverage.failed.length} didn’t respond in the last briefing
+                <AlertIcon width={14} height={14} /> {coverage.failed.length} didn’t answer this time
               </strong>
               <ul>
                 {coverage.failed.map((f) => (
                   <li key={f.name}>
                     <span className="nv-failbox-name">{f.name}</span>
-                    {f.error && <span className="nv-muted"> — {f.error}</span>}
+                    {f.error && <span className="nv-muted">: {f.error}</span>}
                   </li>
                 ))}
               </ul>
-              <p className="nv-quiet">Stories were built from the outlets that did respond. Coverage may be thinner than usual.</p>
+              <p className="nv-quiet">The stories come from the sources that did answer, so some may be missing.</p>
             </div>
           )}
 

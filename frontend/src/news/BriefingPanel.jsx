@@ -6,6 +6,8 @@ import { AlertIcon, CheckIcon, CopyIcon, RefreshIcon, SparkIcon } from './icons'
 import { briefingToMarkdown, safeUrl, splitCitations } from './newsModel'
 import { RelTime } from './common'
 
+const GFM = [[remarkGfm, { singleTilde: false }]] // "~$73 M ... ~$105 M" means "about", not crossed out
+
 /** Clickable citation chip that scrolls to + highlights the story it cites. */
 function CiteChip({ story, onCite }) {
   return (
@@ -74,7 +76,7 @@ function BriefingMarkdown({ markdown, stories, onCite }) {
 
   return (
     <div className="nv-md">
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={GFM} components={components}>
         {markdown}
       </ReactMarkdown>
     </div>
@@ -185,9 +187,8 @@ export default function BriefingPanel({ state, stories, query, hours, onCite, on
       <div className="nv-briefing-top">
         <span className="nv-eyebrow" id="nv-briefing-title">
           <SparkIcon width={14} height={14} />
-          AI briefing
+          {briefing && !briefing.byAi ? 'Headlines' : 'AI briefing'}
         </span>
-        {briefing?.model && <span className="nv-chip-quiet">{briefing.model}</span>}
         {briefing?.generatedAt && (
           <span className="nv-quiet">
             <RelTime ms={briefing.generatedAt} />
@@ -218,7 +219,8 @@ export default function BriefingPanel({ state, stories, query, hours, onCite, on
                 </>
               )}
               <p className="nv-briefing-disclaimer">
-                Summarised by AI from the stories below. Numbered chips link to the source stories. Sources are shown, not verified.
+                {briefing.byAi ? 'Summarised by AI from the stories below.' : 'The top stories, listed without AI.'} The numbers link to the stories.
+                Seethru shows who reports a story, not whether it is true.
               </p>
             </>
           )}

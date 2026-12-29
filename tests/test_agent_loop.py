@@ -52,7 +52,7 @@ def test_done_payload_contract(client, world, llm, agent_on):
     assert {"steps", "max_steps", "tool_calls", "tokens", "max_tokens", "elapsed_ms"} <= set(a["budget"])
     assert a["budget"]["tokens"] > 0 and a["budget"]["tool_calls"] == 2                  # tokens measured via track_usage
     # risk score / verification label are copied from the card by CODE, never from model prose
-    assert "risk score 0/100 (higher = riskier); verified" in done["answer"] and "Seethru checks" in done["answer"]
+    assert "risk score 0/100 (higher = riskier); 5 of 9 questions answered" in done["answer"] and "Seethru checks" in done["answer"]
     assert done["briefing"]["source"] in ("agent", "extractive") and done["stories"]
 
 
@@ -134,7 +134,7 @@ def test_pasted_address_fast_lane_uses_no_planning_llm(client, world, llm, agent
     done = done_of(ev)
     assert llm.planner_calls == 0 and llm.writer_calls == 0                           # zero planning-LLM calls
     assert done["agent"]["mode"] == "fast_lane" and done["agent"]["tools_used"] == ["check_token"]
-    assert len(done["candidates"]) == 1 and done["candidates"][0]["score"]["verification"] == "verified"
+    assert len(done["candidates"]) == 1 and done["candidates"][0]["score"]["verification"] == "partially_verified"
     assert done["summary_source"] == "llm" and "verification" in done["answer"]       # the existing guarded synthesize wrote it
     first = steps(ev)[0]
     assert first["role"] == "router" and first["phase"] == "plan" and "Fast lane" in first["summary"]
@@ -209,12 +209,12 @@ def test_planner_without_tool_call_and_no_evidence_gets_the_router_plan(client, 
 
 
 def test_uae_questions_need_the_dedicated_tool_or_the_uae_category(client, world, llm, agent_on):
-    """search_news(queries=['UAE']) is not a UAE-regulation lookup: coverage stays open and the planner gets another turn."""
-    llm.plan(call("search_news", queries=["UAE"], why="uae news")).plan(call("uae_regulatory_search", queries=["VARA"], why="proper tool"))
+    """H5: search_news(queries=['UAE']) is not a UAE-regulation lookup, so code sends the question to the UAE search instead."""
+    llm.plan(call("search_news", queries=["UAE"], why="uae news"))
     llm.write({"answer_md": "Dubai regulation news was gathered [E1].", "claims": [{"text": "Dubai regulation news was gathered", "evidence_ids": ["E1"]}]})
     _, ev = stream(client, "any UAE regulation news")
-    assert [s["tool"] for s in steps(ev) if s["phase"] == "tool_end"] == ["search_news", "uae_regulatory_search"]
-    assert llm.planner_calls == 2
+    assert [s["tool"] for s in steps(ev) if s["phase"] == "tool_end"] == ["uae_regulatory_search"]
+    assert llm.planner_calls == 1
     assert [s["summary"] for s in steps(ev) if s["phase"] == "reflect"][0].startswith("Coverage check")
 
 

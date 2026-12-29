@@ -5,6 +5,7 @@ import { useState } from 'react'
 import Icon from './Icon'
 import Rosette from './Rosette'
 import Ruler from './Ruler'
+import { StatusIcon } from './StatusChip'
 import { riskTextVar } from './riskBand'
 import './report.css'
 
@@ -20,25 +21,26 @@ export function Serial({ address }) {
   )
 }
 
-function CopyAddress({ address }) {
+/** Copies `text` and says so for a moment. */
+function CopyTool({ text, icon, label, said }) {
   const [copied, setCopied] = useState(false)
   const copy = async () => {
     try {
-      await navigator.clipboard?.writeText(address)
+      await navigator.clipboard.writeText(text)
       setCopied(true)
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      /* clipboard unavailable (insecure context): the address stays selectable */
+      /* clipboard unavailable (insecure context): the address stays selectable, and the link is in the address bar */
     }
   }
   return (
     <>
       <button type="button" className="sheet-tool" onClick={copy}>
-        <Icon name={copied ? 'check' : 'copy'} size={15} />
-        {copied ? 'Copied' : 'Copy address'}
+        <Icon name={copied ? 'check' : icon} size={15} />
+        {copied ? 'Copied' : label}
       </button>
       <span className="sr-only" role="status">
-        {copied ? 'Contract address copied to clipboard' : ''}
+        {copied ? said : ''}
       </span>
     </>
   )
@@ -53,6 +55,7 @@ export default function ReportSheet({
   address,
   seed = address,
   link,
+  share,
   tools,
   verdict,
   score,
@@ -73,7 +76,8 @@ export default function ReportSheet({
           {chain && <p className="sheet-chain">{chain}</p>}
           {address && <Serial address={address} />}
           <div className="sheet-tools">
-            {address && <CopyAddress address={address} />}
+            {address && <CopyTool text={address} icon="copy" label="Copy address" said="Contract address copied" />}
+            {share && <CopyTool text={share} icon="link" label="Copy link" said="Link to this report copied" />}
             {link && (
               <a className="sheet-tool" href={link.href} target="_blank" rel="noopener noreferrer">
                 <Icon name="external" size={15} />
@@ -86,7 +90,7 @@ export default function ReportSheet({
         </div>
         <div className="sheet-verdict">
           {score != null && (
-            <p className="sheet-score">
+            <p className={`sheet-score ${verdict.band === 'incomplete' ? 'sheet-score--open' : ''}`}>
               {score}
               <span className="sheet-of">/100</span>
             </p>
@@ -96,7 +100,24 @@ export default function ReportSheet({
           </p>
         </div>
       </div>
-      <Ruler score={score} segments={segments} active={active} onActive={onActive} />
+      {verdict.incident && (
+        <p className="sheet-incident">
+          <StatusIcon status="flag" />
+          <span>
+            <strong>
+              {verdict.incident.name}, {verdict.incident.date}:
+            </strong>{' '}
+            {verdict.incident.what}.{' '}
+            {verdict.incident.url && (
+              <a href={verdict.incident.url} target="_blank" rel="noopener noreferrer">
+                Read what happened
+                <span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </span>
+        </p>
+      )}
+      <Ruler score={score} band={verdict.band} segments={segments} active={active} onActive={onActive} />
       <div className="sheet-foot">
         <p>{verdict.sub}</p>
         {children}

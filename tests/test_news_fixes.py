@@ -18,7 +18,7 @@ def test_two_reposts_are_never_corroboration():
     [s] = _story_of(_gn_article(title, "kraken.com", "Kraken Blog", "https://a.example/1"),
                     _gn_article(title, "finance.biggo.com", "BigGo Finance", "https://a.example/2"))
     assert s["source_count"] == 1 and s["independent_count"] == 0 and s["trust"]["level"] == "single_source"
-    assert s["trust"]["note"].startswith("Community / syndicated posts only")
+    assert s["trust"]["note"].startswith("Only reposts and community posts") and "no outlet was found" in s["trust"]["note"]
 
 
 @pytest.mark.parametrize("name,domain", [("PrimeXBT", "primexbt.com"), ("WEEX", ""), ("Cryptonews.net", "cryptonews.net"), ("Robinhood", "")])
@@ -101,7 +101,7 @@ def test_macro_words_are_topics_not_unknown_tokens(q):
 
 
 @pytest.mark.parametrize("q,advice", [("Should I buy ethereum now?", True), ("is BONK a good investment?", True), ("Is it worth buying SOL", True),
-                                      ("هل أشتري بيتكوين الآن؟", True), ("Who buys ethereum?", False), ("Compare $WIF and $BONK", False), ("Is $BONK safe?", False)])
+                                      ("هل أشتري بيتكوين الآن؟", True), ("Who buys ethereum?", False), ("Compare $WIF and $BONK", False), ("Is $BONK safe?", True)])
 def test_advice_questions_get_a_clear_refusal_written_by_code(q, advice):
     from sentinel_agent.validators import advice_notice
     assert bool(advice_notice(q)) is advice

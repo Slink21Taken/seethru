@@ -25,6 +25,9 @@ function withBreaks(children) {
   })
 }
 
+// One tilde means "about" here ("~$73.8 M ... ~$105 M"); with GitHub's default the text between two of them was crossed out.
+const GFM = [[remarkGfm, { singleTilde: false }]]
+
 const COMPONENTS = {
   td({ children, style }) {
     return <td style={style}>{withBreaks(children)}</td>
@@ -54,7 +57,7 @@ const COMPONENTS = {
 export default function Prose({ children, className = '' }) {
   return (
     <div className={`prose ${className}`.trim()} dir={textDir(children)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>
+      <ReactMarkdown remarkPlugins={GFM} components={COMPONENTS}>
         {String(children ?? '').replace(/\u202f/g, '\u00a0')}
       </ReactMarkdown>
     </div>

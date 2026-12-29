@@ -1,10 +1,10 @@
 import { LayersIcon } from './icons'
 import { REGION_LABELS } from './newsModel'
 
-/** Rail card: how many outlets responded, a dot per source, and who failed. */
+/** Rail card: how many sources answered, a dot per source, and who failed. */
 export default function CoverageCard({ coverage, sources, sourcesStatus, loading, onOpen, onLens, uaeCount }) {
   const { checked, ok, failed, pending } = coverage
-  const enabled = sources.filter((s) => s.enabled)
+  const enabled = sources.filter((s) => s.enabled && !s.standby)
   const byRegion = enabled.reduce((acc, s) => ({ ...acc, [s.region]: (acc[s.region] || 0) + 1 }), {})
   const failedNames = new Set(failed.map((f) => f.name.toLowerCase()))
 
@@ -27,7 +27,7 @@ export default function CoverageCard({ coverage, sources, sourcesStatus, loading
             <p className="nv-cov-big">
               <span className="nv-cov-num">{ok ?? '?'}</span>
               <span className="nv-cov-of"> of {checked}</span>
-              <span className="nv-cov-cap"> outlets responded</span>
+              <span className="nv-cov-cap"> sources answered</span>
             </p>
             {sourcesStatus === 'ready' && enabled.length > 0 && (
               <ul className="nv-dots" aria-hidden="true">
@@ -47,7 +47,7 @@ export default function CoverageCard({ coverage, sources, sourcesStatus, loading
             )}
             {failed.length > 0 && (
               <p className="nv-cov-failed">
-                <strong>{failed.length} didn’t respond:</strong> {failed.slice(0, 3).map((f) => f.name).join(', ')}
+                <strong>{failed.length} didn’t answer:</strong> {failed.slice(0, 3).map((f) => f.name).join(', ')}
                 {failed.length > 3 ? ` +${failed.length - 3} more` : ''}
               </p>
             )}

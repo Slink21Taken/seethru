@@ -2,9 +2,11 @@
 // added points light up their part of the ruler, and the other way round (`active` is shared with the sheet above).
 
 import { StatusIcon } from './StatusChip'
+import { POINTS } from './findings'
 import './report.css'
 
 export default function Findings({ rows, loose = [], active, onActive, scored, footnote = true }) {
+  const total = rows.reduce((n, r) => n + r.points, 0)
   return (
     <section aria-label="Findings">
       <div className="find-head">
@@ -50,7 +52,10 @@ export default function Findings({ rows, loose = [], active, onActive, scored, f
         </ul>
       )}
       {footnote && (
-        <p className="rep-foot">Fixed rules add up the points, without an AI model. The score is not a probability of fraud.</p>
+        <p className="rep-foot">
+          {total > POINTS.cap && `The points add up to ${total}, and a score stops at ${POINTS.cap}. `}
+          Fixed rules add up the points, without an AI model. The score is not a probability of fraud.
+        </p>
       )}
     </section>
   )

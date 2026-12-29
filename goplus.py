@@ -50,6 +50,7 @@ from typing import Any
 import requests
 
 from safety import SafeError
+from wallet_labels import label_for
 
 GOPLUS_ROOT = "https://api.gopluslabs.io/api/v1/"
 GOPLUS_BASE = "https://api.gopluslabs.io/api/v1/token_security"
@@ -248,10 +249,18 @@ def _holder_summary(rows: Any, pools: set[str]) -> dict[str, Any]:
     """
     Concentration among wallets that could actually sell: burn addresses, locked balances, liquidity pools and (on EVM)
     other contracts are left out, because counting a pool or a lock as a "whale" would be a false alarm.
+
+    ``exchange_holder_percent`` is the part of the top-10 share that sits in wallets with a published exchange label
+    (wallet_labels.py); ``largest_unlabelled_percent`` is the biggest wallet that nobody has identified, with all of its token
+    accounts added up. ``contract_holder_percent`` is what sits in contracts that are no known pool, lock or burn: they are
+    not counted as wallets, but they must not vanish either.
     """
     if not isinstance(rows, list) or not rows:
-        return {"top10_holder_percent": None, "top_holders": [], "holder_sample": []}
-    wallets = []
+        return {"top10_holder_percent": None, "exchange_holder_percent": None, "largest_unlabelled_percent": None,
+                "contract_holder_percent": None, "top_holders": [], "holder_sample": []}
+    wallets: list[dict[str, Any]] = []
+    contracts = 0.0
+    pools = {p.lower() for p in pools}
     for r in rows[:10]:
         if not isinstance(r, dict):
             continue
@@ -259,10 +268,22 @@ def _holder_summary(rows: Any, pools: set[str]) -> dict[str, Any]:
         share = _pct(r.get("percent"))
         if not address or share is None or share < 0 or share > 100:
             continue
-        if _is_burn(address) or str(r.get("is_locked")) == "1" or str(r.get("is_contract")) == "1" or address in pools:
+        if _is_burn(address) or str(r.get("is_locked")) == "1" or address.lower() in pools:
             continue
-        wallets.append({"address": address, "percent": share})
+        label = label_for(address)
+        if str(r.get("is_contract")) == "1":
+            if not label:
+                contracts += share
+            continue
+        same = next((w for w in wallets if w["address"] == address), None)
+        if same:                                 # Solana lists token accounts: one owner can appear more than once
+            same["percent"] = round(same["percent"] + share, 2)
+            continue
+        wallets.append({"address": address, "percent": share, **({"label": label["name"], "label_kind": label["kind"]} if label else {})})
+    unlabelled = [w["percent"] for w in wallets if "label" not in w]
     return {"top10_holder_percent": round(min(100.0, sum(w["percent"] for w in wallets)), 2),
+            "exchange_holder_percent": round(min(100.0, sum(w["percent"] for w in wallets if "label" in w)), 2),
+            "largest_unlabelled_percent": max(unlabelled, default=0.0), "contract_holder_percent": round(min(100.0, contracts), 2),
             "top_holders": wallets[:MAX_TOP_HOLDERS_SHOWN], "holder_sample": [w["address"] for w in wallets]}
 
 
@@ -322,6 +343,10 @@ def call_goplus_solana(contract_address: str) -> dict[str, Any]:
         "found": True,
         "holder_count": int(_num(token.get("holder_count")) or 0) or None,
         **_holder_summary(token.get("holders"), _SOLANA_POOL_AUTHORITIES | {str(p.get("id")) for p in pools}),
+        # For the simulated sale (sell_test_solana.py), which reads balances from the token accounts.
+        "holder_accounts": [{"owner": str(h.get("account")), "token_account": str(h.get("token_account"))}
+                            for h in (token.get("holders") or [])[:10]
+                            if isinstance(h, dict) and h.get("account") and h.get("token_account") and _num(h.get("percent"))],
         **(_lp_summary(token.get("lp_holders"), burned_percent=burned) if burned is not None
            else {"lp_locked_percent": None, "lp_top_unlocked_percent": None}),
         "transfer_fee_percent": _pct(fee.get("fee_rate")) if isinstance(fee, dict) else None,

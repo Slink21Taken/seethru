@@ -18,6 +18,7 @@ function SourceList({ story, id }) {
                 <span className="nv-outlet-name">{a.source}</span>
                 <RegionBadge region={a.region} />
                 {isPrimary && <span className="nv-primary">Primary link</span>}
+                {!a.counted && <span className="nv-muted">not counted</span>}
                 <RelTime ms={a.publishedAt} />
               </div>
               {a.title && (
@@ -26,7 +27,7 @@ function SourceList({ story, id }) {
                 </ExtLink>
               )}
               {!a.url && !a.title && <span className="nv-outlet-title nv-muted">No article link provided</span>}
-              {a.url && <span className="nv-outlet-host">{hostOf(a.url)}</span>}
+              {a.url && <span className="nv-outlet-host">{a.viaGoogle ? `${a.source}, through Google News` : hostOf(a.url)}</span>}
             </div>
           </li>
         )
@@ -51,14 +52,14 @@ function StoryCard({ story, onTickerClick, activeTicker }) {
       tabIndex={-1}
     >
       <div className="nv-story-meta">
-        <span className="nv-cite-num" title={`Cited as [${story.index}] in the AI briefing`}>
+        <span className="nv-cite-num" title={`Cited as [${story.index}] in the briefing`}>
           {story.index}
         </span>
         <span className={`nv-cat nv-cat--${story.category}`}>{CATEGORY_LABELS[story.category]}</span>
         {story.isUae && <span className="nv-uae-flag">UAE &amp; MENA</span>}
         <RelTime ms={story.publishedAt} showAbsolute />
         <span className="nv-story-trust">
-          <TrustBadge level={story.trust.level} count={story.outletCount} note={story.trust.note} />
+          <TrustBadge level={story.trust.level} count={story.outletCount} copies={story.copyCount} note={story.trust.note} />
         </span>
       </div>
 

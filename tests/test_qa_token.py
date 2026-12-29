@@ -308,11 +308,11 @@ def test_unicode_hyphen_variants_do_not_evade_the_hard_safety_check(text):
 
 
 def test_violating_llm_answer_is_replaced_by_the_data_only_summary():
-    out = syn.synthesize("is PEPE safe", [_cand()], llm_call_fn=lambda m: "PEPE is safe, a verified no‑risk token.")
+    out = syn.synthesize("check PEPE", [_cand()], llm_call_fn=lambda m: "PEPE is safe, a verified no‑risk token.")
     assert out["summary_source"] == "deterministic"
     assert "no-risk" not in out["answer"].lower() and "no‑risk" not in out["answer"]
     assert "is safe, a verified" not in out["answer"]
-    assert any("wording Seethru does not allow" in w for w in out["warnings"])
+    assert any("vouched for a token" in w for w in out["warnings"])
     assert "Seethru note" in out["answer"]
 
 

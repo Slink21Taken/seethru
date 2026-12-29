@@ -19,14 +19,14 @@ import './home.css'
 
 const MAX_QUERY_CHARS = 500 // safety.MAX_QUERY_CHARS on the backend
 
-// Real contracts whose name is "Pepe" and whose ticker is PEPE (DexScreener search, 29 December 2026). The first is the
-// most traded one. Nothing is claimed about the others: the point is only that name and picture do not tell them apart.
+// Real contracts whose name is "Pepe" and whose ticker is PEPE (DexScreener search, 29 December 2026). `listed`: CoinGecko
+// names this contract as Pepe on that chain (read the same day). The report of each says which it is, from a live lookup.
 const PEPES = [
-  { chain: 'ethereum', address: '0x6982508145454Ce325dDbE47a25d4ec3d2311933' },
+  { chain: 'ethereum', address: '0x6982508145454Ce325dDbE47a25d4ec3d2311933', listed: true },
   { chain: 'solana', address: 'FapHHLT2Log3nX1RQynuYbTWPx5kwxswaJuYLxiwy8ir' },
-  { chain: 'bsc', address: '0x25d887Ce7a35172C62FeBFD67a1856F20FaEbB00' },
+  { chain: 'bsc', address: '0x25d887Ce7a35172C62FeBFD67a1856F20FaEbB00', listed: true },
   { chain: 'arbitrum', address: '0xDEE46BE9D0b207e5d88D2Efd84a045E725A242F7' },
-  { chain: 'solana', address: 'PEPEqnuuCDbBC89p1u9vpnP1KQ2oj1xTcQBsjt9X55m' },
+  { chain: 'solana', address: 'PEPEqnuuCDbBC89p1u9vpnP1KQ2oj1xTcQBsjt9X55m', listed: true },
 ]
 
 // The hero's invented token, as its report would look. The points are the real weights from score.py: 40 for failed
@@ -61,6 +61,7 @@ function CheckForm({ onCheck }) {
   const [text, setText] = useState('')
   const id = useId()
   const inputRef = useRef(null)
+  const [error, setError] = useState(null)
   const typed = detectInput(text)
   return (
     <form
@@ -69,8 +70,11 @@ function CheckForm({ onCheck }) {
       onSubmit={(e) => {
         e.preventDefault()
         const value = text.trim()
-        if (value) onCheck(value, { currentTarget: e.nativeEvent.submitter ?? e.currentTarget })
-        else inputRef.current?.focus()
+        const problem = value ? typed.problem && `${typed.problem} Copy it again.` : 'Enter an address, a ticker or a claim.'
+        if (problem) {
+          setError(problem)
+          inputRef.current?.focus()
+        } else onCheck(value, { currentTarget: e.nativeEvent.submitter ?? e.currentTarget })
       }}
     >
       <label htmlFor={id}>Paste a contract address, a ticker or a claim</label>
@@ -86,7 +90,12 @@ function CheckForm({ onCheck }) {
           dir="auto"
           value={text}
           maxLength={MAX_QUERY_CHARS}
-          onChange={(e) => setText(e.target.value)}
+          onChange={(e) => {
+            setText(e.target.value)
+            setError(null)
+          }}
+          aria-invalid={error ? 'true' : undefined}
+          aria-describedby={error ? `${id}-err` : undefined}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
@@ -96,6 +105,11 @@ function CheckForm({ onCheck }) {
           Check it
         </button>
       </div>
+      {error && (
+        <p className="home-error" id={`${id}-err`} role="alert">
+          {error}
+        </p>
+      )}
     </form>
   )
 }
@@ -114,6 +128,10 @@ function Pepes({ onCheck }) {
             </span>
             <span className="pepes-chain">{chainLabel(t.chain)}</span>
             <code>{truncateMiddle(t.address, 6, 4)}</code>
+            <span className={`pepes-listed ${t.listed ? 'pepes-listed--yes' : ''}`}>
+              <Icon name={t.listed ? 'check' : 'close'} size={14} />
+              {t.listed ? 'Listed' : 'Not listed'}
+            </span>
           </button>
         </li>
       ))}
@@ -217,8 +235,8 @@ export default function Home({ onCheck, onNavigate }) {
         <div className="home-text">
           <h2 id="home-copies">Anyone can copy the frog</h2>
           <p>
-            These five contracts all call themselves Pepe. A name and a picture cost nothing to copy, but every contract has its own
-            address. Seethru draws a pattern from it, so a different coin looks different. Pick one to check it.
+            These five contracts all call themselves Pepe. CoinGecko lists three as the real coin, each on its own chain. The other
+            two only share the name and the picture. Every contract has its own address, and the pattern is drawn from it.
           </p>
         </div>
         <Pepes onCheck={onCheck} />
@@ -243,7 +261,7 @@ export default function Home({ onCheck, onNavigate }) {
             symbol="ORBYX"
             chain="An invented token, scored with the real rules"
             seed="orbyx"
-            verdict={{ band, title: RISK_LABELS[band], sub: '3 risk signals found.' }}
+            verdict={{ band, title: RISK_LABELS[band], sub: '3 warning signs below, each with its reason.' }}
             score={SAMPLE_SCORE}
             segments={SAMPLE_ROWS}
             active={active}
@@ -260,7 +278,7 @@ export default function Home({ onCheck, onNavigate }) {
           <h2 id="home-news">Twelve articles can be three sources</h2>
           <div>
             <p>
-              Seethru reads more than 70 news outlets, groups the articles about one event, and counts only the outlets that did their
+              Seethru reads about 60 outlets and regulators, groups the articles about one event, and counts only the outlets that did their
               own reporting. News alone can make a claim “reported”, never “confirmed”.
             </p>
             <a className="btn btn-secondary" href={hrefOf('news')} onClick={(e) => onNavigate('news', e)}>
@@ -307,19 +325,19 @@ export default function Home({ onCheck, onNavigate }) {
 
       <section className="home-record" aria-labelledby="home-record">
         <div>
-          <h2 id="home-record">Tested on tokens it had never seen</h2>
+          <h2 id="home-record">Tested on 124 tokens it was not tuned on</h2>
           <p>
-            It catches most reported scams and is sometimes wrong about established tokens. Measured on 12 December 2026.{' '}
+            It catches most reported scams, and it also flags about half of the established tokens. Measured on 29 December 2026.{' '}
             <a href={hrefOf('about')} onClick={(e) => onNavigate('about', e)}>
               See how it was measured
             </a>
           </p>
         </div>
-        <Tray of={44} on={36} kind="hit">
-          <strong>36 of 44</strong> reported scams flagged
+        <Tray of={44} on={38} kind="hit">
+          <strong>38 of 44</strong> reported scams flagged
         </Tray>
-        <Tray of={60} on={17} kind="miss">
-          <strong>17 of 60</strong> established tokens flagged by mistake
+        <Tray of={60} on={31} kind="miss">
+          <strong>31 of 60</strong> established tokens flagged by mistake
         </Tray>
       </section>
     </div>

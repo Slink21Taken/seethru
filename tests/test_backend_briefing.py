@@ -174,6 +174,6 @@ def test_malformed_payload_does_not_raise():
 def test_extractive_mentions_failed_sources_and_never_overclaims_single_source():
     p = _payload()
     out = br.extractive_briefing(p, query=None)
-    assert "did not respond" in out["summary_md"]
+    assert "did not answer" in out["summary_md"] and "(s)" not in out["summary_md"]
     single = [kp for kp in out["key_points"] if kp["trust"] == "single_source"][0]
     assert "reported by one outlet" in single["text"]

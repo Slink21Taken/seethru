@@ -60,6 +60,12 @@ console.log(JSON.stringify(POINTS))
         "holders": score.WEIGHT_HOLDER_CONCENTRATION,
         "copy": app.WEIGHT_IMPERSONATION,
         "copyShared": app.WEIGHT_IMPERSONATION_CONFIRMED_SOCIAL,
+        "oneWallet": score.WEIGHT_MAJORITY_WALLET,
+        "noRoute": score.WEIGHT_NO_SELL_ROUTE,
+        "fakeStablecoin": score.WEIGHT_IMITATES_STABLECOIN,
+        "noTrading": score.WEIGHT_NO_TRADING,
+        "incidentFloor": score.INCIDENT_FLOOR,
+        "cap": score.MAX_SCORE,
         "mismatch": score.WEIGHT_TICKER_MISMATCH,
         "trading": max(score.WEIGHT_YOUNG_PAIR, score.WEIGHT_SELL_PRESSURE, score.WEIGHT_ACCELERATING_SELLOFF, score.WEIGHT_DEAD_PAIRS),
     }

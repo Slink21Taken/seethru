@@ -1,7 +1,7 @@
 // The checked candidates. One token: its report. Several (a ticker is only a name, and anyone can reuse it): a lineup
 // to compare them side by side, and the report of the one that is picked.
 
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import CandidateCard from './CandidateCard'
 import CandidateSkeleton from './CandidateSkeleton'
 import Develop from './Develop'
@@ -9,7 +9,7 @@ import Rosette from './Rosette'
 import Ruler from './Ruler'
 import { candidateScore, chainLabel, displayName, isTokenCandidate, marketOf, symbolOf } from './candidate'
 import { fmtUsdCompact, pluralize, truncateMiddle } from './format'
-import { riskBand, riskTextVar, RISK_LABELS } from './riskBand'
+import { bandOf, riskTextVar, RISK_LABELS } from './riskBand'
 import './report.css'
 
 const keyOf = (c, i) => (c?.contract_address ? `${c.chain}:${c.contract_address}` : `row-${i}`)
@@ -33,7 +33,7 @@ function Lineup({ slots, picked, onPick }) {
           const key = keyOf(c, i)
           const dex = marketOf(c)
           const score = candidateScore(c)
-          const band = riskBand(score)
+          const band = bandOf(c.score, score)
           return (
             <li key={key}>
               <button type="button" className="lineup-row" aria-pressed={picked === i} onClick={() => onPick(key)}>
@@ -41,7 +41,7 @@ function Lineup({ slots, picked, onPick }) {
                 <span className="lineup-id">
                   <span className="lineup-name">{displayName(c, dex)}</span>
                   <span className="lineup-sub">
-                    {chainLabel(c.chain)} <code>{truncateMiddle(c.contract_address, 6, 4)}</code>
+                    {chainLabel(c.chain, c.contract_address)} <code>{truncateMiddle(c.contract_address, 6, 4)}</code>
                   </span>
                 </span>
                 <span className="lineup-fact">
@@ -54,7 +54,7 @@ function Lineup({ slots, picked, onPick }) {
                 </span>
                 <span className="lineup-score">
                   <span style={{ color: riskTextVar(band) }}>{score == null ? 'No score' : `${score}, ${RISK_LABELS[band].toLowerCase()}`}</span>
-                  <Ruler score={score} compact />
+                  <Ruler score={score} band={band} compact />
                 </span>
               </button>
             </li>
@@ -80,7 +80,7 @@ function WaitingRow() {
 }
 
 /** `slots`: the tokens in ranked order, null for the ones still being checked. */
-export default function TokenResults({ slots, running, seed }) {
+export default function TokenResults({ slots, running, seed, onRecheck, onShown }) {
   const [choice, setChoice] = useState(null)
   const candidates = slots.filter(Boolean)
   const ready = candidates.length > 0
@@ -88,6 +88,13 @@ export default function TokenResults({ slots, running, seed }) {
   // Until someone picks another, the report is the top-ranked token's, even if a lesser one is checked sooner.
   const picked = Math.max(0, slots.findIndex((c, i) => c && keyOf(c, i) === choice))
   const known = Boolean(seed) && !many
+  const beside = useMemo(() => new Set(slots.map((c) => c?.contract_address).filter(Boolean)), [slots])
+
+  // The address bar names the report on the screen, so that it can be copied, reloaded and shared (App.jsx).
+  const shown = slots[many ? picked : 0]
+  useEffect(() => {
+    if (!running && shown?.contract_address && isTokenCandidate(shown)) onShown?.({ chain: shown.chain, address: shown.contract_address })
+  }, [running, shown, onShown])
 
   if (!ready && !running) return null
   return (
@@ -97,11 +104,11 @@ export default function TokenResults({ slots, running, seed }) {
           <>
             <Lineup slots={slots} picked={picked} onPick={setChoice} />
             <Develop key={picked} ready={Boolean(slots[picked])} placeholder={<CandidateSkeleton />} lead=".sheet">
-              {slots[picked] && <CandidateCard candidate={slots[picked]} settled={!running} />}
+              {slots[picked] && <CandidateCard candidate={slots[picked]} settled={!running} onRecheck={onRecheck} beside={beside} />}
             </Develop>
           </>
         ) : (
-          slots.map((c, i) => c && <CandidateCard key={keyOf(c, i)} candidate={c} settled={!running} />)
+          slots.map((c, i) => c && <CandidateCard key={keyOf(c, i)} candidate={c} settled={!running} onRecheck={onRecheck} />)
         )}
       </div>
     </Develop>

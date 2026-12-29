@@ -123,8 +123,6 @@ export default function NewsView() {
           }`
         : ''
 
-  const sourceTotal = coverage.checked ?? (sources.sources.filter((s) => s.enabled).length || null)
-
   return (
     <section className="nv-root" aria-labelledby="nv-title">
       <header className="nv-header">
@@ -133,8 +131,8 @@ export default function NewsView() {
             News briefing
           </h1>
           <p className="nv-subtitle">
-            Crypto and market news from {sourceTotal ? `${sourceTotal} ` : 'many '}independent outlets across global media, UAE &amp; MENA
-            press, regulators and community. Every story shows its sources.
+            Crypto and market news from {coverage.outlets ? `${coverage.outlets} ` : 'many '}outlets: global media, UAE &amp; MENA press and
+            regulators. Every story shows who reports it.
           </p>
         </div>
         <button type="button" className="nv-btn nv-btn--outline nv-header-btn" onClick={() => setDrawerOpen(true)}>
@@ -250,6 +248,7 @@ export default function NewsView() {
                     ticker={filters.ticker}
                     hasStories={hasStories}
                     topics={state.topics}
+                    coverage={coverage}
                     onChange={update}
                     onClearAll={clearAll}
                   />
@@ -261,10 +260,9 @@ export default function NewsView() {
           {!failed && !loadingFirst && coverage.hasStats && (
             <footer className="nv-footer">
               <span>
-                Checked {coverage.ok ?? '?'} of {coverage.checked ?? '?'} sources
+                We checked {coverage.ok ?? '?'} of {coverage.checked ?? '?'} sources
                 {coverage.durationMs != null ? ` in ${formatDuration(coverage.durationMs)}` : ''}
-                {coverage.cached ? ' · cached' : ''}
-                {coverage.failed.length > 0 ? ` · ${coverage.failed.length} unavailable` : ''}
+                {coverage.failed.length > 0 ? ` · ${coverage.failed.length} did not answer` : ''}
                 {coverage.pending.length > 0 ? ` · ${coverage.pending.length} still loading` : ''}
               </span>
               <button type="button" className="nv-linkbtn" onClick={() => setDrawerOpen(true)}>

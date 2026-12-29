@@ -10,10 +10,14 @@ import { watchRequest } from '../api'
 const KEY_NAME = 'sentinel.watch.key.v1'
 const NOTIFY_NAME = 'sentinel.watch.notify.v1'
 const POLL_MS = 60_000
+const UNDO_MS = 6_000
 const EMPTY = { items: [], alerts: [], unread: 0, limits: { max_items: 10, interval_minutes: 15 }, telegram: { available: false, linked: false } }
 
 // status: 'unknown' | 'on' | 'off' (this backend has no watchlist)
-let state = { status: 'unknown', busy: '', error: '', notify: false, loaded: false, ...EMPTY }
+// items: the watched tokens. removed: tokens taken off a moment ago, still on the server until the time for Undo is over.
+let state = { status: 'unknown', busy: '', error: '', notify: false, loaded: false, removed: [], ...EMPTY }
+let saved = [] // what the server has, in its order
+const leaving = new Map() // token id -> timer
 const listeners = new Set()
 let timer = null
 let lastAlertId = null
@@ -78,10 +82,17 @@ function notifyNew(alerts) {
   }
 }
 
+/** Splits the server's list into the tokens on it and those waiting for Undo. */
+function sorted() {
+  const isLeaving = (i) => leaving.has(tokenId(i.chain, i.address))
+  return { items: saved.filter((i) => !isLeaving(i)), removed: saved.filter(isLeaving) }
+}
+
 function accept(raw) {
   const next = normalizeWatch(raw)
   notifyNew(next.alerts)
-  set({ ...next, status: 'on', loaded: true, error: '' })
+  saved = next.items
+  set({ ...next, ...sorted(), status: 'on', loaded: true, error: '' })
 }
 
 export async function refresh() {
@@ -90,7 +101,7 @@ export async function refresh() {
   } catch (err) {
     if (err.status === 404) set({ status: 'off' })
     else if (err.status === 401) set({ status: 'on', loaded: true }) // the feature exists, this browser has no list yet
-    else if (state.loaded) set({ error: err.message })
+    else set({ error: err.message })
   }
 }
 
@@ -112,8 +123,42 @@ const same = (a, b) => (a.startsWith('0x') ? a.toLowerCase() === b.toLowerCase()
 export const tokenId = (chain, address) => `${chain}:${address}`
 export const isWatched = (items, address) => items.some((i) => same(i.address, address))
 
-export const addToken = (chain, address) => act(tokenId(chain, address), '/watch', { chain, address })
-export const removeToken = (chain, address) => act(tokenId(chain, address), '/watch/remove', { chain, address })
+/** Really take a token off the list, on the server. */
+async function dropNow(item) {
+  const id = tokenId(item.chain, item.address)
+  clearTimeout(leaving.get(id))
+  const ok = await act('', '/watch/remove', { chain: item.chain, address: item.address })
+  leaving.delete(id)
+  set(sorted()) // when the server could not be reached, the token is back on the list, next to the error
+  return ok
+}
+
+/** Takes the token off the page at once and off the server a few seconds later, so that Undo keeps what it was compared with. */
+export function removeToken(chain, address) {
+  const item = saved.find((i) => i.chain === chain && same(i.address, address))
+  if (!item) return
+  const id = tokenId(item.chain, item.address)
+  clearTimeout(leaving.get(id))
+  leaving.set(id, setTimeout(() => dropNow(item), UNDO_MS))
+  set(sorted())
+}
+
+/** True when the token was waiting to be removed and is now back. */
+export function undoRemove(chain, address) {
+  const item = saved.find((i) => i.chain === chain && same(i.address, address))
+  const id = item && tokenId(item.chain, item.address)
+  if (!leaving.has(id)) return false
+  clearTimeout(leaving.get(id))
+  leaving.delete(id)
+  set(sorted())
+  return true
+}
+
+export async function addToken(chain, address) {
+  if (undoRemove(chain, address)) return true
+  for (const item of state.removed) await dropNow(item) // a full list must have room for the new token
+  return act(tokenId(chain, address), '/watch', { chain, address })
+}
 export const markRead = () => act('read', '/watch/read')
 export const unlinkTelegram = () => act('telegram', '/watch/telegram/unlink')
 

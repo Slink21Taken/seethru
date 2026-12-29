@@ -67,7 +67,7 @@ def test_cluster_counts_distinct_outlets_and_ignores_community_and_syndicators(n
     assert names.count("Cointelegraph") == 1, "same outlet via feed+Google News+HN must appear once"
     assert {"Cointelegraph", "Decrypt", "The Block", "Reuters"} <= set(names)
     assert "Yahoo Finance" in names and "Hacker News" in names
-    assert s["trust"]["note"].count("not counted") == 1
+    assert s["trust"]["note"].count("Not counted") == 1
     # primary article is a direct publisher URL, not a Google redirect, and tracking params are gone
     assert "news.google.com" not in s["url"] and "utm_" not in s["url"] and "fbclid" not in s["url"]
 
@@ -78,7 +78,7 @@ def test_trust_levels_follow_contract(net):
     assert sol["source_count"] == 2 and sol["trust"]["level"] == "corroborated"
     vara = story_with(res, "vara issues")
     assert vara["source_count"] == 1 and vara["trust"]["level"] == "single_source"
-    assert "unconfirmed" in vara["trust"]["note"] or "not yet corroborated" in vara["trust"]["note"]
+    assert "no other outlet we follow has reported it yet" in vara["trust"]["note"]
 
 
 def test_different_episode_with_different_numbers_is_not_merged(net):
@@ -326,7 +326,7 @@ def test_the_news_page_waits_for_late_sources_and_a_hurried_caller_does_not(net,
 def test_one_failing_source_is_isolated(net):
     net.fail["decrypt.test"] = "HTTP 429"
     res = na.aggregate_news()
-    assert {"source": "decrypt", "error": "HTTP 429"} in res["stats"]["sources_failed"]
+    assert {"source": "decrypt", "error": "HTTP 429", "name": "Decrypt", "problem": "asked us to slow down"} in res["stats"]["sources_failed"]
     assert res["stats"]["sources_ok"] == res["stats"]["sources_checked"] - 1
     assert res["stories"]
     s = story_with(res, "bitcoin etfs see")

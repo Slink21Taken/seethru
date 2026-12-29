@@ -70,15 +70,16 @@ All settings are described in `.env.example`.
 
 ## Accuracy
 
-Measured on 12 December 2026 on 124 tokens that were not used to tune the rules ([full report](bench/RESULTS_test.md)):
+Measured on 29 December 2026 on 124 tokens that were not used to tune the rules ([full report](bench/RESULTS_test.md)):
 
 | | |
 | --- | --- |
-| Reported scams flagged | 36 of 44 (82%) |
+| Reported scams flagged | 38 of 44 (86%) |
 | Scams or drained tokens shown as low risk | 0 of 64 |
-| Established tokens wrongly flagged | 17 of 60 (28%) |
+| Established tokens wrongly flagged | 31 of 60 (52%) |
 
-The false alarms are mostly tokens whose issuer keeps strong control or that a few wallets hold. Reducing them is the next accuracy goal.
+The false alarms are mostly tokens whose issuer keeps strong control or that a few wallets hold: Seethru reports that on every token,
+however large or old. Reducing them is the next accuracy goal.
 
 ## Limits
 

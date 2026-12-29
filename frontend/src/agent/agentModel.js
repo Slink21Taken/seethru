@@ -36,8 +36,8 @@ export const PHASE_TITLES = {
   tool_end: 'Tool result',
   reflect: 'Reflection',
   answer: 'Final answer',
-  fallback: 'Deterministic fallback',
-  budget: 'Budget limit',
+  fallback: 'Without AI',
+  budget: 'Out of time',
 }
 
 // What the agent is doing, in words, for the live status line.
@@ -430,30 +430,17 @@ export function itemTitle(item) {
 // ---------------------------------------------------------------------------
 
 const FALLBACK_REASONS = {
-  llm_unavailable: 'the language model could not be reached',
-  daily_token_budget: 'the daily AI token budget is used up',
-  internal_error: 'the agent hit an internal error',
-  validation: 'the model’s draft did not pass the evidence checks',
-  writer_unavailable: 'the answer writer was unavailable',
+  llm_unavailable: 'the AI could not be reached',
+  daily_token_budget: 'today’s AI allowance is used up',
+  internal_error: 'something went wrong inside Seethru',
+  validation: 'the AI’s draft did not match the evidence',
+  writer_unavailable: 'the AI was not available for the text',
 }
 
-/**
- * Banner copy for a run that was not written by the model. mode "fallback" =
- * the whole deterministic pipeline ran; mode "agent" with a code = the agent
- * collected evidence but the answer was composed in code from it.
- */
-export function fallbackNotice(fallback, mode) {
-  if (!fallback) return null
-  const code = fallback.reason || ''
-  const why = FALLBACK_REASONS[code] ?? (code ? code.replace(/_/g, ' ') : '')
-  const composed = mode !== 'fallback'
-  return {
-    title: composed ? 'Answer composed by code from the evidence' : 'Answered by rules, not by the AI agent',
-    body: composed
-      ? 'The model could not finish the written answer, so it was composed by code from the evidence collected so far. Risk scores and verification labels are produced by deterministic code either way.'
-      : 'The LLM was unavailable or over budget — answer computed by rules. Risk scores and verification labels are produced by deterministic code either way.',
-    reason: why ? why.charAt(0).toUpperCase() + why.slice(1) : '',
-  }
+/** Why the model did not write the answer ("Today’s AI allowance is used up"), or '' when it did or nobody said. */
+export function fallbackReason(fallback) {
+  const why = FALLBACK_REASONS[fallback?.reason] ?? ''
+  return why.charAt(0).toUpperCase() + why.slice(1)
 }
 
 // ---------------------------------------------------------------------------
@@ -606,18 +593,19 @@ function parseBriefing(raw, stories) {
 // Citations: "[E1]" / "(E1, E2)" markers in the answer text
 // ---------------------------------------------------------------------------
 
-const EVIDENCE_CITE = /[[(](E\d{1,3}(?:\s*[,;]\s*E\d{1,3})*)[\])]/g
+// Models also write "[ E1 ]", "[E2; E3]" and "(E1 and E2)".
+const EVIDENCE_CITE = /[[(]\s*(E\d{1,3}(?:\s*(?:[,;&]|and)\s*E\d{1,3})*)\s*[\])]/g
 
 /**
- * Split text into plain strings and { cite: 'E1' } markers. Ids that are not in
- * `known` stay literal text (never offer a link to evidence that does not exist).
+ * Split text into plain strings and { cite: 'E1' } markers. Ids that are not in `known` never become a link: they are
+ * left out next to ids that exist, and stay literal text on their own.
  */
 export function splitEvidenceCites(text, known) {
   const out = []
   let last = 0
   for (const m of String(text).matchAll(EVIDENCE_CITE)) {
-    const ids = m[1].split(/\s*[,;]\s*/)
-    if (!ids.every((id) => known.has(id))) continue
+    const ids = m[1].match(/E\d{1,3}/g).filter((id) => known.has(id))
+    if (ids.length === 0) continue
     if (m.index > last) out.push(text.slice(last, m.index))
     ids.forEach((id) => out.push({ cite: id }))
     last = m.index + m[0].length
@@ -781,7 +769,7 @@ function ingestBriefing(state, data) {
 }
 
 function ingestError(state, data) {
-  const message = cleanText(data?.message, 240) || 'The backend reported an error.'
+  const message = cleanText(data?.message, 240) || 'Something went wrong during this step.'
   const step = cleanText(data?.step, 32)
   // The GET streams signal rate limits as an error frame; honour that here too.
   if (step === 'rate_limit' || step === 'busy') {
@@ -829,6 +817,7 @@ function normalizeAnswer(data) {
     mode,
     model: cleanText(agent?.model, 60),
     ok: data?.ok !== false,
+    byAi: String(data?.summary_source ?? 'llm').startsWith('llm'), // who wrote the text: the model, or code
     warnings: (Array.isArray(data?.warnings) ? data.warnings : []).map((w) => cleanText(w, 300)).filter(Boolean).slice(0, 6),
     didYouMean: (Array.isArray(data?.suggestions) ? data.suggestions : [])
       .filter((x) => x && typeof x === 'object' && typeof x.contract_address === 'string')
@@ -887,7 +876,7 @@ function finish(state, data, at) {
       interrupted: hasContent({ ...state, candidates }),
       error: state.error ?? {
         kind: 'failed',
-        message: last?.message || answer.warnings[0] || 'The agent could not finish this request.',
+        message: last?.message || answer.warnings[0] || 'Seethru could not finish this request.',
         status: null,
         retryAfter: null,
         detail: '',
@@ -1049,9 +1038,9 @@ export function selectActivity(state) {
   if (item.kind === 'stage') return item.summary
   if (item.phase === 'plan') return item.summary || 'Planning'
   if (item.phase === 'answer') return 'Writing the answer'
-  if (item.phase === 'fallback') return 'Switching to the rule-based pipeline'
+  if (item.phase === 'fallback') return 'Going on without AI'
   if (item.phase === 'reflect') return 'Double-checking the findings'
-  if (item.phase === 'budget') return 'Wrapping up within budget'
+  if (item.phase === 'budget') return 'Finishing with what was found'
   return item.summary || 'Working'
 }
 

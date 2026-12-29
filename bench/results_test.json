@@ -8,7 +8,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -19,10 +19,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 99% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -33,7 +32,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -44,10 +43,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -58,7 +56,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -69,10 +67,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 73% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 73% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 36% of supply, and nobody has published whose it is (+8)"
+  ]
  },
  {
   "split": "test",
@@ -89,9 +86,7 @@
   "contract_data": false,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -102,7 +97,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -113,10 +108,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -133,9 +127,7 @@
   "contract_data": false,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -146,7 +138,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -157,10 +149,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 86% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 86% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 29% of supply, and nobody has published whose it is (+4)"
+  ]
  },
  {
   "split": "test",
@@ -171,7 +162,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -182,10 +173,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 95% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 95% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 50% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -194,7 +184,7 @@
   "address": "0xdc7b1007e9093edbb58491e264fdc5aed2919560",
   "detail": "Transaction Limitation",
   "source": "Sun et al. 2024",
-  "score": 90,
+  "score": 98,
   "completeness": "partial",
   "contract_only": 90,
   "unavailable": [],
@@ -204,11 +194,9 @@
    "not found on DexScreener (+10)",
    "sell test: 6 of 6 real holders were rejected when a sale was simulated (+40)",
    "freeze authority NOT renounced (+15)",
-   "top wallets hold 63% of supply (burned, locked, pool and contract balances excluded) (+15)",
-   "critical: holders may be unable to sell (simulated sales by real holders fail) -- score is at least 90 (+10)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 90
+   "top wallets hold 63% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 47% of supply, and nobody has published whose it is (+13)"
+  ]
  },
  {
   "split": "test",
@@ -219,7 +207,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -230,10 +218,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -250,9 +237,7 @@
   "contract_data": false,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -269,9 +254,7 @@
   "contract_data": false,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -282,7 +265,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -293,10 +276,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 94% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 94% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 50% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -305,18 +287,17 @@
   "address": "0x23a29db31d0b1e176789043a21313590ce43a784",
   "detail": "Transaction Limitation",
   "source": "Sun et al. 2024",
-  "score": null,
+  "score": 45,
   "completeness": "partial",
-  "contract_only": 15,
+  "contract_only": 35,
   "unavailable": [],
   "sell_test": "mixed",
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
-   "top wallets hold 93% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 25
+   "top wallets hold 93% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 56% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -335,11 +316,9 @@
    "not found on DexScreener (+10)",
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
-   "top wallets hold 32% of supply (burned, locked, pool and contract balances excluded) (+3)",
-   "critical: holders may be unable to sell (simulated sales by real holders fail; GoPlus found that buyers cannot sell) -- score is at least 90 (+32)"
-  ],
-  "contract_only_as_run": 90,
-  "score_as_run": 90
+   "top wallets hold 32% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+4)",
+   "critical: holders may be unable to sell (simulated sales by real holders fail; GoPlus found that buyers cannot sell) -- score is at least 90 (+31)"
+  ]
  },
  {
   "split": "test",
@@ -348,20 +327,18 @@
   "address": "0x4689a4e169eb39cc9078c0940e21ff1aa8a39b9c",
   "detail": "Transaction Limitation",
   "source": "Sun et al. 2024",
-  "score": 55,
+  "score": 60,
   "completeness": "partial",
-  "contract_only": 45,
+  "contract_only": 50,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
    "freeze authority NOT renounced (+15)",
-   "top wallets hold 65% of supply (burned, locked, pool and contract balances excluded) (+15)",
+   "top wallets hold 65% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
    "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 55
+  ]
  },
  {
   "split": "test",
@@ -372,7 +349,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -383,10 +360,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -403,9 +379,7 @@
   "contract_data": false,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -424,11 +398,9 @@
    "not found on DexScreener (+10)",
    "sell test: 6 of 6 real holders were rejected when a sale was simulated (+40)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 95% of supply (burned, locked, pool and contract balances excluded) (+15)",
-   "critical: holders may be unable to sell (simulated sales by real holders fail) -- score is at least 90 (+20)"
-  ],
-  "contract_only_as_run": 90,
-  "score_as_run": 90
+   "top wallets hold 95% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 72% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -439,7 +411,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 125,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -450,10 +422,9 @@
    "GoPlus flags this as a likely honeypot (+40)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -462,19 +433,18 @@
   "address": "0x444fd826977d02a509c28d3cdfab853ac196199f",
   "detail": "Transaction Limitation",
   "source": "Sun et al. 2024",
-  "score": null,
+  "score": 55,
   "completeness": "partial",
-  "contract_only": 25,
+  "contract_only": 45,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
    "owner powers: a hidden owner (+10)",
-   "top wallets hold 94% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 55,
-  "score_as_run": 35
+   "top wallets hold 94% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 78% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -485,7 +455,7 @@
   "source": "Sun et al. 2024",
   "score": 100,
   "completeness": "partial",
-  "contract_only": 110,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -494,10 +464,9 @@
    "sell test: 6 of 6 real holders were rejected when a sale was simulated (+40)",
    "mint authority NOT renounced (+30)",
    "owner powers: a hidden owner, the owner can change balances (+25)",
-   "top wallets hold 96% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 96% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 85% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -506,19 +475,18 @@
   "address": "0xafaefa2a7c7aab9f8b047268500035514487ef0a",
   "detail": "Destroy Token",
   "source": "Sun et al. 2024",
-  "score": 45,
+  "score": 65,
   "completeness": "partial",
-  "contract_only": 35,
+  "contract_only": 55,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 65,
-  "score_as_run": 45
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 50% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -527,9 +495,9 @@
   "address": "0x4876c5892d975780405f1b73802221b2850feb8e",
   "detail": "Combination",
   "source": "Sun et al. 2024",
-  "score": 91,
+  "score": 93,
   "completeness": "partial",
-  "contract_only": 81,
+  "contract_only": 83,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
@@ -539,10 +507,8 @@
    "GoPlus flags this as a likely honeypot, but 3 of 3 sampled holders can sell right now; the sources disagree (+15)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: a hidden owner, the owner can change balances (+25)",
-   "top wallets hold 39% of supply (burned, locked, pool and contract balances excluded) (+6)"
-  ],
-  "contract_only_as_run": 81,
-  "score_as_run": 91
+   "top wallets hold 39% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+8)"
+  ]
  },
  {
   "split": "test",
@@ -551,9 +517,9 @@
   "address": "0xd0d932c9f78583d297e487a7965223d0fe1008c8",
   "detail": "Destroy Token",
   "source": "Sun et al. 2024",
-  "score": 75,
+  "score": 95,
   "completeness": "partial",
-  "contract_only": 65,
+  "contract_only": 85,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
@@ -561,10 +527,9 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 65,
-  "score_as_run": 75
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 99% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -573,7 +538,7 @@
   "address": "0xe053cf2bc6dd5e3e773f23606846859eddfe4925",
   "detail": "Fee",
   "source": "Sun et al. 2024",
-  "score": 90,
+  "score": 91,
   "completeness": "partial",
   "contract_only": 90,
   "unavailable": [],
@@ -583,11 +548,9 @@
    "not found on DexScreener (+10)",
    "sell test: 6 of 6 real holders were rejected when a sale was simulated (+40)",
    "freeze authority NOT renounced (+15)",
-   "top wallets hold 87% of supply (burned, locked, pool and contract balances excluded) (+15)",
-   "critical: holders may be unable to sell (simulated sales by real holders fail) -- score is at least 90 (+10)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 90
+   "top wallets hold 87% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 31% of supply, and nobody has published whose it is (+6)"
+  ]
  },
  {
   "split": "test",
@@ -596,9 +559,9 @@
   "address": "0x9446630dd2a964f5b4c7bb75ceb1cd7f8287fd2e",
   "detail": "Fee",
   "source": "Sun et al. 2024",
-  "score": 45,
+  "score": 65,
   "completeness": "partial",
-  "contract_only": 35,
+  "contract_only": 55,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
@@ -606,10 +569,9 @@
    "not found on DexScreener (+10)",
    "freeze authority NOT renounced (+15)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 80% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 65,
-  "score_as_run": 45
+   "top wallets hold 80% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 75% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -628,9 +590,7 @@
    "not found on DexScreener (+10)",
    "freeze authority NOT renounced (+15)",
    "owner powers: a hidden owner, the owner can change balances, transfers can be paused (+25)"
-  ],
-  "contract_only_as_run": 40,
-  "score_as_run": 50
+  ]
  },
  {
   "split": "test",
@@ -639,9 +599,9 @@
   "address": "0x574f84108a98c575794f75483d801d1d5dc861a5",
   "detail": "Destroy Token",
   "source": "Sun et al. 2024",
-  "score": 63,
+  "score": 66,
   "completeness": "partial",
-  "contract_only": 53,
+  "contract_only": 56,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
@@ -649,11 +609,9 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 46% of supply (burned, locked, pool and contract balances excluded) (+9)",
+   "top wallets hold 46% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+12)",
    "one wallet can withdraw 57% of the pool's liquidity (not locked or burned) (+9)"
-  ],
-  "contract_only_as_run": 53,
-  "score_as_run": 63
+  ]
  },
  {
   "split": "test",
@@ -662,9 +620,9 @@
   "address": "0xce98d137fb73ca45b681ca0c256a3f346fd38c64",
   "detail": "Fee",
   "source": "Sun et al. 2024",
-  "score": 90,
+  "score": 100,
   "completeness": "partial",
-  "contract_only": 90,
+  "contract_only": 95,
   "unavailable": [],
   "sell_test": "blocked",
   "contract_data": true,
@@ -673,11 +631,9 @@
    "sell test: 6 of 6 real holders were rejected when a sale was simulated (+40)",
    "freeze authority NOT renounced (+15)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 68% of supply (burned, locked, pool and contract balances excluded) (+15)",
-   "critical: holders may be unable to sell (simulated sales by real holders fail) -- score is at least 90 (+5)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 90
+   "top wallets hold 68% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 52% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -694,9 +650,7 @@
   "contract_data": false,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -705,9 +659,9 @@
   "address": "0x0cb8d0b37c7487b11d57f1f33defa2b1d3cfccfe",
   "detail": "Destroy Token",
   "source": "Sun et al. 2024",
-  "score": 60,
+  "score": 70,
   "completeness": "partial",
-  "contract_only": 50,
+  "contract_only": 60,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
@@ -715,11 +669,10 @@
    "not found on DexScreener (+10)",
    "GoPlus flags this as a likely honeypot, but 6 of 6 sampled holders can sell right now; the sources disagree (+15)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
-   "top wallets hold 61% of supply (burned, locked, pool and contract balances excluded) (+15)",
+   "top wallets hold 61% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 29% of supply, and nobody has published whose it is (+5)",
    "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
-  ],
-  "contract_only_as_run": 50,
-  "score_as_run": 60
+  ]
  },
  {
   "split": "test",
@@ -728,9 +681,9 @@
   "address": "0x05c9b6764a153faf4262d3885a845af694775953",
   "detail": "Combination",
   "source": "Sun et al. 2024",
-  "score": 95,
+  "score": 100,
   "completeness": "partial",
-  "contract_only": 85,
+  "contract_only": 90,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
@@ -739,10 +692,8 @@
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)",
    "owner powers: a hidden owner, the owner can change balances (+25)",
-   "top wallets hold 88% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 85,
-  "score_as_run": 95
+   "top wallets hold 88% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)"
+  ]
  },
  {
   "split": "test",
@@ -751,9 +702,9 @@
   "address": "0x0e54bd9494f5bf00b1513874f9170e64e2b5c868",
   "detail": "Fee",
   "source": "Sun et al. 2024",
-  "score": 45,
+  "score": 65,
   "completeness": "partial",
-  "contract_only": 35,
+  "contract_only": 55,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
@@ -761,10 +712,9 @@
    "not found on DexScreener (+10)",
    "freeze authority NOT renounced (+15)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 79% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 65,
-  "score_as_run": 45
+   "top wallets hold 79% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 54% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -784,9 +734,7 @@
    "mint authority NOT renounced (+30)",
    "GoPlus flags this as a likely honeypot, but 3 of 3 sampled holders can sell right now; the sources disagree (+15)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)"
-  ],
-  "contract_only_as_run": 50,
-  "score_as_run": 60
+  ]
  },
  {
   "split": "test",
@@ -795,9 +743,9 @@
   "address": "0x10923783734b12d0b56187f772cfd808dfd8c5ad",
   "detail": "Fee",
   "source": "Sun et al. 2024",
-  "score": 45,
+  "score": 65,
   "completeness": "partial",
-  "contract_only": 35,
+  "contract_only": 55,
   "unavailable": [],
   "sell_test": "mixed",
   "contract_data": true,
@@ -805,10 +753,9 @@
    "not found on DexScreener (+10)",
    "freeze authority NOT renounced (+15)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 78% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 65,
-  "score_as_run": 45
+   "top wallets hold 78% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 61% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -816,6 +763,28 @@
   "chain": "bsc",
   "address": "0xced59c3249f20ca36fba764bfdd9d94f471b3154",
   "detail": "Token Generation",
+  "source": "Sun et al. 2024",
+  "score": 97,
+  "completeness": "partial",
+  "contract_only": 87,
+  "unavailable": [],
+  "sell_test": "sellable",
+  "contract_data": true,
+  "reasons": [
+   "not found on DexScreener (+10)",
+   "mint authority NOT renounced (+30)",
+   "owner powers: the owner can change balances (+20)",
+   "top wallets hold 63% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 25% of supply, and nobody has published whose it is (+2)",
+   "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
+  ]
+ },
+ {
+  "split": "test",
+  "label": "scam",
+  "chain": "bsc",
+  "address": "0x14ac066ac2CD24CBdE31f78659c11F13aB61E4e7",
+  "detail": "LP Drain",
   "source": "Sun et al. 2024",
   "score": 90,
   "completeness": "partial",
@@ -826,34 +795,10 @@
   "reasons": [
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
-   "owner powers: the owner can change balances (+20)",
-   "top wallets hold 63% of supply (burned, locked, pool and contract balances excluded) (+15)",
-   "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
-  ],
-  "contract_only_as_run": 80,
-  "score_as_run": 90
- },
- {
-  "split": "test",
-  "label": "scam",
-  "chain": "bsc",
-  "address": "0x14ac066ac2CD24CBdE31f78659c11F13aB61E4e7",
-  "detail": "LP Drain",
-  "source": "Sun et al. 2024",
-  "score": 70,
-  "completeness": "partial",
-  "contract_only": 60,
-  "unavailable": [],
-  "sell_test": "sellable",
-  "contract_data": true,
-  "reasons": [
-   "not found on DexScreener (+10)",
-   "mint authority NOT renounced (+30)",
    "owner powers: a hidden owner, transfers can be paused (+15)",
-   "top wallets hold 90% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 60,
-  "score_as_run": 70
+   "top wallets hold 90% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 83% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -862,9 +807,9 @@
   "address": "0x70e753f8ebcfc7d004a485ec75ee767b969e9557",
   "detail": "Fee",
   "source": "Sun et al. 2024",
-  "score": 46,
+  "score": 66,
   "completeness": "partial",
-  "contract_only": 36,
+  "contract_only": 56,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
@@ -873,10 +818,9 @@
    "freeze authority NOT renounced (+15)",
    "high buy tax (12%) (+1)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 87% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 66,
-  "score_as_run": 46
+   "top wallets hold 87% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 79% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -896,9 +840,7 @@
    "mint authority NOT renounced (+30)",
    "GoPlus flags this as a likely honeypot, but 5 of 5 sampled holders can sell right now; the sources disagree (+15)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)"
-  ],
-  "contract_only_as_run": 80,
-  "score_as_run": 60
+  ]
  },
  {
   "split": "test",
@@ -907,9 +849,9 @@
   "address": "0x3f41f6ff370a764f4dd3eee7b5b8ec76cfbb6b91",
   "detail": "Fee",
   "source": "Sun et al. 2024",
-  "score": 43,
+  "score": 55,
   "completeness": "partial",
-  "contract_only": 33,
+  "contract_only": 45,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
@@ -917,10 +859,9 @@
    "not found on DexScreener (+10)",
    "freeze authority NOT renounced (+15)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 54% of supply (burned, locked, pool and contract balances excluded) (+13)"
-  ],
-  "contract_only_as_run": 63,
-  "score_as_run": 43
+   "top wallets hold 54% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+17)",
+   "one wallet holds 37% of supply, and nobody has published whose it is (+8)"
+  ]
  },
  {
   "split": "test",
@@ -941,9 +882,7 @@
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
    "owner powers: the owner can change balances (+20)",
    "critical: holders may be unable to sell (GoPlus found that buyers cannot sell) -- score is at least 90 (+15)"
-  ],
-  "contract_only_as_run": 90,
-  "score_as_run": 90
+  ]
  },
  {
   "split": "test",
@@ -963,11 +902,10 @@
    "sell test: 6 of 6 real holders were rejected when a sale was simulated (+40)",
    "freeze authority NOT renounced (+15)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 41% of supply (burned, locked, pool and contract balances excluded) (+7)",
-   "critical: holders may be unable to sell (simulated sales by real holders fail) -- score is at least 90 (+13)"
-  ],
-  "contract_only_as_run": 97,
-  "score_as_run": 90
+   "top wallets hold 41% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+9)",
+   "one wallet holds 32% of supply, and nobody has published whose it is (+6)",
+   "critical: holders may be unable to sell (simulated sales by real holders fail) -- score is at least 90 (+5)"
+  ]
  },
  {
   "split": "test",
@@ -976,21 +914,18 @@
   "address": "0xd4c435f5b09f855c3317c8524cb1f586e42795fa",
   "detail": "Destroy Token",
   "source": "Sun et al. 2024",
-  "score": 59,
-  "completeness": "complete",
-  "contract_only": 29,
+  "score": 55,
+  "completeness": "partial",
+  "contract_only": 45,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "low liquidity ($2,811) (+25)",
+   "not found on DexScreener (+10)",
    "GoPlus flags this as a likely honeypot, but 6 of 6 sampled holders can sell right now; the sources disagree (+15)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
-   "owner powers: the owner can change balances, transfers can be paused; counted at a third because this token has a long history and many holders (+8)",
-   "top wallets hold 27% of supply (burned, locked, pool and contract balances excluded) (+1)"
-  ],
-  "contract_only_as_run": 46,
-  "score_as_run": 59
+   "owner powers: the owner can change balances, transfers can be paused (+25)"
+  ]
  },
  {
   "split": "test",
@@ -999,9 +934,9 @@
   "address": "E5txbNkMgc9jaAwQSWjJSfdqF2ES2Q1n3A2GfAcaHDXs",
   "detail": "pool fully removed within 3 days",
   "source": "SolRPDS 2025",
-  "score": 70,
+  "score": 90,
   "completeness": "partial",
-  "contract_only": 60,
+  "contract_only": 80,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
@@ -1009,10 +944,9 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 60,
-  "score_as_run": 70
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1031,9 +965,7 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
-  ],
-  "contract_only_as_run": 75,
-  "score_as_run": 55
+  ]
  },
  {
   "split": "test",
@@ -1050,9 +982,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1061,19 +991,20 @@
   "address": "4dABTFZYoprDG9gPEsBPNBNeHrxqsE4XGZQztP6xJ3Fu",
   "detail": "pool fully removed within 3 days",
   "source": "SolRPDS 2025",
-  "score": 50,
+  "score": 90,
   "completeness": "complete",
-  "contract_only": 15,
+  "contract_only": 45,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "no_route",
   "contract_data": true,
   "reasons": [
-   "low liquidity ($704) (+25)",
+   "low liquidity ($718) (+25)",
    "1/2 pairs look dead/abandoned (near-zero liquidity) (+10)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 15,
-  "score_as_run": 50
+   "sell test: Jupiter, the main Solana exchange router, knows no way to sell this token today (+10)",
+   "almost nobody trades it: $30 of trading in 24 hours (+10)",
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 79% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1084,16 +1015,15 @@
   "source": "SolRPDS 2025",
   "score": null,
   "completeness": "partial",
-  "contract_only": 10,
+  "contract_only": 25,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
-   "top wallets hold 49% of supply (burned, locked, pool and contract balances excluded) (+10)"
-  ],
-  "contract_only_as_run": 40,
-  "score_as_run": 20
+   "top wallets hold 49% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+14)",
+   "one wallet holds 43% of supply, and nobody has published whose it is (+12)"
+  ]
  },
  {
   "split": "test",
@@ -1110,9 +1040,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1121,9 +1049,9 @@
   "address": "DMpGVniszZBTs6cBYYPyDxTu186o1jXCcUY6cqCcGwLe",
   "detail": "pool fully removed within 3 days",
   "source": "SolRPDS 2025",
-  "score": 70,
+  "score": 90,
   "completeness": "partial",
-  "contract_only": 60,
+  "contract_only": 80,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
@@ -1131,10 +1059,9 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 60,
-  "score_as_run": 70
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1151,9 +1078,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1171,9 +1096,7 @@
   "reasons": [
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)"
-  ],
-  "contract_only_as_run": 60,
-  "score_as_run": 40
+  ]
  },
  {
   "split": "test",
@@ -1182,9 +1105,9 @@
   "address": "7C3Nk1WBkqoSNNeQxcaYbfpJLqsNrRFo1BdAUGpUKDEo",
   "detail": "pool fully removed within 3 days",
   "source": "SolRPDS 2025",
-  "score": 70,
+  "score": 90,
   "completeness": "partial",
-  "contract_only": 60,
+  "contract_only": 80,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
@@ -1192,10 +1115,9 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 90,
-  "score_as_run": 70
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1204,20 +1126,19 @@
   "address": "HJky1RTQk94paUXiw4iVkavkRNBvjSxhbQD62he91aa9",
   "detail": "pool fully removed within 3 days",
   "source": "SolRPDS 2025",
-  "score": 70,
+  "score": 90,
   "completeness": "partial",
-  "contract_only": 60,
+  "contract_only": 80,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
-   "top wallets hold 98% of supply (burned, locked, pool and contract balances excluded) (+15)",
+   "top wallets hold 98% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 94% of supply, and nobody has published whose it is (+15)",
    "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
-  ],
-  "contract_only_as_run": 90,
-  "score_as_run": 70
+  ]
  },
  {
   "split": "test",
@@ -1234,9 +1155,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1253,9 +1172,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1274,9 +1191,7 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 55
+  ]
  },
  {
   "split": "test",
@@ -1293,9 +1208,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1312,9 +1225,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1331,9 +1242,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1352,9 +1261,7 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)"
-  ],
-  "contract_only_as_run": 75,
-  "score_as_run": 55
+  ]
  },
  {
   "split": "test",
@@ -1371,9 +1278,7 @@
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 10
+  ]
  },
  {
   "split": "test",
@@ -1382,18 +1287,17 @@
   "address": "7Bgnc2qnzzpGvm7NwQSRJ6KT69t3YsBXK6uMVVEV3CPx",
   "detail": "pool fully removed within 3 days",
   "source": "SolRPDS 2025",
-  "score": null,
+  "score": 45,
   "completeness": "partial",
-  "contract_only": 15,
+  "contract_only": 35,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 25
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 99% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1402,15 +1306,16 @@
   "address": "0xb62132e35a6c13ee1ee0f84dc5d40bad8d815206",
   "detail": "NEXO",
   "source": "CoinGecko market-cap rank 90",
-  "score": 5,
+  "score": 26,
   "completeness": "complete",
-  "contract_only": 0,
+  "contract_only": 21,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 15,
-  "score_as_run": 5
+  "reasons": [
+   "top wallets hold 94% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 21% of supply, and nobody has published whose it is (+1)"
+  ]
  },
  {
   "split": "test",
@@ -1419,18 +1324,16 @@
   "address": "0xb8c77482e45f1f44de1745f52c74426c631bdd52",
   "detail": "BNB",
   "source": "CoinGecko market-cap rank 5",
-  "score": 23,
+  "score": 10,
   "completeness": "complete",
-  "contract_only": 11,
+  "contract_only": 1,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "3/6 pairs look dead/abandoned (near-zero liquidity) (+7)",
-   "top wallets hold 50% of supply (burned, locked, pool and contract balances excluded) (+11)"
-  ],
-  "contract_only_as_run": 11,
-  "score_as_run": 23
+   "2/6 pairs look dead/abandoned (near-zero liquidity) (+5)",
+   "top wallets hold 26% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+1)"
+  ]
  },
  {
   "split": "test",
@@ -1439,19 +1342,19 @@
   "address": "GNE6oDS6jHrfaV3GQVVCCp37fDnT7PiPuewMKBj2bqNm",
   "detail": "AUTO",
   "source": "CoinGecko market-cap rank 246",
-  "score": 65,
+  "score": 100,
   "completeness": "complete",
-  "contract_only": 60,
+  "contract_only": 80,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)",
-   "top wallets hold 97% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 60,
-  "score_as_run": 65
+   "the reported liquidity ($1,826,150) looks staged: practically the whole supply sits in the pool (+30)",
+   "top wallets hold 95% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 88% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1460,21 +1363,19 @@
   "address": "0xe66747a101bff2dba3697199dcce5b743b454759",
   "detail": "GT",
   "source": "CoinGecko market-cap rank 75",
-  "score": 82,
+  "score": 100,
   "completeness": "complete",
-  "contract_only": 75,
+  "contract_only": 95,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "1/3 pairs look dead/abandoned (near-zero liquidity) (+2)",
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)",
    "owner powers: a hidden owner, transfers can be paused (+15)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 75,
-  "score_as_run": 82
+   "top wallets hold 88% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 64% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1483,15 +1384,16 @@
   "address": "DBRiDgJAMsM95moTzJs7M9LnkGErpbv9v6CUR1DXnUu5",
   "detail": "DBR",
   "source": "CoinGecko market-cap rank 247",
-  "score": 0,
+  "score": 22,
   "completeness": "complete",
-  "contract_only": 0,
+  "contract_only": 22,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 15,
-  "score_as_run": 0
+  "reasons": [
+   "top wallets hold 82% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 23% of supply, and nobody has published whose it is (+1)"
+  ]
  },
  {
   "split": "test",
@@ -1500,15 +1402,16 @@
   "address": "0x4b0f1812e5df2a09796481ff14017e6005508003",
   "detail": "TWT",
   "source": "CoinGecko market-cap rank 227",
-  "score": 5,
+  "score": 30,
   "completeness": "complete",
-  "contract_only": 0,
+  "contract_only": 25,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 15,
-  "score_as_run": 5
+  "reasons": [
+   "top wallets hold 63% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 30% of supply, and nobody has published whose it is (+5)"
+  ]
  },
  {
   "split": "test",
@@ -1527,9 +1430,7 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "owner powers: the owner can change balances (+20)"
-  ],
-  "contract_only_as_run": 50,
-  "score_as_run": 60
+  ]
  },
  {
   "split": "test",
@@ -1538,9 +1439,9 @@
   "address": "72puLt71H93Z9CzHuBRTwFpL4TG3WZUhnoCC7p8gxigu",
   "detail": "USDGO",
   "source": "CoinGecko market-cap rank 60",
-  "score": 95,
+  "score": 80,
   "completeness": "partial",
-  "contract_only": 85,
+  "contract_only": 70,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
@@ -1548,11 +1449,8 @@
    "not found on DexScreener (+10)",
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)",
-   "an authority can move or burn tokens in any holder's wallet (+25)",
-   "top wallets hold 95% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 85,
-  "score_as_run": 95
+   "an authority can move or burn tokens in any holder's wallet (+25)"
+  ]
  },
  {
   "split": "test",
@@ -1561,15 +1459,15 @@
   "address": "0x98a878b1cd98131b271883b390f68d2c90674665",
   "detail": "APXUSD",
   "source": "CoinGecko market-cap rank 120",
-  "score": 5,
+  "score": 10,
   "completeness": "partial",
-  "contract_only": 0,
+  "contract_only": 5,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 0,
-  "score_as_run": 5
+  "reasons": [
+   "owner powers: the contract's code can be replaced (+5)"
+  ]
  },
  {
   "split": "test",
@@ -1578,17 +1476,16 @@
   "address": "0x163f8c2467924be0ae7b5347228cabf260318753",
   "detail": "WLD",
   "source": "CoinGecko market-cap rank 72",
-  "score": 15,
+  "score": 16,
   "completeness": "complete",
-  "contract_only": 10,
+  "contract_only": 30,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
+   "1/8 pairs look dead/abandoned (near-zero liquidity) (+1)",
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 15
+  ]
  },
  {
   "split": "test",
@@ -1597,17 +1494,17 @@
   "address": "0x07041776f5007aca2a54844f50503a18a72a8b68",
   "detail": "USAT",
   "source": "CoinGecko market-cap rank 133",
-  "score": 20,
+  "score": 40,
   "completeness": "partial",
-  "contract_only": 15,
+  "contract_only": 38,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "top wallets hold 73% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 15,
-  "score_as_run": 20
+   "owner powers: the contract's code can be replaced; counted at a third because this token has a long history and many holders (+2)",
+   "top wallets hold 72% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 47% of supply, and nobody has published whose it is (+13)"
+  ]
  },
  {
   "split": "test",
@@ -1616,15 +1513,17 @@
   "address": "CARDSccUMFKoPRZxt5vt3ksUbxEFEcnZ3H2pd3dKxYjp",
   "detail": "CARDS",
   "source": "CoinGecko market-cap rank 200",
-  "score": 0,
+  "score": 40,
   "completeness": "complete",
-  "contract_only": 0,
+  "contract_only": 50,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "unknown",
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 15,
-  "score_as_run": 0
+  "reasons": [
+   "top wallets hold 72% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 55% of supply, and nobody has published whose it is (+15)",
+   "none of the pool's liquidity is locked or burned, so it can be withdrawn; counted at a third because this token has a long history and many holders (+5)"
+  ]
  },
  {
   "split": "test",
@@ -1633,19 +1532,19 @@
   "address": "XsueG8BtpquVJX9LVLLEGuViXUungE6WmK5YZ3p3bd1",
   "detail": "CRCLX",
   "source": "CoinGecko market-cap rank 224",
-  "score": 23,
+  "score": 48,
   "completeness": "complete",
-  "contract_only": 23,
+  "contract_only": 100,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
    "freeze authority NOT renounced; counted at a third because this token has a long history and many holders (+5)",
-   "an authority can move or burn tokens in any holder's wallet; counted at a third because this token has a long history and many holders (+8)"
-  ],
-  "contract_only_as_run": 82,
-  "score_as_run": 23
+   "an authority can move or burn tokens in any holder's wallet; counted at a third because this token has a long history and many holders (+8)",
+   "top wallets hold 59% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "none of the pool's liquidity is locked or burned, so it can be withdrawn; counted at a third because this token has a long history and many holders (+5)"
+  ]
  },
  {
   "split": "test",
@@ -1654,15 +1553,16 @@
   "address": "2zMMhcVQEXDtdE6vsFS7S7D5oUodfJHE8vd1gnBouauv",
   "detail": "PENGU",
   "source": "CoinGecko market-cap rank 141",
-  "score": 0,
+  "score": 21,
   "completeness": "complete",
-  "contract_only": 0,
+  "contract_only": 6,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 8,
-  "score_as_run": 0
+  "reasons": [
+   "sell pressure: 335/482 sells in 1h (70%) (+15)",
+   "top wallets hold 36% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+6)"
+  ]
  },
  {
   "split": "test",
@@ -1671,19 +1571,18 @@
   "address": "0xc669928185dbce49d2230cc9b0979be6dc797957",
   "detail": "BTT",
   "source": "CoinGecko market-cap rank 105",
-  "score": 35,
+  "score": 59,
   "completeness": "complete",
-  "contract_only": 25,
+  "contract_only": 30,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "1/3 pairs look dead/abandoned (near-zero liquidity) (+5)",
+   "low liquidity ($803) (+25)",
+   "2/5 pairs look dead/abandoned (near-zero liquidity) (+10)",
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
-   "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 35
+   "almost nobody trades it: $149 of trading in 24 hours (+9)"
+  ]
  },
  {
   "split": "test",
@@ -1692,20 +1591,19 @@
   "address": "0xfe930c2d63aed9b82fc4dbc801920dd2c1a3224f",
   "detail": "NIGHT",
   "source": "CoinGecko market-cap rank 81",
-  "score": 74,
+  "score": 81,
   "completeness": "complete",
-  "contract_only": 65,
+  "contract_only": 68,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "3/15 pairs look dead/abandoned (near-zero liquidity) (+4)",
+   "7/21 pairs look dead/abandoned (near-zero liquidity) (+8)",
    "mint authority NOT renounced (+30)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 59% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 65,
-  "score_as_run": 74
+   "top wallets hold 53% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+16)",
+   "one wallet holds 25% of supply, and nobody has published whose it is (+2)"
+  ]
  },
  {
   "split": "test",
@@ -1716,15 +1614,13 @@
   "source": "CoinGecko market-cap rank 168",
   "score": 13,
   "completeness": "complete",
-  "contract_only": 8,
+  "contract_only": 25,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "owner powers: the owner can change balances, transfers can be paused; counted at a third because this token has a long history and many holders (+8)"
-  ],
-  "contract_only_as_run": 25,
-  "score_as_run": 13
+  ]
  },
  {
   "split": "test",
@@ -1733,18 +1629,18 @@
   "address": "0x19cf86d38ae55d1dc08f50588f11b6acc297f977",
   "detail": "ALFW",
   "source": "CoinGecko market-cap rank 211",
-  "score": 25,
-  "completeness": "none",
-  "contract_only": 15,
+  "score": 50,
+  "completeness": "partial",
+  "contract_only": 40,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 25
+   "owner powers: the contract's code can be replaced (+5)",
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1753,19 +1649,18 @@
   "address": "0x925206b8a707096ed26ae47c84747fe0bb734f59",
   "detail": "WBT",
   "source": "CoinGecko market-cap rank 16",
-  "score": 60,
+  "score": 73,
   "completeness": "complete",
-  "contract_only": 55,
+  "contract_only": 68,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "freeze authority NOT renounced (+15)",
    "owner powers: the owner can change balances, transfers can be paused (+25)",
-   "top wallets hold 82% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 55,
-  "score_as_run": 60
+   "top wallets hold 82% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 36% of supply, and nobody has published whose it is (+8)"
+  ]
  },
  {
   "split": "test",
@@ -1774,17 +1669,16 @@
   "address": "0xca14007eff0db1f8135f4c25b34de49ab0d42766",
   "detail": "STRK",
   "source": "CoinGecko market-cap rank 114",
-  "score": 15,
+  "score": 16,
   "completeness": "complete",
-  "contract_only": 10,
+  "contract_only": 30,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
+   "1/10 pairs look dead/abandoned (near-zero liquidity) (+1)",
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 15
+  ]
  },
  {
   "split": "test",
@@ -1793,18 +1687,18 @@
   "address": "6FrrzDk5mQARGc1TDYoyVnSyRdds1t4PbtohCD6p3tgG",
   "detail": "USX",
   "source": "CoinGecko market-cap rank 149",
-  "score": 20,
+  "score": 41,
   "completeness": "complete",
-  "contract_only": 15,
+  "contract_only": 66,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
-   "freeze authority NOT renounced; counted at a third because this token has a long history and many holders (+5)"
-  ],
-  "contract_only_as_run": 60,
-  "score_as_run": 20
+   "freeze authority NOT renounced; counted at a third because this token has a long history and many holders (+5)",
+   "top wallets hold 78% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 23% of supply, and nobody has published whose it is (+1)"
+  ]
  },
  {
   "split": "test",
@@ -1815,15 +1709,13 @@
   "source": "CoinGecko market-cap rank 139",
   "score": 15,
   "completeness": "complete",
-  "contract_only": 10,
+  "contract_only": 30,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 15
+  ]
  },
  {
   "split": "test",
@@ -1832,17 +1724,17 @@
   "address": "0xbd4dfc058eb95b8de5ceaf39966a1a70f5556f78",
   "detail": "CHFAU",
   "source": "CoinGecko market-cap rank 175",
-  "score": 20,
+  "score": 40,
   "completeness": "partial",
-  "contract_only": 15,
+  "contract_only": 35,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "top wallets hold 85% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 15,
-  "score_as_run": 20
+   "owner powers: the contract's code can be replaced (+5)",
+   "top wallets hold 78% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 40% of supply, and nobody has published whose it is (+10)"
+  ]
  },
  {
   "split": "test",
@@ -1852,7 +1744,7 @@
   "detail": "OUSG",
   "source": "CoinGecko market-cap rank 112",
   "score": 90,
-  "completeness": "none",
+  "completeness": "partial",
   "contract_only": 90,
   "unavailable": [],
   "sell_test": "blocked",
@@ -1860,10 +1752,9 @@
   "reasons": [
    "not found on DexScreener (+10)",
    "sell test: 6 of 6 real holders were rejected when a sale was simulated (+40)",
-   "critical: holders may be unable to sell (simulated sales by real holders fail) -- score is at least 90 (+40)"
-  ],
-  "contract_only_as_run": 90,
-  "score_as_run": 90
+   "owner powers: the contract's code can be replaced (+5)",
+   "critical: holders may be unable to sell (simulated sales by real holders fail) -- score is at least 90 (+35)"
+  ]
  },
  {
   "split": "test",
@@ -1872,19 +1763,19 @@
   "address": "CASHx9KJUStyftLFWGvEVf59SGeG9sh5FfcnZMVPCASH",
   "detail": "CASH",
   "source": "CoinGecko market-cap rank 183",
-  "score": 23,
+  "score": 58,
   "completeness": "complete",
-  "contract_only": 23,
+  "contract_only": 100,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
    "freeze authority NOT renounced; counted at a third because this token has a long history and many holders (+5)",
-   "an authority can move or burn tokens in any holder's wallet; counted at a third because this token has a long history and many holders (+8)"
-  ],
-  "contract_only_as_run": 85,
-  "score_as_run": 23
+   "an authority can move or burn tokens in any holder's wallet; counted at a third because this token has a long history and many holders (+8)",
+   "top wallets hold 77% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 59% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1895,15 +1786,13 @@
   "source": "CoinGecko market-cap rank 132",
   "score": 15,
   "completeness": "complete",
-  "contract_only": 10,
+  "contract_only": 30,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 15
+  ]
  },
  {
   "split": "test",
@@ -1912,19 +1801,20 @@
   "address": "0x56ba8b58b7d1f6d384a1c4dd553f39ebc8741b8e",
   "detail": "KAG",
   "source": "CoinGecko market-cap rank 164",
-  "score": 55,
+  "score": 90,
   "completeness": "partial",
-  "contract_only": 15,
+  "contract_only": 40,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
-   "low liquidity ($3,291) (+25)",
-   "2/4 pairs look dead/abandoned (near-zero liquidity) (+10)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 55
+   "low liquidity ($3,328) (+25)",
+   "4/6 pairs look dead/abandoned (near-zero liquidity) (+10)",
+   "almost nobody trades it: $119 of trading in 24 hours (+10)",
+   "owner powers: the contract's code can be replaced (+5)",
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -1933,17 +1823,16 @@
   "address": "0x1dd91a111606382b77a917633ed90feaf25e0f76",
   "detail": "MGLO",
   "source": "CoinGecko market-cap rank 125",
-  "score": 10,
-  "completeness": "none",
-  "contract_only": 0,
+  "score": null,
+  "completeness": "partial",
+  "contract_only": 5,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
-   "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 10
+   "not found on DexScreener (+10)",
+   "owner powers: the contract's code can be replaced (+5)"
+  ]
  },
  {
   "split": "test",
@@ -1954,15 +1843,13 @@
   "source": "CoinGecko market-cap rank 193",
   "score": 15,
   "completeness": "complete",
-  "contract_only": 10,
+  "contract_only": 35,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)"
-  ],
-  "contract_only_as_run": 35,
-  "score_as_run": 15
+  ]
  },
  {
   "split": "test",
@@ -1971,15 +1858,16 @@
   "address": "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6",
   "detail": "WLFI",
   "source": "CoinGecko market-cap rank 153",
-  "score": 0,
+  "score": 3,
   "completeness": "partial",
-  "contract_only": 0,
+  "contract_only": 6,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 1,
-  "score_as_run": 0
+  "reasons": [
+   "owner powers: the contract's code can be replaced; counted at a third because this token has a long history and many holders (+2)",
+   "top wallets hold 28% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+1)"
+  ]
  },
  {
   "split": "test",
@@ -1988,18 +1876,16 @@
   "address": "0xaf48b7e315a52518cfbf7d96c455d9dfad94cb48",
   "detail": "IOST",
   "source": "CoinGecko market-cap rank 724",
-  "score": 41,
+  "score": 40,
   "completeness": "partial",
-  "contract_only": 36,
+  "contract_only": 30,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "mint authority NOT renounced (+30)",
-   "top wallets hold 38% of supply (burned, locked, pool and contract balances excluded) (+6)"
-  ],
-  "contract_only_as_run": 36,
-  "score_as_run": 41
+   "not found on DexScreener (+10)",
+   "mint authority NOT renounced (+30)"
+  ]
  },
  {
   "split": "test",
@@ -2008,19 +1894,17 @@
   "address": "0xa3f020a5c92e15be13caf0ee5c95cf79585eecc9",
   "detail": "ELF",
   "source": "CoinGecko market-cap rank 482",
-  "score": 55,
+  "score": null,
   "completeness": "partial",
-  "contract_only": 15,
+  "contract_only": 20,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "low liquidity ($750) (+25)",
-   "1/2 pairs look dead/abandoned (near-zero liquidity) (+10)",
+   "not found on DexScreener (+10)",
+   "owner powers: the contract's code can be replaced (+5)",
    "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
-  ],
-  "contract_only_as_run": 15,
-  "score_as_run": 55
+  ]
  },
  {
   "split": "test",
@@ -2029,18 +1913,18 @@
   "address": "0x9470ef4e54520f0369ac850e239205bacf27008a",
   "detail": "SN120",
   "source": "CoinGecko market-cap rank 568",
-  "score": 40,
+  "score": 75,
   "completeness": "partial",
-  "contract_only": 30,
+  "contract_only": 65,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
-   "mint authority NOT renounced (+30)"
-  ],
-  "contract_only_as_run": 60,
-  "score_as_run": 40
+   "mint authority NOT renounced (+30)",
+   "top wallets hold 62% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 61% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -2049,21 +1933,19 @@
   "address": "0x1f573d6fb3f13d689ff844b4ce37794d79a7ff1c",
   "detail": "BNT",
   "source": "CoinGecko market-cap rank 740",
-  "score": 55,
+  "score": 57,
   "completeness": "complete",
-  "contract_only": 17,
+  "contract_only": 40,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "low liquidity ($1,320) (+25)",
-   "1/3 pairs look dead/abandoned (near-zero liquidity) (+8)",
+   "low liquidity ($1,370) (+25)",
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
+   "almost nobody trades it: $18 of trading in 24 hours (+10)",
    "owner powers: transfers can be paused; counted at a third because this token has a long history and many holders (+2)",
    "one wallet can withdraw 41% of the pool's liquidity (not locked or burned) (+5)"
-  ],
-  "contract_only_as_run": 40,
-  "score_as_run": 55
+  ]
  },
  {
   "split": "test",
@@ -2072,19 +1954,19 @@
   "address": "0xa27ec0006e59f245217ff08cd52a7e8b169e62d2",
   "detail": "AZTEC",
   "source": "CoinGecko market-cap rank 473",
-  "score": 75,
+  "score": 100,
   "completeness": "complete",
-  "contract_only": 45,
+  "contract_only": 65,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
+   "sell pressure: 19/27 sells in 1h (70%) (+15)",
    "mint authority NOT renounced (+30)",
-   "the reported liquidity ($7,624,128) looks staged: only 2 wallets hold the token (+30)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 75,
-  "score_as_run": 75
+   "the reported liquidity ($7,528,350) looks staged: only 2 wallets hold the token (+30)",
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 50% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -2093,17 +1975,15 @@
   "address": "0xc011a73ee8576fb46f5e1c5751ca3b9fe0af2a6f",
   "detail": "SNX",
   "source": "CoinGecko market-cap rank 297",
-  "score": 4,
+  "score": 8,
   "completeness": "partial",
   "contract_only": 0,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "2/10 pairs look dead/abandoned (near-zero liquidity) (+4)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 4
+   "5/14 pairs look dead/abandoned (near-zero liquidity) (+8)"
+  ]
  },
  {
   "split": "test",
@@ -2114,16 +1994,14 @@
   "source": "CoinGecko market-cap rank 307",
   "score": null,
   "completeness": "partial",
-  "contract_only": 8,
+  "contract_only": 10,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
-   "top wallets hold 43% of supply (burned, locked, pool and contract balances excluded) (+8)"
-  ],
-  "contract_only_as_run": 8,
-  "score_as_run": 18
+   "top wallets hold 43% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+10)"
+  ]
  },
  {
   "split": "test",
@@ -2132,17 +2010,16 @@
   "address": "0xe6a537a407488807f0bbeb0038b79004f19dddfb",
   "detail": "BRLA",
   "source": "CoinGecko market-cap rank 315",
-  "score": 10,
+  "score": 12,
   "completeness": "partial",
-  "contract_only": 0,
+  "contract_only": 5,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "3/9 pairs look dead/abandoned (near-zero liquidity) (+5)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+   "3/7 pairs look dead/abandoned (near-zero liquidity) (+5)",
+   "owner powers: the contract's code can be replaced; counted at a third because this token has a long history and many holders (+2)"
+  ]
  },
  {
   "split": "test",
@@ -2151,17 +2028,16 @@
   "address": "0x050362ab1072cb2ce74d74770e22a3203ad04ee5",
   "detail": "MUON",
   "source": "CoinGecko market-cap rank 597",
-  "score": 10,
+  "score": 15,
   "completeness": "partial",
-  "contract_only": 5,
+  "contract_only": 10,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)"
-  ],
-  "contract_only_as_run": 5,
-  "score_as_run": 10
+   "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
+   "owner powers: the contract's code can be replaced (+5)"
+  ]
  },
  {
   "split": "test",
@@ -2172,16 +2048,14 @@
   "source": "CoinGecko market-cap rank 535",
   "score": 30,
   "completeness": "complete",
-  "contract_only": 25,
+  "contract_only": 45,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
    "one wallet can withdraw 100% of the pool's liquidity (not locked or burned) (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 30
+  ]
  },
  {
   "split": "test",
@@ -2190,17 +2064,15 @@
   "address": "0x8b9ee39195ea99d6ddd68030f44131116bc218f6",
   "detail": "PEAQ",
   "source": "CoinGecko market-cap rank 368",
-  "score": null,
+  "score": 10,
   "completeness": "partial",
   "contract_only": 0,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 10
+   "1/2 pairs look dead/abandoned (near-zero liquidity) (+10)"
+  ]
  },
  {
   "split": "test",
@@ -2215,9 +2087,7 @@
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 0,
-  "score_as_run": 0
+  "reasons": []
  },
  {
   "split": "test",
@@ -2226,19 +2096,19 @@
   "address": "0x79270684b422f44af5f82c52eac7078eaca5f30f",
   "detail": "JETT",
   "source": "CoinGecko market-cap rank 539",
-  "score": null,
-  "completeness": "partial",
-  "contract_only": 20,
+  "score": 80,
+  "completeness": "complete",
+  "contract_only": 40,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
-   "not found on DexScreener (+10)",
+   "low liquidity ($247) (+25)",
+   "almost nobody trades it: $104 of trading in 24 hours (+10)",
    "owner powers: transfers can be paused (+5)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 50,
-  "score_as_run": 30
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -2249,19 +2119,18 @@
   "source": "CoinGecko market-cap rank 396",
   "score": 100,
   "completeness": "complete",
-  "contract_only": 80,
+  "contract_only": 100,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
-   "low liquidity ($13,340) (+20)",
+   "low liquidity ($22,560) (+15)",
    "mint authority NOT renounced (+30)",
    "freeze authority NOT renounced (+15)",
    "owner powers: the owner can change balances (+20)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 100,
-  "score_as_run": 100
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 92% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -2270,19 +2139,17 @@
   "address": "0x7a58c0be72be218b41c608b7fe7c5bb630736c71",
   "detail": "PEOPLE",
   "source": "CoinGecko market-cap rank 679",
-  "score": 70,
+  "score": 61,
   "completeness": "complete",
-  "contract_only": 65,
+  "contract_only": 50,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced (+30)",
-   "owner powers: the owner can change balances (+20)",
-   "top wallets hold 82% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 65,
-  "score_as_run": 70
+   "almost nobody trades it: $491 of trading in 24 hours (+6)",
+   "owner powers: the owner can change balances (+20)"
+  ]
  },
  {
   "split": "test",
@@ -2291,17 +2158,18 @@
   "address": "0x2103e845c5e135493bb6c2a4f0b8651956ea8682",
   "detail": "XAUM",
   "source": "CoinGecko market-cap rank 308",
-  "score": 20,
+  "score": 40,
   "completeness": "partial",
-  "contract_only": 15,
+  "contract_only": 26,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "top wallets hold 97% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 15,
-  "score_as_run": 20
+   "almost nobody trades it: $225 of trading in 24 hours (+9)",
+   "owner powers: the contract's code can be replaced (+5)",
+   "top wallets hold 98% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 22% of supply, and nobody has published whose it is (+1)"
+  ]
  },
  {
   "split": "test",
@@ -2310,18 +2178,18 @@
   "address": "0x238a700ed6165261cf8b2e544ba797bc11e466ba",
   "detail": "MF-ONE",
   "source": "CoinGecko market-cap rank 300",
-  "score": 19,
-  "completeness": "none",
-  "contract_only": 9,
+  "score": 40,
+  "completeness": "partial",
+  "contract_only": 30,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
-   "top wallets hold 46% of supply (burned, locked, pool and contract balances excluded) (+9)"
-  ],
-  "contract_only_as_run": 39,
-  "score_as_run": 19
+   "owner powers: the contract's code can be replaced (+5)",
+   "top wallets hold 46% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+12)",
+   "one wallet holds 46% of supply, and nobody has published whose it is (+13)"
+  ]
  },
  {
   "split": "test",
@@ -2330,19 +2198,18 @@
   "address": "0xd3ea09206d4a76361e369e16b4ff37a89838623d",
   "detail": "FXNW",
   "source": "CoinGecko market-cap rank 430",
-  "score": 40,
-  "completeness": "none",
-  "contract_only": 30,
+  "score": 60,
+  "completeness": "partial",
+  "contract_only": 50,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
    "contract source code is not published, so hidden behaviour cannot be ruled out (+15)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 40
+   "top wallets hold 96% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 70% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -2360,9 +2227,7 @@
   "reasons": [
    "mint authority NOT renounced (+30)",
    "one wallet can withdraw 43% of the pool's liquidity (not locked or burned) (+6)"
-  ],
-  "contract_only_as_run": 36,
-  "score_as_run": 36
+  ]
  },
  {
   "split": "test",
@@ -2371,18 +2236,18 @@
   "address": "0x7c135549504245b5eae64fc0e99fa5ebabb8e35d",
   "detail": "FIDD",
   "source": "CoinGecko market-cap rank 369",
-  "score": 50,
+  "score": 75,
   "completeness": "partial",
-  "contract_only": 15,
+  "contract_only": 40,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
-   "the reported liquidity ($10,451,159) looks staged: only 1 wallets hold the token (+30)",
-   "top wallets hold 100% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 50
+   "the reported liquidity ($8,698,560) looks staged: only 1 wallets hold the token (+30)",
+   "owner powers: the contract's code can be replaced (+5)",
+   "top wallets hold 100% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "one wallet holds 100% of supply, and nobody has published whose it is (+15)"
+  ]
  },
  {
   "split": "test",
@@ -2391,18 +2256,18 @@
   "address": "0xdd629e5241cbc5919847783e6c96b2de4754e438",
   "detail": "MTBILL",
   "source": "CoinGecko market-cap rank 374",
-  "score": 24,
-  "completeness": "none",
-  "contract_only": 14,
+  "score": 42,
+  "completeness": "partial",
+  "contract_only": 32,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
    "not found on DexScreener (+10)",
-   "top wallets hold 57% of supply (burned, locked, pool and contract balances excluded) (+14)"
-  ],
-  "contract_only_as_run": 14,
-  "score_as_run": 24
+   "owner powers: the contract's code can be replaced (+5)",
+   "top wallets hold 58% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+19)",
+   "one wallet holds 36% of supply, and nobody has published whose it is (+8)"
+  ]
  },
  {
   "split": "test",
@@ -2411,17 +2276,16 @@
   "address": "0xa0c56a8c0692bd10b3fa8f8ba79cf5332b7107f9",
   "detail": "MERL",
   "source": "CoinGecko market-cap rank 459",
-  "score": 10,
-  "completeness": "none",
-  "contract_only": 0,
+  "score": null,
+  "completeness": "partial",
+  "contract_only": 5,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
-   "not found on DexScreener (+10)"
-  ],
-  "contract_only_as_run": 30,
-  "score_as_run": 10
+   "not found on DexScreener (+10)",
+   "owner powers: the contract's code can be replaced (+5)"
+  ]
  },
  {
   "split": "test",
@@ -2430,18 +2294,18 @@
   "address": "0xe5e0b73380181273abcfd88695f52c4d0c825661",
   "detail": "ICNT",
   "source": "CoinGecko market-cap rank 312",
-  "score": 40,
-  "completeness": "partial",
+  "score": 78,
+  "completeness": "complete",
   "contract_only": 30,
   "unavailable": [],
   "sell_test": null,
   "contract_data": true,
   "reasons": [
-   "not found on DexScreener (+10)",
-   "mint authority NOT renounced (+30)"
-  ],
-  "contract_only_as_run": 60,
-  "score_as_run": 40
+   "low liquidity ($401) (+25)",
+   "2/4 pairs look dead/abandoned (near-zero liquidity) (+10)",
+   "mint authority NOT renounced (+30)",
+   "almost nobody trades it: $264 of trading in 24 hours (+8)"
+  ]
  },
  {
   "split": "test",
@@ -2450,19 +2314,17 @@
   "address": "0xe87afb3076aeb0f9b14e368de8145ae6a2826a14",
   "detail": "MSTRB",
   "source": "CoinGecko market-cap rank 642",
-  "score": 29,
+  "score": 21,
   "completeness": "partial",
-  "contract_only": 20,
+  "contract_only": 10,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "11/22 pairs look dead/abandoned (near-zero liquidity) (+4)",
+   "5/14 pairs look dead/abandoned (near-zero liquidity) (+6)",
    "the deploying address has also deployed honeypot tokens; it may be a shared factory or bridge (+5)",
-   "top wallets hold 94% of supply (burned, locked, pool and contract balances excluded) (+15)"
-  ],
-  "contract_only_as_run": 20,
-  "score_as_run": 29
+   "owner powers: the contract's code can be replaced (+5)"
+  ]
  },
  {
   "split": "test",
@@ -2471,17 +2333,17 @@
   "address": "METAewgxyPbgwsseH8T16a39CQ5VyVxZi9zXiDPY18m",
   "detail": "MPLX",
   "source": "CoinGecko market-cap rank 699",
-  "score": 15,
+  "score": 40,
   "completeness": "complete",
-  "contract_only": 10,
+  "contract_only": 65,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 15
+   "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
+   "top wallets hold 68% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+20)",
+   "none of the pool's liquidity is locked or burned, so it can be withdrawn; counted at a third because this token has a long history and many holders (+5)"
+  ]
  },
  {
   "split": "test",
@@ -2492,16 +2354,14 @@
   "source": "CoinGecko market-cap rank 295",
   "score": 17,
   "completeness": "complete",
-  "contract_only": 17,
+  "contract_only": 50,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
    "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
    "owner powers: the owner can change balances; counted at a third because this token has a long history and many holders (+7)"
-  ],
-  "contract_only_as_run": 50,
-  "score_as_run": 17
+  ]
  },
  {
   "split": "test",
@@ -2510,15 +2370,17 @@
   "address": "0x7743e50f534a7f9f1791dde7dcd89f7783eefc39",
   "detail": "FXSAVE",
   "source": "CoinGecko market-cap rank 655",
-  "score": 5,
+  "score": 18,
   "completeness": "partial",
-  "contract_only": 0,
+  "contract_only": 5,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
-  "reasons": [],
-  "contract_only_as_run": 0,
-  "score_as_run": 5
+  "reasons": [
+   "2/4 pairs look dead/abandoned (near-zero liquidity) (+1)",
+   "almost nobody trades it: $323 of trading in 24 hours (+8)",
+   "owner powers: the contract's code can be replaced (+5)"
+  ]
  },
  {
   "split": "test",
@@ -2527,17 +2389,15 @@
   "address": "0xc4441c2be5d8fa8126822b9929ca0b81ea0de38e",
   "detail": "USUAL",
   "source": "CoinGecko market-cap rank 700",
-  "score": 2,
+  "score": 5,
   "completeness": "partial",
-  "contract_only": 2,
+  "contract_only": 5,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "top wallets hold 30% of supply (burned, locked, pool and contract balances excluded) (+2)"
-  ],
-  "contract_only_as_run": 2,
-  "score_as_run": 2
+   "owner powers: the contract's code can be replaced (+5)"
+  ]
  },
  {
   "split": "test",
@@ -2546,17 +2406,16 @@
   "address": "orcaEKTdK7LKz57vaAYr9QeNsVEPfiu6QeMU1kektZE",
   "detail": "ORCA",
   "source": "CoinGecko market-cap rank 314",
-  "score": 10,
+  "score": 29,
   "completeness": "complete",
-  "contract_only": 10,
+  "contract_only": 49,
   "unavailable": [],
-  "sell_test": null,
+  "sell_test": "sellable",
   "contract_data": true,
   "reasons": [
-   "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)"
-  ],
-  "contract_only_as_run": 45,
-  "score_as_run": 10
+   "mint authority NOT renounced; counted at a third because this token has a long history and many holders (+10)",
+   "top wallets hold 58% of supply (burned, locked, pool, contract and labelled exchange balances excluded) (+19)"
+  ]
  },
  {
   "split": "test",
@@ -2565,16 +2424,12 @@
   "address": "0x01791f726b4103694969820be083196cc7c045ff",
   "detail": "YB",
   "source": "CoinGecko market-cap rank 695",
-  "score": 6,
+  "score": 5,
   "completeness": "complete",
   "contract_only": 0,
   "unavailable": [],
   "sell_test": "sellable",
   "contract_data": true,
-  "reasons": [
-   "1/3 pairs look dead/abandoned (near-zero liquidity) (+1)"
-  ],
-  "contract_only_as_run": 0,
-  "score_as_run": 6
+  "reasons": []
  }
 ]

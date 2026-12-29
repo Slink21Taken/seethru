@@ -9,6 +9,8 @@ import { splitEvidenceCites } from './agentModel'
 import { safeHttpUrl, textDir } from '../components/format'
 import '../components/prose.css'
 
+const GFM = [[remarkGfm, { singleTilde: false }]] // as in Prose.jsx: one tilde means "about"
+
 function withCites(children, known, onEvidence) {
   return Children.map(children, (child) => {
     if (typeof child !== 'string') return child
@@ -74,7 +76,7 @@ export default function AgentMarkdown({ markdown, known, onEvidence }) {
 
   return (
     <div className="prose ag-prose" dir={textDir(markdown)}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={components}>
+      <ReactMarkdown remarkPlugins={GFM} components={components}>
         {String(markdown ?? '')}
       </ReactMarkdown>
     </div>

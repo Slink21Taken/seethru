@@ -35,8 +35,8 @@ export function displayName(candidate, dex) {
 
 const CHAIN_NAMES = { eth: 'Ethereum', bsc: 'BNB Chain' }
 
-export function chainLabel(chain) {
-  if (!chain) return 'Solana'
+export function chainLabel(chain, address) {
+  if (!chain) return String(address ?? '').startsWith('0x') ? 'Chain unknown' : 'Solana'
   const c = String(chain).toLowerCase()
   return CHAIN_NAMES[c] ?? c.charAt(0).toUpperCase() + c.slice(1)
 }

@@ -463,10 +463,10 @@ def extractive_briefing(payload: dict, stories: list[dict] | None = None, *,
              f"Most common tone across them: {tone}.")
     failed = stats.get("sources_failed") or []
     if failed:
-        intro += f" {len(failed)} source(s) did not respond, so coverage may be incomplete."
+        intro += f" {len(failed)} {'source' if len(failed) == 1 else 'sources'} did not answer, so stories may be missing."
     pending = stats.get("sources_pending") or []
     if pending:
-        intro += f" {len(pending)} source(s) were still loading."
+        intro += f" {len(pending)} {'source was' if len(pending) == 1 else 'sources were'} still loading."
     return {
         "headline": headline,
         "summary_md": intro + "\n\n" + "\n".join(bullets),

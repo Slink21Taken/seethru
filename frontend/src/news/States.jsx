@@ -25,10 +25,12 @@ export function FeedSkeleton({ count = 5 }) {
 }
 
 /** Nothing came back. Suggest ways to widen the search rather than just saying "no results". */
-export function EmptyState({ query, hours, category, region, ticker, hasStories, topics, onChange, onClearAll }) {
+export function EmptyState({ query, hours, category, region, ticker, hasStories, topics, coverage, onChange, onClearAll }) {
   const nextWindow = HOURS_OPTIONS.find((o) => o.value > hours)
   const filteredOut = hasStories // stories exist but client-side filters hid them
   const hoursLabel = HOURS_OPTIONS.find((o) => o.value === hours)?.label || `${hours}h`
+  const { ok, checked } = coverage ?? {}
+  const asked = ok != null && checked != null && ok < checked ? `${ok} of ${checked} sources` : checked != null ? `${checked} sources` : 'our sources'
   return (
     <div className="nv-empty" role="status">
       <InboxIcon width={28} height={28} className="nv-empty-icon" />
@@ -38,7 +40,7 @@ export function EmptyState({ query, hours, category, region, ticker, hasStories,
       <p className="nv-empty-text">
         {filteredOut
           ? 'The current result set has stories, but none for the region or ticker you picked.'
-          : `We checked every source for the last ${hoursLabel}${category ? ` in ${category}` : ''} and found nothing. Try broader terms, a longer window, or fewer filters.`}
+          : `We checked ${asked} for the last ${hoursLabel}${category ? ` in ${category}` : ''} and found nothing. Try broader terms, a longer window, or fewer filters.`}
       </p>
       <div className="nv-empty-actions">
         {filteredOut && (region !== 'all' || ticker) && (
@@ -87,10 +89,9 @@ export function ErrorPanel({ error, onRetry }) {
   return (
     <div className="nv-error" role="alert">
       {offline ? <WifiOffIcon width={28} height={28} className="nv-error-icon" /> : <AlertIcon width={28} height={28} className="nv-error-icon" />}
-      <h3 className="nv-empty-title">{offline ? 'Couldn’t reach the Seethru backend' : 'The news service had a problem'}</h3>
+      <h3 className="nv-empty-title">{offline ? 'Couldn’t reach Seethru' : 'The news did not load'}</h3>
       <p className="nv-empty-text">
-        {error?.message || 'Something went wrong while loading the briefing.'} Nothing here has been made up to fill the gap. Check that the
-        backend is running, then try again.
+        {error?.message || 'Something went wrong while loading the briefing.'} Try again in a moment.
       </p>
       <div className="nv-empty-actions">
         <button type="button" className="nv-btn nv-btn--primary nv-btn--sm" onClick={onRetry}>

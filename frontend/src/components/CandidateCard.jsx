@@ -9,23 +9,27 @@
 //  - every read is defensive: a missing field degrades to an honest "not
 //    known" state, never a crash.
 
-import { Fragment, useId, useMemo, useState } from 'react'
+import { Fragment, useEffect, useId, useMemo, useState } from 'react'
 import StatusChip from './StatusChip'
 import DataCompletenessIndicator from './DataCompletenessIndicator'
 import Develop from './Develop'
 import Findings from './Findings'
 import Icon from './Icon'
 import ReportSheet from './ReportSheet'
+import Rosette from './Rosette'
 import WatchButton from '../watch/WatchButton'
 import { buildReport, okData, securityOf } from './findings'
-import { riskBand, RISK_LABELS } from './riskBand'
+import { bandOf, RISK_LABELS } from './riskBand'
 import { useLateNews } from './useLateNews'
+import { useNow } from '../news/useNow'
+import { reportHref, reportUrl } from '../shell/routes'
 import {
   fmtAge,
   fmtInt,
   fmtPct,
   fmtPrice,
   fmtRelative,
+  fmtSpan,
   fmtUsdCompact,
   hostOf,
   parseReason,
@@ -65,7 +69,11 @@ function marketSource(dex) {
     .join(' and ')
 }
 
-export default function CandidateCard({ candidate, settled = true }) {
+/**
+ * `onRecheck`: asks the sources again (Token check). Without it the card links to the token's own report instead.
+ * `beside`: addresses already on the page next to this one, so the list of namesakes does not repeat them.
+ */
+export default function CandidateCard({ candidate, settled = true, onRecheck, beside }) {
   const titleId = useId()
   const [active, setActive] = useState(null) // the finding under the pointer, highlighted on the ruler (and back)
   const news = useLateNews(candidate, settled)
@@ -73,7 +81,7 @@ export default function CandidateCard({ candidate, settled = true }) {
   const isToken = isTokenCandidate(candidate)
   const dex = marketOf(candidate)
   const report = useMemo(() => (isToken ? buildReport(candidate, dex) : null), [candidate, dex, isToken])
-  const verdict = verdictFor(score)
+  const verdict = verdictFor(score, report)
   const shown = candidateScore(candidate)
   const address = candidate?.contract_address
   const pairUrl = safeHttpUrl(dex?.pair_url)
@@ -86,9 +94,10 @@ export default function CandidateCard({ candidate, settled = true }) {
         titleId={titleId}
         name={name}
         symbol={isToken && symbol !== name ? symbol : null}
-        chain={isToken ? chainLabel(candidate?.chain) : 'News claim'}
+        chain={isToken ? chainLabel(candidate?.chain, address) : 'News claim'}
         address={isToken ? address : null}
         link={pairUrl ? { href: pairUrl, label: marketSource(dex).split(' and ')[0] } : null}
+        share={isToken && address ? reportUrl(candidate?.chain, address) : null}
         tools={isToken ? <WatchButton chain={candidate?.chain} address={address} /> : null}
         verdict={verdict}
         score={shown}
@@ -96,7 +105,8 @@ export default function CandidateCard({ candidate, settled = true }) {
         active={active}
         onActive={setActive}
       >
-        <SourcesLine candidate={candidate} completeness={score.data_completeness} />
+        <SourcesLine candidate={candidate} score={score} />
+        {isToken && address && <CheckedAt candidate={candidate} onRecheck={onRecheck} settled={settled} />}
       </ReportSheet>
 
       {isToken ? (
@@ -107,6 +117,7 @@ export default function CandidateCard({ candidate, settled = true }) {
           <div className="rep-side">
             <Market dex={dex} />
             <Holders candidate={candidate} />
+            <Namesakes candidate={candidate} symbol={symbol} beside={beside} />
             {news && <NewsContext news={news} late={Boolean(candidate?.news_pending)} />}
           </div>
         </div>
@@ -124,16 +135,23 @@ export default function CandidateCard({ candidate, settled = true }) {
 
 /* ----------------------------------------------------------------- verdict */
 
-function verdictFor(score) {
+const OPEN = { sell: 'holders can sell it', mint: 'more can be minted', freeze: 'wallets can be frozen', owner: 'the owner has other powers', holders: 'a few holders control the supply' }
+
+const listed = (items, word = 'or') => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ${word} ${items.at(-1)}`)
+
+function verdictFor(score, report) {
   const bucket = score.bucket
   const completeness = score.data_completeness
   const value = score.risk_score
   const reasons = Array.isArray(score.reasons) ? score.reasons.map(parseReason) : []
-  const signals = reasons.filter((r) => r.kind === 'signal').length
+  // On a token report: the warning icons a reader can count. News claims have no rows, so there it is the reasons.
+  const signals = report ? report.warnings : reasons.filter((r) => r.kind === 'signal').length
+  const incident = score.incident ?? null
 
   if (score.no_market) {
     return {
       band: 'unscored',
+      incident,
       title: 'No live market found',
       sub: 'This token is not trading on any exchange Seethru tracks, so there may be nowhere to sell it. There is no score, and “no score” is not “no risk”.',
     }
@@ -141,6 +159,7 @@ function verdictFor(score) {
   if (value == null || bucket === 'unscored' || bucket === 'informational') {
     return {
       band: 'unscored',
+      incident,
       title: bucket === 'informational' ? 'News item, not a token risk assessment' : 'Not scored',
       sub: 'Seethru only scores claims it can verify against data.',
     }
@@ -148,28 +167,85 @@ function verdictFor(score) {
   if (completeness === 'none') {
     return {
       band: 'unscored',
-      title: 'Unverified',
-      sub: 'No source returned data about this token (no DEX listing found). It may not exist, may not trade yet, or may be on a chain Seethru cannot check. There is no score, and “no data” is not “no risk”.',
+      incident,
+      title: 'Nothing found',
+      sub: 'No source knows this address. It may not be a token, may not trade yet, or may be on a chain Seethru cannot check. There is no score, and “no data” is not “no risk”.',
     }
   }
-  const band = riskBand(value)
-  const scope = completeness === 'partial' ? ' in the partial data we could check' : ' in the data we could check'
+  const band = bandOf(score, value)
+  if (band === 'incomplete') {
+    const open = (score.verdict?.open ?? []).map((q) => OPEN[q]).filter(Boolean)
+    return {
+      band,
+      incident,
+      title: RISK_LABELS[band],
+      sub: `No source could say whether ${listed(open)}. The answers could add points, so ${value} is the least this token would score.`,
+    }
+  }
   const sub =
     signals > 0
-      ? `${pluralize(signals, 'risk signal')} found${scope}.`
-      : `No risk signals found${scope}. This is a snapshot, not a guarantee.`
-  return { band, title: RISK_LABELS[band], sub }
+      ? `${pluralize(signals, 'warning sign')} below, each with its reason.`
+      : 'No warning signs in what could be checked. This is a snapshot, not a guarantee.'
+  return { band, incident, title: RISK_LABELS[band], sub }
 }
 
-/** "Data verified. 3 of 3 sources answered: DexScreener, Helius, GoPlus", with the silent ones marked as such. */
-function SourcesLine({ candidate, completeness }) {
+const RECHECK_AFTER_S = 20 // as in orchestrate.py: younger answers are not asked for again
+
+/** False while a re-check would only bring back the same answers. A source that failed can be asked again at once. */
+function useCanRecheck(candidate) {
+  const from = candidate?.data_from ?? 0
+  const failed = Object.values(candidate?.tool_results ?? {}).some((r) => r?.status !== 'ok')
+  const [freshFrom, setFreshFrom] = useState(null)
+  useEffect(() => {
+    const left = (from + RECHECK_AFTER_S) * 1000 - Date.now()
+    if (left <= 0) return undefined
+    const start = setTimeout(() => setFreshFrom(from), 0)
+    const end = setTimeout(() => setFreshFrom(null), left)
+    return () => {
+      clearTimeout(start)
+      clearTimeout(end)
+    }
+  }, [from])
+  return failed || freshFrom !== from
+}
+
+/** "Checked 20:34, data 40 s old" and a way to ask the sources again. */
+function CheckedAt({ candidate, onRecheck, settled }) {
+  const now = useNow() / 1000
+  const ready = useCanRecheck(candidate)
+  const at = candidate?.checked_at
+  if (!at) return null
+  const age = Math.max(now, at) - (candidate.data_from ?? at)
+  const time = new Date(at * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return (
+    <p className="sheet-checked">
+      <span>
+        Checked {time}, data {age < 5 ? 'just fetched' : `${fmtSpan(age)} old`}
+      </span>
+      {onRecheck ? (
+        <button type="button" className="sheet-tool" onClick={onRecheck} disabled={!settled || !ready} title={ready ? undefined : 'The data was fetched a moment ago'}>
+          <Icon name="refresh" size={15} />
+          Re-check
+        </button>
+      ) : (
+        <a className="sheet-tool" href={reportHref(candidate.chain, candidate.contract_address)}>
+          Open in Token check
+        </a>
+      )}
+    </p>
+  )
+}
+
+/** "8 of 9 questions answered", then who was asked, with the silent ones marked as such. */
+function SourcesLine({ candidate, score }) {
+  const completeness = score.data_completeness
   const tools = Object.entries(candidate?.tool_results ?? {}).filter(([name]) => name !== 'market')
   if (!completeness && tools.length === 0) return null
   const okCount = tools.filter(([, r]) => r?.status === 'ok').length
   const detail = `${okCount} of ${pluralize(tools.length, 'source')} answered`
   return (
     <div className="sheet-sources">
-      {completeness && <DataCompletenessIndicator completeness={completeness} detail={detail} />}
+      <DataCompletenessIndicator completeness={completeness} questions={score.questions} />
       {tools.length > 0 && (
         <>
           <span>{detail}</span>
@@ -205,7 +281,8 @@ function Market({ dex }) {
       k: 'Buys and sells, last hour',
       v: dex.buys_h1 != null && dex.sells_h1 != null ? `${fmtInt(dex.buys_h1)} / ${fmtInt(dex.sells_h1)}` : '—',
     },
-    { k: 'Oldest pair', v: fmtAge(dex.pair_created_at) },
+    // Providers list 30 pairs at most, so for a big token the real first pair is probably not among them.
+    { k: dex.pairs_truncated ? 'Oldest pair in this list' : 'Oldest pair', v: fmtAge(dex.oldest_pair_created_at ?? dex.pair_created_at) },
     {
       k: 'Pairs',
       v: dex.pair_count != null ? `${fmtInt(dex.pair_count)}${dex.pairs_truncated ? '+' : ''}` : '—',
@@ -261,7 +338,13 @@ function Holders({ candidate }) {
       <ul className="wallets">
         {top.map((h) => (
           <li key={h.address}>
-            <code title={h.address}>{truncateMiddle(h.address, 5, 4)}</code>
+            {h.label ? (
+              <span className="wallets-label" title={h.address}>
+                {h.label}
+              </span>
+            ) : (
+              <code title={h.address}>{truncateMiddle(h.address, 5, 4)}</code>
+            )}
             <span className="wallets-bar" aria-hidden="true">
               <span style={{ width: `${(h.percent / max) * 100}%` }} />
             </span>
@@ -270,7 +353,48 @@ function Holders({ candidate }) {
         ))}
       </ul>
       <p className="rep-foot">
-        Pools, locked balances and burn addresses are left out. Large wallets are often exchanges holding tokens for many users.
+        Pools, locked balances and burn addresses are left out. A name means the exchange published the wallet itself. Nobody has
+        published who owns the others.
+      </p>
+    </section>
+  )
+}
+
+const NAMESAKES_SHOWN = 4
+
+/** The other tokens with this ticker, one tap from their own report. Named, not checked. */
+function Namesakes({ candidate, symbol, beside }) {
+  const [all, setAll] = useState(false)
+  const others = (Array.isArray(candidate?.other_matches) ? candidate.other_matches : []).filter(
+    (m) => m?.contract_address && !beside?.has(m.contract_address),
+  )
+  if (others.length === 0) return null
+  const shown = all ? others : others.slice(0, NAMESAKES_SHOWN)
+  return (
+    <section aria-label={`Other tokens called ${symbol}`}>
+      <h4 className="rep-h">
+        {pluralize(others.length, 'other token')} called {symbol}
+      </h4>
+      <ul className="namesakes">
+        {shown.map((m) => (
+          <li key={`${m.chain}-${m.contract_address}`}>
+            <a href={reportHref(m.chain, m.contract_address)}>
+              <Rosette seed={m.contract_address} size={30} />
+              <span>
+                {chainLabel(m.chain, m.contract_address)} <code>{truncateMiddle(m.contract_address, 6, 4)}</code>
+              </span>
+              <span className="namesakes-n">{fmtUsdCompact(m.volume_h24)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="rep-foot">
+        Amounts are 24 hour trading.{' '}
+        {others.length > shown.length && (
+          <button type="button" className="sheet-tool" onClick={() => setAll(true)}>
+            Show all {others.length}
+          </button>
+        )}
       </p>
     </section>
   )
@@ -353,7 +477,16 @@ function Reasons({ reasons }) {
   )
 }
 
+/** "Decrypt, The Block and 2 more": the outlets themselves, since the link may go through Google News. */
+function outletsOf(s) {
+  const names = Array.isArray(s.outlets) ? s.outlets.filter(Boolean).slice(0, 2) : []
+  if (names.length === 0) return s.source_count != null ? pluralize(s.source_count, 'outlet') : null
+  const more = (s.source_count ?? names.length) - names.length
+  return names.join(', ') + (more > 0 ? ` and ${more} more` : '') + (s.via_google ? ' (link opens through Google News)' : '')
+}
+
 function sentimentOf(s) {
+  if (s?.confident === false) return null
   const label = typeof s === 'string' ? s : s?.label
   return ['bullish', 'bearish', 'neutral'].includes(label) ? label : null
 }
@@ -402,7 +535,7 @@ function Headlines({ context, titled }) {
               key={s.id ?? i}
               href={s.url}
               title={s.headline}
-              meta={[s.source_count != null ? pluralize(s.source_count, 'outlet') : null, fmtRelative(s.published_at), sentimentOf(s.sentiment)]}
+              meta={[outletsOf(s), fmtRelative(s.published_at), sentimentOf(s.sentiment)]}
             />
           ))}
         </ul>
@@ -457,11 +590,11 @@ function summarizeTool(name, result) {
     return `Liquidity ${fmtUsdCompact(d.liquidity_usd)}${pairs}`
   }
   if (name === 'helius' || name === 'goplus') {
-    const mint = d.mint_authority_renounced ? 'mint renounced' : 'mint held'
-    const freeze = d.freeze_authority_renounced ? 'freeze renounced' : 'freeze held'
-    return `${mint}, ${freeze}`
+    const state = (v) => (v === true ? 'renounced' : v === false ? 'held' : 'unknown')
+    return `mint ${state(d.mint_authority_renounced)}, freeze ${state(d.freeze_authority_renounced)}`
   }
   if (name === 'sell_test') {
+    if (d.verdict === 'no_route') return 'No route to sell it'
     return d.found ? `${d.tested - d.rejected} of ${d.tested} holders can sell` : 'Not enough data'
   }
   if (name === 'goplus_solana') {

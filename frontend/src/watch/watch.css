@@ -29,6 +29,12 @@
 .wt-item-fact { display: flex; gap: 8px; }
 .wt-item-actions { display: flex; align-items: center; gap: 6px; grid-column: 3; grid-row: 1; }
 
+/* The row a token leaves behind for a few seconds, and the row shown before the list has arrived. */
+.wt-item.wt-item--removed { display: flex; justify-content: space-between; min-height: 80px; color: var(--text-secondary); }
+.wt-loading { display: flex; align-items: center; gap: 16px; min-height: 80px; }
+.wt-loading-mark { width: 56px; height: 56px; border-radius: 50%; }
+.wt-loading-line { width: min(320px, 60%); height: 16px; }
+
 /* Something got worse: the only thing on this page that is lit. */
 .wt-alert { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 2px 12px; padding: 16px 0; font-size: 16px; line-height: 24px; }
 .wt-alert > svg { margin-top: 3px; color: var(--text-tertiary); }

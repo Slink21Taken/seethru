@@ -56,6 +56,7 @@
 }
 
 .ruler-seg {
+  container: seg / inline-size;
   position: relative;
   box-sizing: border-box;
   min-width: 2px;
@@ -86,6 +87,14 @@
   line-height: 16px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* A label wider than its part of the bar would print over the next one. The points are in the table below. The last part has
+   nothing after it (the needle is the last child). */
+@container seg (max-width: 24px) {
+  .ruler-seg:not(:nth-last-child(2)) > .ruler-seg-n {
+    visibility: hidden;
+  }
 }
 
 .ruler-seg.is-active .ruler-seg-n {
@@ -290,6 +299,11 @@
   font-variant-numeric: lining-nums;
 }
 
+/* A number that rests on too few answers is not printed like a result. */
+.sheet-score--open {
+  color: var(--text-tertiary);
+}
+
 .sheet-of {
   margin-left: 0.2em;
   color: var(--text-secondary);
@@ -316,6 +330,29 @@
   margin-top: var(--space-5);
   font-size: 15px;
   line-height: 1.5;
+}
+
+/* Something that happened to this very contract: said before the number, because no live check can find it. */
+.sheet-incident {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  gap: 0 var(--space-3);
+  margin-top: var(--space-6);
+  padding: var(--space-4) 0;
+  border-block: 1px solid var(--border-default);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.sheet-checked {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-4);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
 
 .sheet-foot > p {
@@ -640,6 +677,13 @@
   font-size: 13px;
 }
 
+.wallets-label {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .wallets-bar {
   height: 10px;
 }
@@ -652,6 +696,41 @@
 
 .wallets-n {
   text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- Other tokens with the same ticker ---------------------------------------- */
+.namesakes {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.namesakes a {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 48px;
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.namesakes a:hover {
+  background: var(--surface-raised);
+}
+
+.namesakes code {
+  margin-left: 6px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.namesakes-n {
+  color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
 
@@ -1025,6 +1104,12 @@ a.link-row:hover .link-row-title {
     justify-content: flex-end;
   }
 
+  /* These two names are wider than their band, so they take the room of the next number. */
+  .ruler-names > .is-here:nth-child(2) + span .ruler-from,
+  .ruler-names > .is-here:nth-child(3) + span .ruler-from {
+    visibility: hidden;
+  }
+
   .tool-summary {
     display: none;
   }
@@ -1039,4 +1124,10 @@ a.link-row:hover .link-row-title {
   display: block;
   height: 16px;
   margin-top: 14px;
+}
+
+.sheet-tool:disabled {
+  color: var(--text-tertiary);
+  cursor: default;
+  text-decoration: none;
 }

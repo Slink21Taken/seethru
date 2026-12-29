@@ -69,6 +69,14 @@ class TTLCache:
         with self._lock:
             self._data.clear()
 
+    def drop(self, wanted: Callable[[Hashable, Any], bool]) -> int:
+        """Forget the entries ``wanted(key, value)`` picks. Returns how many."""
+        with self._lock:
+            keys = [k for k, (_, value) in self._data.items() if wanted(k, value)]
+            for k in keys:
+                self._data.pop(k, None)
+        return len(keys)
+
     def get_or_compute(self, key: Hashable, fn: Callable[[], Any], *, ttl: float | None = None) -> Any:
         """
         Return the cached value, or compute it once even under concurrency

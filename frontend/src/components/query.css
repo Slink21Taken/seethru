@@ -274,7 +274,7 @@
     border: 0;
   }
 
-  .blank-table td:last-child::before {
+  .blank-table:not(.blank-table--two) td:last-child::before {
     content: 'Points: ';
   }
 }

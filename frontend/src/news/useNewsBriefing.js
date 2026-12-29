@@ -96,7 +96,7 @@ function reducer(state, action) {
           phase: 'error',
           streaming: false,
           refreshing: false,
-          error: { message: action.message || 'The backend finished without returning any stories.' },
+          error: { message: action.message || 'No stories came back.' },
           stages: settleStages(state.stages, 'failed'),
           done: { ok: false, durationMs: action.durationMs },
         }
@@ -194,8 +194,8 @@ export function useNewsBriefing() {
         .catch((err) => {
           if (!live() || err?.name === 'AbortError') return
           const message = err?.status
-            ? `The backend answered HTTP ${err.status}.`
-            : streamMessage || 'Could not reach the Seethru backend.'
+            ? 'Seethru had a problem loading the news.'
+            : streamMessage || 'Could not reach Seethru. Check your connection.'
           dispatch({ type: 'fatal', runId, message, status: err?.status })
         })
     }
@@ -213,7 +213,7 @@ export function useNewsBriefing() {
         case 'stories': {
           const p = normalizeNewsPayload(data)
           if (!p) {
-            lastError = { message: 'The backend returned an unreadable stories payload.' }
+            lastError = { message: 'The stories that came back could not be read.' }
             break
           }
           payload = p
@@ -226,7 +226,7 @@ export function useNewsBriefing() {
           break
         }
         case 'error': {
-          const message = cleanText(data?.message, 240) || 'The backend reported an error.'
+          const message = cleanText(data?.message, 240) || 'Something went wrong while loading the news.'
           lastError = { step: cleanText(data?.step, 24), message }
           if (payload) dispatch({ type: 'soft-error', runId, step: lastError.step, message })
           break

@@ -12,51 +12,34 @@ const CHIP = {
   unavailable: 'unavailable',
 }
 
-const TYPE_LABEL = {
-  exchange_listing: 'Exchange listing',
-  liquidity_locked: 'Liquidity lock',
-  ownership_renounced: 'Ownership',
-  sellable: 'Can it be sold',
-  news_event: 'News',
-  uae_licence: 'VARA licence',
-}
-
-function arabicText(text) {
-  const t = String(text ?? '').replace(/https?:\/\/\S+|0x[0-9a-fA-F]+|\$\w+|\b[A-Z][A-Z0-9]{1,11}\b/g, ' ')
-  const ar = (t.match(/[ؠ-يٱ-ۓ]/g) || []).length
-  return ar >= 2 && ar > (t.match(/[A-Za-z]/g) || []).length
-}
-
-export default function ClaimChecks({ checks, known, onEvidence, query }) {
+export default function ClaimChecks({ checks, known, onEvidence, words }) {
   if (!checks?.length) return null
-  const arabic = arabicText(query)
+  const labelOf = (c) => (words.dir === 'rtl' && c.labelAr) || c.label
   const counts = checks.reduce((m, c) => ({ ...m, [c.verdict]: (m[c.verdict] ?? 0) + 1 }), {})
   const tally = ['contradicted', 'supported', 'reported', 'insufficient', 'unavailable']
     .filter((v) => counts[v])
-    .map((v) => `${counts[v]} ${checks.find((c) => c.verdict === v).label.toLowerCase()}`)
-    .join(' · ')
+    .map((v) => `${labelOf(checks.find((c) => c.verdict === v)).toLowerCase()}: ${counts[v]}`)
+    .join(', ')
   return (
-    <section className="ag-checks" aria-label="Claim checks">
+    <section className="ag-checks" aria-label={words.claims}>
       <header className="ag-checks-head">
-        <h3 className="ag-checks-title">{arabic ? 'فحص الادعاءات' : 'Claim check'}</h3>
-        <span className="ag-checks-tally tnum">{tally}</span>
-        <p className="ag-checks-note">
-          Verdicts are set by Seethru’s fixed rules from direct sources, not by the AI. “Reported” means news carries it; it is not proof.
-        </p>
+        <h3 className="ag-checks-title">{words.claims}</h3>
+        {checks.length > 1 && <span className="ag-checks-tally tnum">{tally}</span>}
+        <p className="ag-checks-note">{words.claimsNote}</p>
       </header>
       <ol className="ag-checks-list">
         {checks.map((c) => (
           <li key={c.id} className={`ag-check ag-check--${c.verdict}`}>
             <div className="ag-check-top">
-              <StatusChip status={CHIP[c.verdict]} label={arabic && c.labelAr ? c.labelAr : c.label} />
-              <span className="ag-check-type">{TYPE_LABEL[c.type] ?? 'Claim'}</span>
+              <StatusChip status={CHIP[c.verdict]} label={labelOf(c)} />
+              <span className="ag-check-type">{words.claimTypes[c.type] ?? words.claims}</span>
             </div>
             <p className="ag-check-as" dir="auto">
               {c.checkedAs}
             </p>
             {c.text && c.text.toLowerCase() !== c.checkedAs.toLowerCase() && (
               <p className="ag-check-said" dir="auto">
-                <span className="ag-check-said-label">Claimed:</span> “{c.text}”
+                <span className="ag-check-said-label">{words.claimed}</span> “{c.text}”
               </p>
             )}
             {c.reasons.length > 0 && (

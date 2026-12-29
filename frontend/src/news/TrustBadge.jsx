@@ -7,9 +7,11 @@ import { TRUST_META } from './newsModel'
  * circles, dashed for single source) so it never relies on colour alone.
  * Wording is deliberately about coverage, never about truth.
  */
-export default function TrustBadge({ level, count, note, align = 'end' }) {
-  const meta = TRUST_META[level] || TRUST_META.single_source
-  const countText = `${count} outlet${count === 1 ? '' : 's'}`
+export default function TrustBadge({ level, count, copies = 0, note, align = 'end' }) {
+  const meta = count === 0 ? { label: 'Reposts only', explain: 'Nobody Seethru counts as an outlet reports this.' } : TRUST_META[level] || TRUST_META.single_source
+  const copyText = copies > 0 ? `${copies} ${copies === 1 ? 'copy' : 'copies'}` : ''
+  const outletText = `${count} outlet${count === 1 ? '' : 's'}`
+  const countText = count === 0 ? copyText : outletText + (copyText && ` + ${copyText}`)
   return (
     <Tip
       className={`nv-trust nv-trust--${level}`}
@@ -19,8 +21,8 @@ export default function TrustBadge({ level, count, note, align = 'end' }) {
           <strong className="nv-tip-title">
             {meta.label} · {countText}
           </strong>
-          <span className="nv-tip-body">{meta.explain}</span>
-          {note && <span className="nv-tip-note">Backend note: {note}</span>}
+          {note && <span className="nv-tip-body">{note}</span>}
+          <span className="nv-tip-note">{meta.explain}</span>
         </>
       }
     >

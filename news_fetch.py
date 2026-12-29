@@ -38,7 +38,7 @@ from urllib3.util.ssl_ import create_urllib3_context
 import news_sources as ns
 from news_coins import extract_tickers
 from news_text import (blend_sentiment, canonical_key, classify, clean_title, host_of, normalize_url,
-                       parse_date, passes_gate, sentiment, strip_html, title_tokens, truncate, unwrap_bing, is_reference_page)
+                       parse_date, passes_gate, sentiment, strip_html, title_tokens, truncate, unwrap_bing, is_advert, is_reference_page)
 
 log = logging.getLogger("sentinel.news.fetch")
 
@@ -52,9 +52,30 @@ class FetchError(Exception):
     """``ours=True``: the fetch was cut short by Seethru's own limits (the wave's shared deadline, a connection slot, request
     spacing), not by the outlet. Such a failure never starts or lengthens the outlet's cool-down."""
 
-    def __init__(self, message: str, *, ours: bool = False) -> None:
+    def __init__(self, message: str, *, ours: bool = False, held: bool = False) -> None:
         super().__init__(message)
         self.ours = ours
+        self.held = held        # not sent at all: the host asked us to wait a moment ago
+
+
+_PLAIN_ERRORS = (
+    (re.compile(r"429|503|asked us to wait", re.I), "asked us to slow down"),
+    (re.compile(r"HTTP (?:401|403|405|406)|blocked|refuses", re.I), "refuses automated readers"),
+    (re.compile(r"HTTP (?:404|410)", re.I), "has no feed at this address any more"),
+    (re.compile(r"HTTP 5\d\d", re.I), "had a fault on its side"),
+    (re.compile(r"time ?out|slow response|out of time|ran out", re.I), "did not answer in time"),
+    (re.compile(r"TLS|connection|DNS|reset|refused|redirect", re.I), "could not be reached"),
+    (re.compile(r"stale|frozen|no dates", re.I), "has stopped publishing"),
+    (re.compile(r"excluded by choice", re.I), "left out on purpose: it publishes adverts and price guesses"),
+    (re.compile(r"parse|HTML|JSON|not RSS|feed", re.I), "sent something we could not read"),
+)
+
+
+def plain_error(error: str | None) -> str | None:
+    """What went wrong with a source, in words a reader understands ("HTTP 429" -> "asked us to slow down")."""
+    if not error:
+        return None
+    return next((text for pattern, text in _PLAIN_ERRORS if pattern.search(error)), "did not answer")
 
 
 class NotModified(Exception):
@@ -83,7 +104,7 @@ class Article:
     tokens: frozenset = frozenset()
     key: str = ""
     priority: int = 2
-    kind: str = "outlet"               # outlet | syndicated | community | farm (content farm: shown, never counted)
+    kind: str = "outlet"               # outlet | database | syndicated | community | farm (all but outlet: shown, never counted)
     direct: bool = True                # url is the publisher's own article URL
     via: str = ""                      # registry source id that produced it
     trusted_search: bool = False
@@ -173,7 +194,7 @@ _HOST_LOCK = threading.Lock()
 _HOSTS: dict[str, _Host] = {}
 _BACKOFF: dict[str, float] = {}
 # Google News: a dozen searches within a few seconds earned a 429 that took ten sources out at once (15 Dec 2026).
-_HOST_LIMITS = {"news.google.com": (2, 1.5), "api.gdeltproject.org": (1, 5.0), "www.bing.com": (2, 0.0),
+_HOST_LIMITS = {"news.google.com": (1, 2.0), "api.gdeltproject.org": (1, 5.0), "www.bing.com": (2, 0.0),
                 "api.coingecko.com": (2, 0.0), "www.sec.gov": (2, 0.5)}
 
 
@@ -273,7 +294,7 @@ def http_get(url: str, *, timeout: float, max_bytes: int, deadline: float | None
     with _HOST_LOCK:
         until = _BACKOFF.get(host, 0.0)
     if until > time.time():
-        raise FetchError(f"backing off after HTTP 429/503 ({int(until - time.time())}s left)")
+        raise FetchError(f"asked us to wait ({int(until - time.time())} s left)", held=True)
     h = _host(host)
     own_limit = time.time() + timeout
     total_limit = min(own_limit, deadline) if deadline else own_limit
@@ -671,12 +692,14 @@ def _build(raw: dict, src: ns.Source, now: datetime, now_ts: float) -> Article |
             kind = "syndicated"
     else:
         sid, name = ns.source_outlet(src)
+        if src.kind == "api":
+            kind = "database"             # a list of exploits, not somebody who reported one
         region = src.region
     pub = parse_date(raw.get("published"), now)
     if pub and (now_ts - pub.timestamp()) > MAX_AGE_DAYS * 86400:
         return None
     title = clean_title(raw.get("title"), raw.get("outlet_name") or name)
-    if not title or len(title) < 8 or is_reference_page(title):
+    if not title or len(title) < 8 or is_reference_page(title) or is_advert(title):
         return None
     summary = strip_html(raw.get("summary"), 300)
     if summary and summary.lower().rstrip(". ") == title.lower().rstrip(". "):
@@ -772,6 +795,11 @@ def fetch_source(src: ns.Source, *, q_encoded: str = "", days: int = 3, force: b
         _record(src.id, ok=True, count=count, dur_ms=res.duration_ms)
     except FetchError as e:
         res.error = str(e)
+        if e.held:
+            # The host refused another request a moment ago, so this one was never sent. It says nothing about this source: no
+            # failure is recorded, and it is tried again as soon as the wait is over (all Google searches used to fail together).
+            res.skipped = True
+            return res
         if e.ours:
             # Seethru ran out of time, not the outlet: no cool-down, and the outlet is tried early in the next wave.
             res.ours = True

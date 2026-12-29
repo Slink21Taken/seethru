@@ -7,7 +7,7 @@ import Ruler from '../components/Ruler'
 import { chainLabel } from '../components/candidate'
 import { fmtRelative, fmtUsdCompact, truncateMiddle } from '../components/format'
 import { riskBand, riskTextVar, RISK_LABELS } from '../components/riskBand'
-import { linkTelegram, markRead, refresh, removeToken, setNotify, tokenId, unlinkTelegram, useWatch } from './watchStore'
+import { linkTelegram, markRead, refresh, removeToken, setNotify, tokenId, undoRemove, unlinkTelegram, useWatch } from './watchStore'
 import './watch.css'
 
 const SEVERITY = { critical: 'Critical', warning: 'Warning', info: 'Notice' }
@@ -17,7 +17,9 @@ function Delivery({ w }) {
   return (
     <section className="wt-part" aria-labelledby="wt-delivery">
       <h2 className="wt-h" id="wt-delivery">Where alerts go</h2>
-      <p className="wt-note">Alerts always appear here. Telegram also works when this page is closed.</p>
+      <p className="wt-note">
+        Alerts always appear here.{w.telegram.available && ' Telegram also works when this page is closed.'}
+      </p>
       <div className="wt-actions">
         {w.telegram.available &&
           (w.telegram.linked ? (
@@ -66,7 +68,7 @@ function Alerts({ w }) {
                 </p>
                 <p>{a.message}</p>
                 <p className="wt-meta">
-                  {chainLabel(a.chain)} <code>{truncateMiddle(a.address, 6, 4)}</code>
+                  {chainLabel(a.chain, a.address)} <code>{truncateMiddle(a.address, 6, 4)}</code>
                 </p>
               </div>
               <span className="wt-alert-when">{fmtRelative(a.created_at)}</span>
@@ -88,13 +90,20 @@ function Items({ w, onCheck }) {
         </span>
       </div>
       <ul className="wt-items">
-        {w.items.map((i) => (
+        {[...w.items, ...w.removed].sort((a, b) => String(b.added_at).localeCompare(String(a.added_at))).map((i) => w.removed.includes(i) ? (
+          <li key={tokenId(i.chain, i.address)} className="wt-item wt-item--removed" role="status">
+            <span>{i.label} removed</span>
+            <button type="button" className="btn btn-secondary btn-sm" autoFocus onClick={() => undoRemove(i.chain, i.address)}>
+              Undo
+            </button>
+          </li>
+        ) : (
           <li key={tokenId(i.chain, i.address)} className="wt-item">
             <Rosette seed={i.address} size={56} />
             <div className="wt-item-id">
               <strong>{i.label}</strong>
               <span className="wt-meta">
-                {chainLabel(i.chain)} <code title={i.address}>{truncateMiddle(i.address, 6, 4)}</code>
+                {chainLabel(i.chain, i.address)} <code title={i.address}>{truncateMiddle(i.address, 6, 4)}</code>
               </span>
             </div>
             <div className="wt-item-score" style={{ color: riskTextVar(riskBand(i.risk_score)) }}>
@@ -110,7 +119,7 @@ function Items({ w, onCheck }) {
               {i.failures > 0 ? 'Got no data' : i.confirming ? 'Change seen, confirming' : fmtRelative(i.checked_at) || 'Just now'}
             </div>
             <div className="wt-item-actions">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={(e) => onCheck(i.address, e)}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={(e) => onCheck(i.address, e, i.chain)}>
                 Full check
               </button>
               <button
@@ -160,14 +169,22 @@ export default function WatchView({ onCheck }) {
       ) : (
         <>
           <Alerts w={w} />
-          {w.items.length > 0 ? (
+          {!w.loaded ? (
+            !w.error && (
+              <div className="wt-part wt-loading" role="status">
+                <span className="sr-only">Opening your list</span>
+                <span className="skeleton wt-loading-mark" aria-hidden="true" />
+                <span className="skeleton wt-loading-line" aria-hidden="true" />
+              </div>
+            )
+          ) : w.items.length + w.removed.length > 0 ? (
             <>
               <Items w={w} onCheck={onCheck} />
               <Delivery w={w} />
             </>
           ) : (
             <div className="zero-result">
-                  <p className="zero-result-title">No saved tokens yet</p>
+              <p className="zero-result-title">No saved tokens yet</p>
               <p className="zero-result-text">Check a token, then choose Watch in its report.</p>
               <button type="button" className="btn btn-primary" onClick={(e) => onCheck('', e)}>
                 Check a token
@@ -176,7 +193,7 @@ export default function WatchView({ onCheck }) {
           )}
           <p className="wt-foot">
             The list belongs to this browser: there is no account, and clearing site data loses it. Lists nobody opens for 30 days are
-            deleted unless Telegram is connected. Not financial advice.
+            deleted{w.telegram.available && ' unless Telegram is connected'}. Not financial advice.
           </p>
         </>
       )}

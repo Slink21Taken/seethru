@@ -207,7 +207,7 @@ def main():
         sys.exit(0)
 
 
-    print(f"Retrieved {len(candidates)} candidate(s). Orchestrating + scoring...\n")
+    print(f"Found {len(candidates)} token{'' if len(candidates) == 1 else 's'}. Checking...\n")
 
     scored_candidates = []
     for candidate in candidates:

@@ -61,7 +61,7 @@ def test_429_sets_host_backoff_with_retry_after_and_skips_followups(monkeypatch)
     with pytest.raises(nf.FetchError, match="HTTP 429"):
         nf.http_get("https://rl.test/a", timeout=6, max_bytes=1000)
     assert 80 < nf._BACKOFF["rl.test"] - time.time() <= 90
-    with pytest.raises(nf.FetchError, match="backing off"):
+    with pytest.raises(nf.FetchError, match="asked us to wait"):
         nf.http_get("https://rl.test/b", timeout=6, max_bytes=1000)
     assert len(s.calls) == 1, "no second request while backing off"
     # other hosts are unaffected
@@ -225,4 +225,4 @@ def test_google_news_searches_are_spaced_out(monkeypatch):
     monkeypatch.setattr(nf.time, "sleep", waits.append)
     for i in range(3):
         nf.http_get(f"https://news.google.com/rss/search?q={i}", timeout=6, max_bytes=10)
-    assert len(waits) == 2 and 1.3 < waits[0] <= 1.5 and 2.8 < waits[1] <= 3.0      # sleep is faked, so the waits add up
+    assert len(waits) == 2 and 1.8 < waits[0] <= 2.0 and 3.8 < waits[1] <= 4.0      # sleep is faked, so the waits add up

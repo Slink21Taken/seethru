@@ -110,7 +110,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from chains import EVM_CHAINS, normalize_chain
-from known_assets import imitates_stablecoin, known_stablecoin
+from known_assets import imitates_stablecoin, known_incident, known_stablecoin
 from market_fallback import PROVIDER_LABELS
 
 
@@ -142,6 +142,7 @@ def _price(value: float | None) -> str:
 WEIGHT_MINT_NOT_RENOUNCED = 30
 WEIGHT_FREEZE_NOT_RENOUNCED = 15
 WEIGHT_HONEYPOT = 40
+WEIGHT_NO_SELL_ROUTE = 10          # Solana: the token is listed, but the main router has nowhere to sell it
 WEIGHT_HONEYPOT_DISPUTED = 15      # GoPlus flags it, but ordinary holders can demonstrably sell (live: SAND)
 WEIGHT_LOW_LIQUIDITY = 25
 WEIGHT_YOUNG_PAIR = 20
@@ -168,6 +169,12 @@ WEIGHT_WEAK_CORROBORATION = 25
 CORROBORATION_SAFE_COUNT = 3
 WEIGHT_NEAR_ZERO_LIQUIDITY = 15
 LIQUIDITY_NEAR_ZERO_USD = 50
+
+# --- Hardly anyone trades it ---
+# A market where nobody trades is one a holder cannot count on (live: a Pepe copy with $0.03 of trading a day read "Nothing
+# unusual found").
+WEIGHT_NO_TRADING = 10
+VOLUME_NEAR_ZERO_USD, VOLUME_NORMAL_USD = 100, 1_000       # 24h; full weight at or below the first, none from the second
 
 WEIGHT_SELL_PRESSURE = 20
 SELL_RATIO_DUMP_THRESHOLD = 0.75
@@ -221,6 +228,7 @@ SERIAL_ABANDONER_MIN_SIBLINGS = 2      # need at least this many siblings checke
 # A token you cannot sell is the worst outcome there is, whatever its liquidity looks like, so these facts set a FLOOR
 # instead of adding a few points (a confirmed honeypot with deep liquidity used to score 40, a 99% sell tax 0).
 UNSELLABLE_FLOOR = 90
+INCIDENT_FLOOR = 90                # a documented rug pull or fraud case (known_assets.py), whatever the contract looks like today
 NO_MARKET_MAX_SCORE = 35           # an unlisted token is either flagged by its contract (above this) or not scored at all
 SELL_TAX_UNSELLABLE_PERCENT = 50.0
 WEIGHT_SELL_TAX = 30
@@ -237,11 +245,19 @@ WEIGHT_OWNER_CHANGE_BALANCE = 20
 WEIGHT_HIDDEN_OWNER = 10
 WEIGHT_TAKE_BACK_OWNERSHIP = 10
 WEIGHT_TRANSFER_PAUSABLE = 5
+WEIGHT_UPGRADEABLE = 5             # a proxy: whoever controls it can swap the contract's code for another
 MAX_OWNER_POWERS = 25
 
 # --- Who holds the token and who can pull the pool (GoPlus) ---
-WEIGHT_HOLDER_CONCENTRATION = 15
+WEIGHT_HOLDER_CONCENTRATION = 20     # above the lowest band on its own: ten wallets with 87% of the supply are never "low risk"
 TOP10_RISKY_PERCENT, TOP10_NORMAL_PERCENT = 60.0, 25.0
+# ONE wallet that nobody has identified and that holds a large part of the supply: whoever owns it can crash the price alone.
+# It counts from a fifth of the supply and in full from half of it, for every token on every chain (live: TRUMP, 63% and 0 points).
+WEIGHT_MAJORITY_WALLET = 15
+MAJORITY_WALLET_PERCENT, MAJORITY_WALLET_NORMAL_PERCENT = 50.0, 20.0
+# Contracts with this much together may be locks, bridges, or something their owner can empty. Nobody can tell from here, so it adds no
+# points, but the question who holds the token stays open (verdict.py) and a low score is not called low.
+CONTRACTS_HOLD_MOST_PERCENT = 50.0
 WEIGHT_LP_WITHDRAWABLE = 15
 LP_WITHDRAWABLE_RISKY_PERCENT, LP_WITHDRAWABLE_NORMAL_PERCENT = 80.0, 20.0
 # Issuers of regulated stablecoins, staking receipts and tokenised funds keep mint, freeze and pause powers on purpose, and a
@@ -251,8 +267,9 @@ ESTABLISHED_POWER_FACTOR = 1 / 3
 # The same discount applies to a token with a long history and many holders whose DEX trading is thin because it mostly trades on
 # exchanges (live: MANA, 272,000 holders). It affects issuer powers only; every market check still applies in full.
 LONG_HELD_MIN_HOLDERS, LONG_HELD_MIN_AGE_SECONDS = 20_000, 365 * 24 * 60 * 60
-# For long-lived, widely held, deep tokens the top wallets are mostly exchange custody and the pool has many providers,
-# so both facts are reported but not charged. Age, depth, real trading AND holders must all hold: each one alone can be faked.
+# "Established": long-lived, widely held and deep. Age, depth, real trading AND holders must all hold: each one alone can be
+# faked. It earns the discount above, also for a pool one wallet could empty, but no waiver: this used to drop the points for
+# concentrated holders altogether, on the guess that the big wallets were exchanges. Now only a published label counts as one.
 ESTABLISHED_MIN_HOLDERS = 20_000
 ESTABLISHED_MIN_HOLDERS_IF_DEEP = 5_000       # enough when liquidity is at least ESTABLISHED_DEEP_LIQUIDITY_USD
 ESTABLISHED_DEEP_LIQUIDITY_USD = 5_000_000
@@ -265,6 +282,9 @@ DEAD_PAIRS_FULL_WEIGHT_LIQUIDITY_USD = 50_000
 DEAD_PAIRS_NO_WEIGHT_LIQUIDITY_USD = 500_000
 
 MAX_SCORE = 100
+
+# Raised whenever weights or rules change, so that a watchlist does not mistake new rules for a token that got worse (watch.py).
+RULES_VERSION = "2026-12-29.3"
 
 
 VERIFICATION_LABELS = {
@@ -366,6 +386,13 @@ def _completeness(tool_results: dict[str, Any], tools_expected: list[str]) -> st
     return "partial"
 
 
+def _knows_something(security: dict[str, Any], sell_test: dict[str, Any] | None) -> bool:
+    """Holder figures, or a sale that was tried: facts about the token itself, whatever the expected sources said."""
+    sale = (sell_test or {}).get("data") if (sell_test or {}).get("status") == "ok" else None
+    return bool(security.get("found") and (security.get("top10_holder_percent") is not None or security.get("holder_count"))
+                or (sale or {}).get("found"))
+
+
 def _expected_tools_for_contract_address(candidate: dict[str, Any], tool_results: dict[str, Any]) -> list[str]:
     """
     What SHOULD have run for this candidate's chain, so completeness reflects
@@ -448,8 +475,13 @@ def _percent_from_fraction(value: Any) -> float | None:
     return f * 100 if 0 <= f < float("inf") else None
 
 
+def market_since(dex: dict[str, Any]) -> float | None:
+    """When the token started trading (ms). Its deepest pool may be much younger than its first one."""
+    return dex.get("oldest_pair_created_at") or dex.get("pair_created_at")
+
+
 def _is_established(dex: dict[str, Any], security: dict[str, Any]) -> bool:
-    created, holders, liquidity = dex.get("pair_created_at"), security.get("holder_count"), dex.get("liquidity_usd")
+    created, holders, liquidity = market_since(dex), security.get("holder_count"), dex.get("liquidity_usd")
     volume = dex.get("volume_h24")
     if not (created and holders and liquidity and volume):
         return False
@@ -460,7 +492,7 @@ def _is_established(dex: dict[str, Any], security: dict[str, Any]) -> bool:
 
 
 def _long_held(dex: dict[str, Any], security: dict[str, Any]) -> bool:
-    created, holders = dex.get("pair_created_at"), security.get("holder_count")
+    created, holders = market_since(dex), security.get("holder_count")
     return bool(created and holders and holders >= LONG_HELD_MIN_HOLDERS and _time.time() - created / 1000 >= LONG_HELD_MIN_AGE_SECONDS)
 
 
@@ -473,13 +505,13 @@ def _staged_market_markers(dex: dict[str, Any], security: dict[str, Any]) -> lis
         out.append(f"only {holders} wallets hold the token")
     if liquidity < STAGED_MIN_LIQUIDITY_USD:
         return out
-    volume, mcap, created = dex.get("volume_h24"), dex.get("market_cap") or dex.get("fdv"), dex.get("pair_created_at")
+    volume, mcap, created = dex.get("volume_h24"), dex.get("market_cap") or dex.get("fdv"), market_since(dex)
     if volume is not None and volume < liquidity * STAGED_MAX_TURNOVER:
         out.append(f"only ${volume:,.0f} was traded against it in 24h")
     if mcap and STAGED_MCAP_TO_LIQUIDITY[0] <= mcap / liquidity <= STAGED_MCAP_TO_LIQUIDITY[1]:
         out.append("practically the whole supply sits in the pool")
     if created and liquidity >= STAGED_NEW_LIQUIDITY_USD and _time.time() - created / 1000 < STAGED_NEW_AGE_SECONDS:
-        out.append(f"the token is only {max(1, round((_time.time() - created / 1000) / 86400))} day(s) old")
+        out.append(f"the token is only {max(1, round((_time.time() - created / 1000) / 86400))} days old")
     return out
 
 
@@ -544,26 +576,45 @@ def _score_contract_risk(security: dict[str, Any], *, established: bool, discoun
             powers.append("the owner can change balances"); total += WEIGHT_OWNER_CHANGE_BALANCE
         if security.get("transfer_pausable") is True:
             powers.append("transfers can be paused"); total += WEIGHT_TRANSFER_PAUSABLE
+    if security.get("is_proxy") is True:          # the proxy has its own controller, whatever happened to the token's owner
+        powers.append("the contract's code can be replaced"); total += WEIGHT_UPGRADEABLE
     if powers:
         add(min(total, MAX_OWNER_POWERS) * (ESTABLISHED_POWER_FACTOR if discounted else 1),
             "owner powers: " + ", ".join(powers) + (ESTABLISHED_NOTE if discounted else ""))
+    if security.get("metadata_mutable") is True:
+        reasons.append("the project can still change the token's name and picture -- context only")
 
     top10 = security.get("top10_holder_percent")
     if top10 is not None:
-        text = f"top wallets hold {top10:.0f}% of supply (burned, locked, pool and contract balances excluded)"
-        if established:
-            reasons.append(text + " -- context only: for a widely held token these are often exchange wallets")
+        exchange = security.get("exchange_holder_percent") or 0.0
+        counted = max(0.0, top10 - exchange)
+        text = f"top wallets hold {counted:.0f}% of supply (burned, locked, pool, contract and labelled exchange balances excluded)"
+        contrib = _linear_scale(counted, TOP10_RISKY_PERCENT, TOP10_NORMAL_PERCENT, WEIGHT_HOLDER_CONCENTRATION)
+        if round(contrib) > 0:
+            add(contrib, text)
         else:
-            contrib = _linear_scale(top10, TOP10_RISKY_PERCENT, TOP10_NORMAL_PERCENT, WEIGHT_HOLDER_CONCENTRATION)
-            if round(contrib) > 0:
-                add(contrib, text)
-            else:
-                reasons.append(text + " -- context only")
+            reasons.append(text + " -- context only")
+        if exchange >= 1:
+            names = sorted({w["label"] for w in security.get("top_holders") or [] if w.get("label")})
+            reasons.append(f"another {exchange:.0f}% of supply is in exchange wallets"
+                           + (f" ({', '.join(names)})" if names else "") + " -- context only")
+        largest = security.get("largest_unlabelled_percent")
+        if largest is not None:
+            add(_linear_scale(largest, MAJORITY_WALLET_PERCENT, MAJORITY_WALLET_NORMAL_PERCENT, WEIGHT_MAJORITY_WALLET), f"one wallet holds {largest:.0f}% of supply, and nobody has published whose it is")
+
+    in_contracts = security.get("contract_holder_percent") or 0.0
+    if in_contracts >= CONTRACTS_HOLD_MOST_PERCENT:
+        reasons.append(f"contracts hold {in_contracts:.0f}% of supply; they may be locks or bridges, but Seethru cannot see who controls them "
+                       f"-- context only")
 
     withdrawable, locked = security.get("lp_top_unlocked_percent"), security.get("lp_locked_percent")
-    if withdrawable is not None and not established:
-        add(_linear_scale(withdrawable, LP_WITHDRAWABLE_RISKY_PERCENT, LP_WITHDRAWABLE_NORMAL_PERCENT, WEIGHT_LP_WITHDRAWABLE),
-            f"one wallet can withdraw {withdrawable:.0f}% of the pool's liquidity (not locked or burned)")
+    lp_factor, lp_note = (ESTABLISHED_POWER_FACTOR, ESTABLISHED_NOTE) if established else (1, "")
+    if withdrawable is not None:
+        add(_linear_scale(withdrawable, LP_WITHDRAWABLE_RISKY_PERCENT, LP_WITHDRAWABLE_NORMAL_PERCENT, WEIGHT_LP_WITHDRAWABLE) * lp_factor,
+            f"one wallet can withdraw {withdrawable:.0f}% of the pool's liquidity (not locked or burned){lp_note}")
+    elif locked is not None and round(locked) == 0:
+        # Who provides the liquidity is unknown, but it is certain that none of it is locked away.
+        add(WEIGHT_LP_WITHDRAWABLE * lp_factor, f"none of the pool's liquidity is locked or burned, so it can be withdrawn{lp_note}")
     if locked is not None and locked >= 50:
         reasons.append(f"{locked:.0f}% of the pool's LP tokens are burned or locked -- context only")
     return points, reasons, unsellable
@@ -638,7 +689,7 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
                 reasons.append(f"presents itself as {fake['symbol']} but is not the contract {fake['issuer']} issues on this chain "
                                f"({fake['address'][:6]}...{fake['address'][-4:]}); it may be a fake or a third-party bridged version (+{WEIGHT_IMITATES_STABLECOIN})")
 
-            pair_created_at = data.get("pair_created_at")
+            pair_created_at = market_since(data)
             if pair_created_at is None:
                 reasons.append("pair age unknown (neutral)")
             else:
@@ -679,7 +730,7 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
             elif buys is None or sells is None:
                 reasons.append("buy/sell volume unknown (neutral)")
             elif (buys + sells) < MIN_TXNS_FOR_RATIO:
-                reasons.append(f"too few trades ({buys+sells} in 1h) to judge sell pressure (neutral)")
+                reasons.append(f"too few trades in the last hour ({buys+sells}) to judge selling (neutral)")
             else:
                 sell_ratio = sells / (buys + sells)
                 if sell_ratio >= SELL_RATIO_DUMP_THRESHOLD:
@@ -706,7 +757,7 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
             price_change_h1 = data.get("price_change_h1")
             price_change_h6 = data.get("price_change_h6")
             if price_change_h1 is None or price_change_h6 is None:
-                reasons.append("short-window price-change data unavailable (neutral)")
+                reasons.append("the price change of the last hours is missing, so a sudden drop cannot be ruled out (neutral)")
             elif (
                 price_change_h1 <= ACCELERATION_DROP_THRESHOLD_PERCENT
                 and price_change_h6 >= ACCELERATION_PRIOR_FLAT_OR_UP_PERCENT
@@ -763,9 +814,16 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
                        + (f" (+{points})" if points else ""))
         unsellable.append("simulated sales by real holders fail")
     elif sale.get("verdict") == "sellable":
-        reasons.append(f"sell test: simulated sales by {sale['tested']} of {sale['tested']} sampled holders succeed today -- context only; an owner can change rules later")
+        # Only somebody who still controls the contract can change the rules, so say it only then.
+        controlled = (security.get("owner_renounced") is False or security.get("hidden_owner") is True
+                      or security.get("can_take_back_ownership") is True or security.get("is_proxy") is True)
+        reasons.append(f"sell test: simulated sales by {sale['tested']} of {sale['tested']} sampled holders succeed today -- context only"
+                       + ("; an owner can change the rules later" if controlled else ""))
     elif sale.get("verdict") == "mixed":
         reasons.append(f"sell test: {sale['rejected']} of {sale['tested']} sampled holders cannot sell (single wallets may be blocked) -- context only")
+    elif sale.get("verdict") == "no_route" and dex.get("status") == "ok" and (dex.get("data") or {}).get("found"):
+        score += WEIGHT_NO_SELL_ROUTE
+        reasons.append(f"sell test: Jupiter, the main Solana exchange router, knows no way to sell this token today (+{WEIGHT_NO_SELL_ROUTE})")
     # --- Helius (Solana) / GoPlus (EVM, Base): mint / freeze authority ---
     if authority_source.get("status") == "ok":
         data = authority_source.get("data") or {}
@@ -809,6 +867,12 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
         points = WEIGHT_STAGED_MARKET_TWO if len(markers) >= 2 else WEIGHT_STAGED_MARKET_ONE
         score += points
         reasons.append(f"the reported liquidity (${dex['data']['liquidity_usd']:,.0f}) looks staged: {'; '.join(markers)} (+{points})")
+    volume = (dex.get("data") or {}).get("volume_h24") if dex.get("status") == "ok" and (dex.get("data") or {}).get("found") else None
+    if volume is not None and not stable and not any("was traded against it" in m for m in markers):     # not the same fact twice
+        contrib = _linear_scale(volume, VOLUME_NEAR_ZERO_USD, VOLUME_NORMAL_USD, WEIGHT_NO_TRADING)
+        score += contrib
+        if round(contrib) > 0:
+            reasons.append(f"almost nobody trades it: {_usd(volume)} of trading in 24 hours (+{contrib:.0f})")
     if security.get("found") and not stable:
         points, security_reasons, blocks = _score_contract_risk(security, established=established, discounted=discounted)
         score += points
@@ -864,6 +928,10 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
 
     tools_expected = _expected_tools_for_contract_address(candidate, tool_results)
     completeness = _completeness(tool_results, tools_expected) if tools_expected else "none"
+    if completeness == "none" and _knows_something(security, tool_results.get("sell_test")):
+        # Live: one wallet held 100% of ALFW, and the report said "No source knows this address", because the token has no
+        # market on a DEX and GoPlus could not read its mint function. "none" is for tokens about which nothing is known.
+        completeness = "partial"
     if completeness == "complete" and dex.get("status") == "ok" and (dex.get("data") or {}).get("fallback"):
         # The fallback providers lack some of DexScreener's fields (claimed profile; Birdeye: pool age, 6h windows) and
         # GeckoTerminal has misdated old pools, so a check that leaned on them is never "fully verified".
@@ -873,6 +941,14 @@ def _score_contract_address(candidate: dict[str, Any], tool_results: dict[str, A
         # one number that says whether the token can be sold, the picture is partial, not complete.
         completeness = "partial"
         reasons.append("no liquidity figure available from any pair -- treat this result as partial")
+
+    incident = known_incident(candidate.get("chain"), candidate.get("contract_address"))
+    if incident:
+        extra["incident"] = incident
+        gap = INCIDENT_FLOOR - round(score)
+        reasons.append(f"known incident: {incident['name']}, {incident['date']}: {incident['what']} -- score is at least {INCIDENT_FLOOR}"
+                       + (f" (+{gap})" if gap > 0 else ""))
+        score = max(score, INCIDENT_FLOOR)
 
     if unsellable:
         extra["unsellable"] = True

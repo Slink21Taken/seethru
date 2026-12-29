@@ -111,6 +111,7 @@ from goplus import call_goplus, call_goplus_solana
 from market_fallback import (call_birdeye_age, call_birdeye_market, call_geckoterminal, merge_market, merge_search,
                              needs_birdeye_age, search_birdeye, search_geckoterminal, with_age)
 from sell_test import simulate_sales
+from sell_test_solana import simulate_sales_solana
 from safety import MAX_RETRY_AFTER_SECONDS, SafeError, is_retryable, retry_after_seconds, safe_error_message
 
 log = logging.getLogger("sentinel.orchestrate")
@@ -156,10 +157,29 @@ def _validate_address(address: str | None) -> str:
 
 
 def _cached_call(tool: str, chain: str | None, address: str, fn: Callable[[], dict[str, Any]]) -> dict[str, Any]:
-    """Run fn() through the tool cache. Exceptions are never cached."""
+    """
+    Run fn() through the tool cache. Exceptions are never cached. The answer carries the time it was fetched, so a report can
+    say how old its data is; _call_with_retry moves it from the data to the ToolResult.
+    """
     key = (tool, chain or "", address)
     ttl = GOPLUS_CACHE_TTL_SECONDS if tool.startswith("goplus") or tool == "sell_test" else None
-    return copy.deepcopy(_TOOL_CACHE.get_or_compute(key, fn, ttl=ttl))
+
+    def fetch() -> dict[str, Any]:
+        data = fn()
+        return {**data, FETCHED_AT: time.time()} if isinstance(data, dict) else data
+    return copy.deepcopy(_TOOL_CACHE.get_or_compute(key, fetch, ttl=ttl))
+
+
+FETCHED_AT = "_fetched_at"
+# "Re-check" asks the providers again, but not more often than this: the free limits are shared by every visitor.
+RECHECK_AFTER_SECONDS = 20
+
+
+def forget_token(address: str) -> int:
+    """Drop stored answers about one token that are older than RECHECK_AFTER_SECONDS. Returns how many were dropped."""
+    now, wanted = time.time(), str(address or "").lower()
+    return _TOOL_CACHE.drop(lambda key, value: str(key[2]).lower() == wanted
+                            and isinstance(value, dict) and now - (value.get(FETCHED_AT) or 0) > RECHECK_AFTER_SECONDS)
 
 # Solscan creator-history fan-out: capped and budgeted SEPARATELY from
 # MAX_TOOLS_PER_CANDIDATE, because this one "tool" makes 1 (Solscan) + up
@@ -176,6 +196,7 @@ class ToolResult:
     data: dict[str, Any] | None = None
     error: str | None = None
     attempts: int = 0
+    fetched_at: float | None = None     # when the provider answered (unix seconds); earlier than now when it came from the cache
 
 
 @dataclass
@@ -194,6 +215,7 @@ class OrchestrationResult:
                     "data": r.data,
                     "error": r.error,
                     "attempts": r.attempts,
+                    "fetched_at": r.fetched_at,
                 }
                 for name, r in self.tool_results.items()
             },
@@ -236,7 +258,8 @@ def _call_with_retry(
         try:
             data = fn()
             _emit(events, "tool_call_ok", tool=tool_name, attempt=attempt)
-            return ToolResult(tool=tool_name, status="ok", data=data, attempts=attempt)
+            fetched_at = data.pop(FETCHED_AT, None) if isinstance(data, dict) else None
+            return ToolResult(tool=tool_name, status="ok", data=data, attempts=attempt, fetched_at=fetched_at or time.time())
         except Exception as exc:  # noqa: BLE001 - deliberately broad, see docstring
             last_error = safe_error_message(exc)
             log.info("tool %s attempt %d failed: %s", tool_name, attempt, last_error)
@@ -410,6 +433,9 @@ def call_dexscreener(contract_address: str, chain: str | None = None) -> dict[st
         "liquidity_base": liquidity.get("base") if role == "base" else liquidity.get("quote"),
         "liquidity_quote": liquidity.get("quote") if role == "base" else liquidity.get("base"),
         "pair_created_at": best.get("pairCreatedAt"),
+        # The deepest pool can be much newer than the token (live: USDT's was 12 months old), so its age is kept separately.
+        "oldest_pair_created_at": min((p["pairCreatedAt"] for p in pairs if isinstance(p.get("pairCreatedAt"), (int, float)) and p["pairCreatedAt"] > 0),
+                                      default=None),
         "fdv": fdv,
         "market_cap": market_cap,
         "pair_count": len(pairs),
@@ -548,6 +574,12 @@ def search_dexscreener_by_ticker(query: str) -> dict[str, Any]:
     def _num(v: Any) -> float:
         return float(v) if isinstance(v, (int, float)) else 0.0
 
+    def _price_or_none(v: Any) -> float | None:
+        try:
+            return float(v) or None
+        except (TypeError, ValueError):
+            return None
+
     def _liq_usd(p: dict[str, Any]) -> float:
         return _num((p.get("liquidity") or {}).get("usd"))
 
@@ -592,6 +624,8 @@ def search_dexscreener_by_ticker(query: str) -> dict[str, Any]:
             "liquidity_usd": (best.get("liquidity") or {}).get("usd"),
             "volume_h24": sum(_num((p.get("volume") or {}).get("h24")) for p in token_pairs),
             "market_cap": best.get("marketCap") or best.get("fdv"),
+            "price_usd": _price_or_none(best.get("priceUsd")),
+            "pair_created_at": min((p["pairCreatedAt"] for p in token_pairs if _num(p.get("pairCreatedAt")) > 0), default=None),
             "pair_url": best.get("url"),
             "exact_match": (chain_id, address) in exact_keys,
             "socials": (best.get("info") or {}).get("socials") or [],
@@ -1095,11 +1129,14 @@ def _run_market_fallback(tool_results: dict[str, ToolResult], events: list[dict[
             events.extend(tool_events)
             if res.status == "ok":
                 tool_results["birdeye_market"] = ToolResult(tool="birdeye_market", status="ok", data=with_age(be, res.data),
-                                                            attempts=tool_results["birdeye_market"].attempts)
+                                                            attempts=tool_results["birdeye_market"].attempts,
+                                                            fetched_at=tool_results["birdeye_market"].fetched_at)
     merged = merge_market({FALLBACK_TOOLS[n]: tool_results[n].data for n in FALLBACK_TOOLS
                            if n in tool_results and tool_results[n].status == "ok"})
     if merged is not None:
-        tool_results["market"] = ToolResult(tool="market", status="ok", data=merged, attempts=1)
+        tool_results["market"] = ToolResult(tool="market", status="ok", data=merged, attempts=1,
+                                            fetched_at=min((tool_results[n].fetched_at for n in FALLBACK_TOOLS
+                                                            if n in tool_results and tool_results[n].fetched_at), default=None))
 
 
 def search_ticker_fallback(query: str, birdeye_api_key: str | None = None) -> dict[str, Any] | None:
@@ -1246,6 +1283,20 @@ def orchestrate_candidate(
                     events.extend(tool_events)
             else:
                 _emit(events, "tool_skipped", tool="sell_test", reason="no_pool_or_holders_to_test")
+        elif chain == "solana":
+            solana = tool_results.get("goplus_solana")
+            accounts = (solana.data or {}).get("holder_accounts") if solana and solana.status == "ok" else None
+            market = tool_results.get("market") or tool_results["dexscreener"]
+            if accounts and len(accounts) >= 2 and market.status == "ok" and (market.data or {}).get("found"):
+                for name, res, tool_events in _run_parallel(
+                    [("sell_test", lambda: _cached_call("sell_test", chain, contract_address, lambda: simulate_sales_solana(
+                        contract_address, accounts, helius_api_key)))],
+                    SELL_TEST_DEADLINE_SECONDS,
+                ):
+                    tool_results[name] = res
+                    events.extend(tool_events)
+            else:
+                _emit(events, "tool_skipped", tool="sell_test", reason="no_market_or_holders_to_test")
 
         if want_meme_info:
             meme_result = tool_results["birdeye_meme_info"]

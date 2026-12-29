@@ -23,6 +23,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from cache import TTLCache
+from news_text import is_advert, is_forecast
 from safety import clean_text
 
 log = logging.getLogger("sentinel.news")
@@ -97,7 +98,8 @@ def _mentions(story: dict, term: str) -> bool:
 
 
 def _outlet_names(story: dict) -> set[str]:
-    names = {(a or {}).get("source") for a in (story.get("articles") or []) if (a or {}).get("source")}
+    names = {(a or {}).get("source") for a in (story.get("articles") or []) if (a or {}).get("source") and (a or {}).get("counted", True)}
+    names = names or {(a or {}).get("source") for a in (story.get("articles") or [])}
     return {n for n in names if n}
 
 
@@ -109,7 +111,9 @@ def build_news_context(term: str, *, hours: int = 72) -> dict | None:
     payload = fetch_news(term, hours=hours, max_stories=5)
     # The aggregator filters by query, but do not trust it blindly (the stub
     # returns fixtures for any query): a story must actually mention the term.
-    relevant = [s for s in payload.get("stories", []) if isinstance(s, dict) and _mentions(s, term)]
+    # Adverts and price guesses have no place next to the facts of a token report.
+    relevant = [s for s in payload.get("stories", []) if isinstance(s, dict) and _mentions(s, term)
+                and not is_advert(str(s.get("headline") or "")) and not is_forecast(str(s.get("headline") or ""))]
     if not relevant:
         return None
     outlets: set[str] = set()
@@ -124,6 +128,8 @@ def build_news_context(term: str, *, hours: int = 72) -> dict | None:
             "headline": s.get("headline"),
             "url": s.get("url"),
             "source_count": s.get("source_count"),
+            "outlets": sorted(_outlet_names(s))[:3],
+            "via_google": all((a or {}).get("via_google") for a in s.get("articles") or [{}]),
             "published_at": s.get("published_at"),
             "sentiment": s.get("sentiment"),
         } for s in top],
@@ -178,15 +184,16 @@ def render_answer_markdown(briefing: dict, payload: dict, *, notes: list[str] | 
     return "\n\n".join(p for p in parts if p).strip()
 
 
-def failed_sources_warning(payload: dict) -> str | None:
+def failed_sources_warning(payload: dict, *, arabic: bool = False) -> str | None:
+    """"We checked 74 of 82 sources", counted the same way everywhere on the page. None when every source answered."""
     stats = payload.get("stats") or {}
-    failed = stats.get("sources_failed") or []
-    pending = stats.get("sources_pending") or []
+    failed, pending = len(stats.get("sources_failed") or []), len(stats.get("sources_pending") or [])
     checked = stats.get("sources_checked")
-    of = f" of {checked}" if checked else ""
-    parts = []
-    if failed:
-        parts.append(f"{len(failed)}{of} news source(s) did not respond")
-    if pending:
-        parts.append(f"{len(pending)}{'' if failed else of} news source(s) still loading")
-    return "; ".join(parts) + "; coverage may be incomplete." if parts else None
+    if not failed and not pending:
+        return None
+    if not checked:
+        return "تعذّر الوصول إلى بعض المصادر، لذلك قد تكون بعض الأخبار ناقصة." if arabic else "Some sources did not answer, so stories may be missing."
+    ok = max(0, checked - failed - pending)
+    if arabic:
+        return f"فحصنا {ok} من أصل {checked} مصدرًا، لذلك قد تكون بعض الأخبار ناقصة."
+    return f"We checked {ok} of {checked} sources" + (f"; {pending} still loading" if pending else "") + ", so some stories may be missing."

@@ -365,6 +365,11 @@ def rule_listing(spec: ClaimSpec, ticker: str, results: list[dict], t: TokenFact
             if clone:
                 return Finding("contradicted", [f"{names} trade{'s' if len(listed) == 1 else ''} a token called {ticker}, but this "
                                                 f"contract is likely a copy: {clone['why']} ({adapters.short_addr(clone['address'])})."])
+            version = t.score.get("version_of")
+            if version:
+                return Finding("supported", [f"{names} trade{'s' if len(listed) == 1 else ''} {ticker}" + (" already" if upcoming else "") + ".",
+                                             f"This contract is the {t.chain} version of the coin that mainly trades on {version.get('chain')}. "
+                                             f"The exchanges do not say which version they take, so check that before a transfer."])
             namesake = t.score.get("namesake")
             if namesake:
                 return Finding("insufficient", [f"{names} trade{'s' if len(listed) == 1 else ''} {ticker}, but a far more active "

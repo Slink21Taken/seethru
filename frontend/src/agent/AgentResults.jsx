@@ -1,31 +1,27 @@
-// Everything an agent run renders below the search box: the live trace, notices
-// for rate limits / connection loss / cancellation, the answer, the evidence it
-// cites, the candidate cards and the news stories the tools returned. Existing
-// components are reused as they are (CandidateCard, StoryCard, BriefingPanel).
+// Everything an agent run renders below the search box. While it runs, the live steps come first. Once it is done the answer
+// does, then the tokens and stories it is about; the evidence and the steps are folded away below for whoever wants to check.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import AgentAnswer from './AgentAnswer'
 import AgentEvidence from './AgentEvidence'
 import AgentIcon from './AgentIcon'
-import AgentTrace from './AgentTrace'
+import AgentTrace, { Notices } from './AgentTrace'
 import { evidenceDomId, evidenceRefs, evidenceTargets, selectEvidence } from './agentModel'
+import { wordsFor } from './words'
 import { flashElement } from './flash'
 import { useCountdown } from './useCountdown'
-import CandidateCard from '../components/CandidateCard'
-import CandidateSkeleton from '../components/CandidateSkeleton'
+import TokenResults from '../components/TokenResults'
 import Icon from '../components/Icon'
-import { pluralize } from '../components/format'
-import BriefingPanel from '../news/BriefingPanel'
 import StoryCard from '../news/StoryCard'
 import { storyDomId } from '../news/newsModel'
+import { chainLabel } from '../components/candidate'
 import '../news/news.css'
 import './agent.css'
 
 const STORIES_PREVIEW = 4
-const noop = () => {}
 
-// Skeleton cards for token checks that are running right now: one per ticker /
-// address the call was given, minus the cards that arrived since it started.
+// Empty places for token checks that are running right now: one per ticker /
+// address the call was given, minus the reports that arrived since it started.
 function pendingCandidateCount(state) {
   let pending = 0
   for (const item of state.timeline) {
@@ -108,26 +104,15 @@ function CancelledNotice({ onRetry, hasContent }) {
   )
 }
 
-function StorySection({ payload, briefing, onCite, ticker, onTicker, showAll, onShowAll }) {
+function StorySection({ payload, ticker, onTicker, showAll, onShowAll, words }) {
   const all = payload.stories
   const visible = ticker ? all.filter((s) => s.tickers.includes(ticker)) : all
   const shown = showAll ? visible : visible.slice(0, STORIES_PREVIEW)
   return (
-    <section className="ag-news nv-root" aria-label="News the agent found">
-      {briefing && (
-        <BriefingPanel
-          state={{ briefing, briefingState: 'ready', briefingMessage: '', refreshing: false }}
-          stories={all}
-          query=""
-          hours={payload.windowHours}
-          onCite={onCite}
-          onRetry={noop}
-          announce={noop}
-        />
-      )}
-      <div className="ag-news-head">
+    <section className="ag-news nv-root" aria-label="News found for this question">
+      <div className="ag-news-head" dir={words.dir}>
         <h2 className="qp-section-title ag-news-title">
-          {pluralize(all.length, 'story', 'stories')} from {pluralize(new Set(all.flatMap((s) => s.outlets.map((o) => o.sourceId))).size, 'outlet')}
+          {words.stories(all.length, new Set(all.flatMap((s) => s.outlets.filter((o) => o.counted).map((o) => o.source))).size)}
         </h2>
         {ticker && (
           <button type="button" className="nv-tag ag-news-tag" onClick={() => onTicker('')} aria-label={`Remove ticker filter: ${ticker}`}>
@@ -143,7 +128,7 @@ function StorySection({ payload, briefing, onCite, ticker, onTicker, showAll, on
       </div>
       {visible.length > STORIES_PREVIEW && (
         <button type="button" className="btn btn-secondary btn-sm ag-more" onClick={() => onShowAll(!showAll)} aria-expanded={showAll}>
-          {showAll ? 'Show fewer stories' : `Show all ${visible.length} stories`}
+          {showAll ? words.fewerStories : words.moreStories(visible.length)}
         </button>
       )}
     </section>
@@ -155,6 +140,7 @@ export default function AgentResults({ state, onFollowUp, onRetry, zeroText }) {
   const evidence = useMemo(() => selectEvidence(state), [state])
   const refs = useMemo(() => evidenceRefs(state), [state])
   const known = useMemo(() => new Set(evidence.map((e) => e.id)), [evidence])
+  const words = useMemo(() => wordsFor(state.query), [state.query]) // an Arabic question gets Arabic labels too
   const [evidenceOpen, setEvidenceOpen] = useState(false)
   const [ticker, setTicker] = useState('')
   const [showAll, setShowAll] = useState(false)
@@ -175,21 +161,11 @@ export default function AgentResults({ state, onFollowUp, onRetry, zeroText }) {
     if (!id) return
     pendingFlash.current = null
     flashElement(document.getElementById(evidenceDomId(id)), { focus: true })
-    const { storyId, candidateKey } = evidenceTargets(state.answer?.evidence.byId[id], state)
+    const { storyId } = evidenceTargets(state.answer?.evidence.byId[id], state)
     if (storyId) flashElement(document.getElementById(storyDomId(storyId)), { scroll: false })
-    if (candidateKey) flashElement(document.getElementById(`ag-cand-${candidateKey}`.replace(/[^A-Za-z0-9_-]/g, '_')), { scroll: false })
   }, [flashNonce, state])
 
   const payload = state.storiesPayload
-  const focusStory = useCallback(
-    (id) => {
-      setShowAll(true)
-      setTicker('')
-      requestAnimationFrame(() => flashElement(document.getElementById(storyDomId(id)), { focus: true }))
-    },
-    [],
-  )
-
   const status = state.status
   const hasStories = Boolean(payload?.stories.length)
   const candidates = state.candidates
@@ -198,8 +174,9 @@ export default function AgentResults({ state, onFollowUp, onRetry, zeroText }) {
   const showTrace = state.hasContent || live || (status !== 'error' && status !== 'idle')
   const showAnswer = (live && !state.answer) || Boolean(answerText) || (status === 'done' && state.answer?.suggestions.length > 0)
   const noOutput = status === 'done' && !answerText && candidates.length === 0 && !hasStories
-  const incomplete = candidates.some((c) => c.candidate?.score?.data_completeness && c.candidate.score.data_completeness !== 'complete')
   const pendingCards = live ? pendingCandidateCount(state) : 0
+  const slots = useMemo(() => [...candidates.map((c) => c.candidate), ...Array(pendingCards).fill(null)], [candidates, pendingCards])
+  const trace = showTrace && !rate && <AgentTrace state={state} known={known} onEvidence={onEvidence} words={words} />
 
   return (
     <div className="ag-results" aria-busy={live}>
@@ -207,30 +184,20 @@ export default function AgentResults({ state, onFollowUp, onRetry, zeroText }) {
       {status === 'error' && !rate && state.error && <ErrorNotice state={state} onRetry={onRetry} />}
       {status === 'aborted' && <CancelledNotice onRetry={onRetry} hasContent={state.hasContent} />}
 
-      {showTrace && !rate && <AgentTrace state={state} known={known} onEvidence={onEvidence} />}
+      {!rate && <Notices state={state} words={words} />}
+      {live && trace}
 
-      {showAnswer && !rate && <AgentAnswer state={state} known={known} onEvidence={onEvidence} onFollowUp={onFollowUp} running={live} />}
-
-      {state.answer?.warnings.length > 0 && (
-        <div className="qp-stack">
-          {state.answer.warnings.map((w, i) => (
-            <div key={i} className="banner banner--warn">
-              <Icon name="alert" />
-              <div className="banner-body">{w}</div>
-            </div>
-          ))}
-        </div>
-      )}
+      {showAnswer && !rate && <AgentAnswer state={state} known={known} onEvidence={onEvidence} onFollowUp={onFollowUp} running={live} words={words} />}
 
       {state.answer?.didYouMean.length > 0 && (
         <div className="qp-suggest" role="group" aria-label="Closest matches">
-          <p className="qp-suggest-label text-label text-tertiary">Did you mean</p>
+          <p className="qp-suggest-label">{words.didYouMean}</p>
           <ul className="qp-suggest-list">
             {state.answer.didYouMean.map((x) => (
               <li key={`${x.chain}-${x.contract_address}`}>
                 <button type="button" className="btn btn-secondary btn-sm" onClick={() => onFollowUp(x.contract_address)}>
                   {String(x.ticker || 'token').slice(0, 20)}
-                  {x.name && x.name !== x.ticker ? ` · ${String(x.name).slice(0, 40)}` : ''} · {String(x.chain ?? '').slice(0, 20)}
+                  {x.name && x.name !== x.ticker ? `, ${String(x.name).slice(0, 40)}` : ''} on {chainLabel(x.chain, x.contract_address)}
                 </button>
               </li>
             ))}
@@ -238,45 +205,21 @@ export default function AgentResults({ state, onFollowUp, onRetry, zeroText }) {
         </div>
       )}
 
-      <AgentEvidence evidence={evidence} refs={refs} open={evidenceOpen} onToggle={setEvidenceOpen} />
-
-      {incomplete && status === 'done' && (
-        <div className="banner banner--info">
-          <Icon name="info" />
-          <div className="banner-body">
-            <span className="banner-title">Partial picture</span>
-            Some checks could not run for this result. Treat unverified or partially verified scores as incomplete, not as a clean bill of health.
-          </div>
-        </div>
-      )}
-
-      {(candidates.length > 0 || pendingCards > 0) && (
-        <div className="qp-candidates">
-          <h2 className="qp-section-title">{candidates.length > 0 ? `${pluralize(candidates.length, 'token')} checked` : 'Checking tokens'}</h2>
-          <div className="card-grid">
-            {candidates.map((c) => (
-              <div key={c.key} className="ag-cand" id={`ag-cand-${c.key}`.replace(/[^A-Za-z0-9_-]/g, '_')}>
-                <CandidateCard candidate={c.candidate} />
-              </div>
-            ))}
-            {Array.from({ length: pendingCards }, (_, i) => (
-              <CandidateSkeleton key={`sk-${i}`} />
-            ))}
-          </div>
-        </div>
-      )}
+      {slots.length > 0 && <TokenResults slots={slots} running={live} />}
 
       {hasStories && (
         <StorySection
           payload={payload}
-          briefing={state.briefing}
-          onCite={focusStory}
+          words={words}
           ticker={ticker}
           onTicker={setTicker}
           showAll={showAll}
           onShowAll={setShowAll}
         />
       )}
+
+      <AgentEvidence evidence={evidence} refs={refs} open={evidenceOpen} onToggle={setEvidenceOpen} words={words} />
+      {!live && trace}
 
       {noOutput && (
         <div className="zero-result">

@@ -6,7 +6,7 @@ import About from './pages/About'
 import Home from './pages/Home'
 import Footer from './shell/Footer'
 import Header from './shell/Header'
-import { hrefOf, routeFromHash, ROUTES } from './shell/routes'
+import { hrefOf, reportFromHash, reportHref, routeFromHash, ROUTES } from './shell/routes'
 import { lensTransition, originOf } from './shell/transition'
 import WatchView from './watch/WatchView'
 import './shell/shell.css'
@@ -19,11 +19,16 @@ export default function App() {
   // Ask and Token check stay mounted once visited, so switching pages keeps
   // their results (and any query still streaming).
   const [visited, setVisited] = useState(() => new Set([routeFromHash() ?? 'home']))
-  const [handoff, setHandoff] = useState(null) // { to, text, at }: a query sent from another page to Ask or Token check
+  // { to, text, chain, at }: a query sent to Ask or Token check from another page, or by the link that was opened.
+  const [handoff, setHandoff] = useState(() => {
+    const report = reportFromHash()
+    return report && { to: 'token', text: report.text, chain: report.chain, at: Date.now() }
+  })
   const [menuOpen, setMenuOpen] = useState(false)
   const mainRef = useRef(null)
   const routeRef = useRef(route)
   const scrolls = useRef({}) // where each page was left, for back / forward
+  const reportRef = useRef(reportFromHash()?.href ?? null) // the report Token check is showing, as a hash
 
   const show = useCallback((id, { origin, top = 0, still = false } = {}) => {
     const update = () => {
@@ -48,7 +53,8 @@ export default function App() {
       if (event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.button > 0) return
       const origin = originOf(event)
       event?.preventDefault?.()
-      if (routeRef.current !== id) window.history.pushState(null, '', `${window.location.pathname}${hrefOf(id)}`)
+      const href = (id === 'token' && reportRef.current) || hrefOf(id)
+      if (routeRef.current !== id) window.history.pushState(null, '', `${window.location.pathname}${href}`)
       show(id, { origin })
       mainRef.current?.focus({ preventScroll: true })
     },
@@ -57,23 +63,52 @@ export default function App() {
 
   /** Send a query to the page that answers it: addresses, links and tickers to Token check, the rest to Ask. */
   const check = useCallback(
-    (text, event, to) => {
+    (text, event, to, chain) => {
       const target = to ?? (detectInput(text).kind === 'text' ? 'general' : 'token')
-      setHandoff({ to: target, text, at: Date.now() })
+      setHandoff({ to: target, text, chain, at: Date.now() })
+      if (target === 'token') reportRef.current = null
       navigate(target, event)
     },
     [navigate],
   )
 
-  // Back / forward and hand-edited hashes. An unknown hash leaves the page alone.
+  /**
+   * Token check shows a report (or, with null, none any more): the address bar follows. A new check gets its own step in the
+   * history, so Back returns to the last report; `query` is what was typed, and a link that ran it is only made exact.
+   */
+  const onReport = useCallback((token, query) => {
+    const href = token ? reportHref(token.chain, token.address) : null
+    const before = reportRef.current
+    reportRef.current = href
+    if (routeRef.current !== 'token') return
+    const now = reportFromHash()
+    if ((now?.href ?? null) === href) return
+    const leaves = now && now.href === before && (!href || now.text !== query)
+    const step = leaves ? 'pushState' : 'replaceState'
+    window.history[step](null, '', `${window.location.pathname}${href ?? hrefOf('token')}`)
+  }, [])
+
+  // Back / forward, links to a report and hand-edited hashes. An unknown hash leaves the page alone.
   useEffect(() => {
     window.history.scrollRestoration = 'manual'
     const onPop = (e) => {
       const id = routeFromHash()
-      if (id && id !== routeRef.current) show(id, { top: scrolls.current[id] ?? 0, still: Boolean(e.hasUAVisualTransition) })
+      const report = reportFromHash()
+      const other = Boolean(report) && report.href !== reportRef.current
+      if (other) {
+        reportRef.current = report.href
+        setHandoff({ to: 'token', text: report.text, chain: report.chain, at: Date.now() })
+      }
+      if (id && (other || id !== routeRef.current)) {
+        show(id, { top: other ? 0 : (scrolls.current[id] ?? 0), still: Boolean(e.hasUAVisualTransition) })
+      }
     }
     window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
+    window.addEventListener('hashchange', onPop)
+    return () => {
+      window.removeEventListener('popstate', onPop)
+      window.removeEventListener('hashchange', onPop)
+    }
   }, [show])
 
   useEffect(() => {
@@ -100,7 +135,7 @@ export default function App() {
         {PANELS.map((id) =>
           visited.has(id) ? (
             <div key={id} className="page" hidden={route !== id}>
-              <QueryPanel mode={id} active={route === id} handoff={handoff?.to === id ? handoff : null} />
+              <QueryPanel mode={id} active={route === id} handoff={handoff?.to === id ? handoff : null} onReport={onReport} />
             </div>
           ) : null,
         )}
@@ -111,7 +146,7 @@ export default function App() {
         )}
         {route === 'watch' && (
           <div className="page">
-            <WatchView onCheck={(address, event) => (address ? check(address, event, 'token') : navigate('token', event))} />
+            <WatchView onCheck={(address, event, chain) => (address ? check(address, event, 'token', chain) : navigate('token', event))} />
           </div>
         )}
         {route === 'about' && <About onNavigate={navigate} />}

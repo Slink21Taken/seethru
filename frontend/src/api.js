@@ -46,9 +46,10 @@ const STREAM_PATHS = {
  * for each frame the backend sends (stage / candidate / error / done,
  * as emitted by app.py's _stream_pipeline). Returns a function to abort
  * the connection early (e.g. if the user navigates away mid-query).
+ * Token checks take options: `chain` (the chain a report link names) and `fresh` (ask the sources again, no stored answers).
  */
-export function streamQuery(mode, query, onEvent) {
-  return retryWhileBusy((emit) => openQuery(mode, query, emit), onEvent, 'retrieve')
+export function streamQuery(mode, query, onEvent, options) {
+  return retryWhileBusy((emit) => openQuery(mode, query, emit, options), onEvent, 'retrieve')
 }
 
 // The server takes a few checks at a time, in all and per internet address (several people can share one). When it is full it
@@ -95,13 +96,31 @@ function retryWhileBusy(start, onEvent, step) {
   }
 }
 
-function openQuery(mode, query, onEvent) {
+const UNREACHABLE = 'Could not reach Seethru. Check your connection and try again.'
+
+/**
+ * A request got no answer. The host in front of the server turns some texts away by itself (seen with pasted code), and the
+ * browser reports that like a lost connection: ask the server something plain before saying that it cannot be reached.
+ */
+async function explainNoAnswer() {
+  return (await pingServer(AbortSignal.timeout(6000))) ? 'That text was turned away before it reached Seethru. Try a plain address, link, ticker or question.' : UNREACHABLE
+}
+
+function openQuery(mode, query, onEvent, { chain, fresh } = {}) {
   const path = STREAM_PATHS[mode]
   if (!path) throw new Error(`Unknown query mode: ${mode}`)
 
-  const url = `${BASE_URL}${path}?query=${encodeURIComponent(query)}`
+  const params = new URLSearchParams({ query })
+  if (mode === 'token' && chain) params.set('chain', chain)
+  if (mode === 'token' && fresh) params.set('fresh', 'true')
+  const url = `${BASE_URL}${path}?${params}`
   const source = new EventSource(url)
-  source.onopen = answered
+  let opened = false
+  let aborted = false
+  source.onopen = () => {
+    opened = true
+    answered()
+  }
 
   // True once the stream has ended for good (a terminal event was delivered,
   // or the caller aborted). Anything the browser reports afterwards -- most
@@ -147,11 +166,15 @@ function openQuery(mode, query, onEvent) {
     // Native EventSource error (connection lost, server unreachable) --
     // distinct from a backend-emitted "error" event, which arrives as
     // structured JSON above. This is the raw-network-failure case.
-    onEvent('connection-error', { message: 'Could not reach the Seethru service. Check your connection (or that the server is running) and try again.' })
     finish()
+    const why = opened ? Promise.resolve('The connection closed before the check was finished. Try again.') : explainNoAnswer()
+    why.then((message) => !aborted && onEvent('connection-error', { message }))
   }
 
-  return finish
+  return () => {
+    aborted = true
+    finish()
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -276,7 +299,7 @@ async function readHttpFailure(res) {
  *
  * options: { method, body (JSON-serialised), idleMs, expectSse,
  *            friendlyHttp (use the server's detail text for 429/503),
- *            unfinishedMessage, unreachableMessage }
+ *            unfinishedMessage }
  *
  * Returns an abort function. After it is called, onEvent is never invoked
  * again.
@@ -289,7 +312,6 @@ export function sseFetch(path, options = {}, onEvent) {
     expectSse = false,
     friendlyHttp = false,
     unfinishedMessage = 'The connection closed before the stream finished.',
-    unreachableMessage = 'Could not reach the backend. Is it running?',
   } = options
   const controller = new AbortController()
   let closed = false
@@ -312,7 +334,7 @@ export function sseFetch(path, options = {}, onEvent) {
     clearTimeout(idleTimer)
     idleTimer = setTimeout(() => {
       if (closed) return
-      emit('connection-error', { message: 'The backend stopped responding.', kind: 'idle' })
+      emit('connection-error', { message: 'Seethru stopped answering.', kind: 'idle' })
       stop()
     }, idleMs)
   }
@@ -330,7 +352,7 @@ export function sseFetch(path, options = {}, onEvent) {
       const res = await request(path, init)
       if (!res.ok || !res.body) {
         const { detail, retryAfter } = await readHttpFailure(res)
-        let message = `The backend answered HTTP ${res.status}.`
+        let message = 'Seethru had a problem with this request.'
         let kind = 'http'
         if (res.status === 429) {
           kind = 'rate_limit'
@@ -348,7 +370,7 @@ export function sseFetch(path, options = {}, onEvent) {
       }
       if (expectSse && !/text\/event-stream/i.test(res.headers.get('content-type') || '')) {
         // e.g. a SPA host answering every unknown path with index.html: not an SSE endpoint.
-        emit('connection-error', { message: 'The backend answered with an unexpected response.', status: res.status, kind: 'unexpected' })
+        emit('connection-error', { message: 'Seethru sent an unexpected answer.', status: res.status, kind: 'unexpected' })
         stop()
         return
       }
@@ -413,7 +435,7 @@ export function sseFetch(path, options = {}, onEvent) {
       stop()
     } catch (err) {
       if (closed || err?.name === 'AbortError') return
-      emit('connection-error', { message: unreachableMessage, kind: 'network' })
+      emit('connection-error', { message: await explainNoAnswer(), kind: 'network' })
       stop()
     }
   })()
@@ -458,7 +480,7 @@ export async function fetchAgentTools(opts = {}) {
     })
   } catch (err) {
     if (err?.name === 'AbortError') throw err
-    const e = new Error('Could not reach the backend.')
+    const e = new Error(UNREACHABLE)
     e.network = true
     throw e
   }
@@ -491,8 +513,7 @@ export function streamAgent(body, onEvent) {
     expectSse: true,
     friendlyHttp: true,
     idleMs: 60_000,
-    unfinishedMessage: 'The connection closed before the agent finished.',
-    unreachableMessage: 'Could not reach the Seethru service. Check your connection (or that the server is running) and try again.',
+    unfinishedMessage: 'The connection closed before the answer was finished.',
   }
   return retryWhileBusy((emit) => sseFetch('/agent/stream', options, emit), onEvent)
 }
@@ -519,7 +540,7 @@ export async function watchRequest(path, key, { method = 'GET', body } = {}) {
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
-    throw new Error('Could not reach the Seethru service. Check your connection and try again.')
+    throw new Error(UNREACHABLE)
   }
   if (!res.ok) {
     const { detail } = await readHttpFailure(res)

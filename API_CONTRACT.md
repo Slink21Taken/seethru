@@ -250,3 +250,38 @@ Coinbase's contract list, VARA's register) | `reported` (news only; never proof)
 - Exchange lists (`exchanges.py`) come from each exchange's public, keyless market API, cached 10 minutes; a failed read is cached
   for 1 minute and reported as unavailable, never as "not listed". Only Coinbase publishes contract addresses; the others match by ticker.
 
+## 8. Review fixes (29 Dec 2026, additive)
+
+### One label for a score (`verdict.py`)
+- `score.verdict {band, label, open?}`. Bands: `low` (0-15), `caution` (16-35), `elevated` (36-60), `high` (61-85), `severe` (86-100),
+  `incomplete` and `unscored`. The page, the summary, the agent and the watchlist all show this label. `incomplete` replaces `low`
+  when no source could answer one of these questions, listed in `open`: `sell`, `mint`, `freeze`, `owner`, `holders`.
+- `score.questions {answered, total: 9, missing:[...], unknown:[...]}`: a check that was skipped or came back empty is not answered.
+- `score.incident {name, date, what, ...}`: a documented rug pull or fraud. `score.recognised_asset`: a known stablecoin contract.
+
+### Who holds a token (every chain, every token, no waiver for large or old ones)
+- Up to 20 points for the share of the ten largest wallets (none at 25%, all at 60%), plus up to 15 for one wallet nobody has
+  identified (none at 20%, all at 50%). 60% in ten wallets is therefore never `low`.
+- `goplus` / `goplus_solana` data: `exchange_holder_percent` (published exchange wallets, `wallet_labels.json`: shown, not counted),
+  `largest_unlabelled_percent` (one owner's token accounts are added up), `contract_holder_percent` (contracts that are no known pool,
+  lock or burn: no points, but `holders` stays open from 50%).
+- `data_completeness` is `partial`, not `none`, as soon as holder figures or a tried sale are known.
+
+### Copies
+- `score.version_of {address, chain}`: CoinGecko lists both contracts as one coin, so this one is not a copy.
+- `score.copy_of` (same value as `impersonates`): a far busier token has the ticker, and this contract is not a listed version of it.
+- `other_matches`: further tokens with the same ticker, for the list under a report.
+
+### Requests
+- `GET /scan/token/stream?query=&chain=&fresh=`: `chain` is the chain a report link names (`#token/<chain>/<address>`); an unknown
+  value is ignored. `fresh=true` (Re-check) skips stored answers.
+- `sell_test` also runs on Solana (`sell_test_solana.py`: Jupiter builds the sale, a node simulates it, nothing is signed or sent).
+  New verdict `no_route`: Jupiter knows no way to sell the token.
+
+### Watchlist
+- Scores are compared only when both checks used the same `score.RULES_VERSION`, so new rules never raise an alert.
+- Removing a token waits 6 seconds in the page (Undo) before `POST /watch/remove`.
+
+### News
+- Article kind `database` (a list of exploits): shown, never counted as an outlet. Adverts and price predictions are no evidence for
+  Ask or a token report.

@@ -135,7 +135,7 @@ def _num(v: Any) -> float | None:
 
 def snapshot(scored: dict) -> dict[str, Any]:
     """The few facts that are compared between checks. Absent = the provider did not say."""
-    from score import is_established, market_result
+    from score import RULES_VERSION, is_established, market_result
     tools, score = scored.get("tool_results") or {}, scored.get("score") or {}
 
     def data(*names: str) -> dict:
@@ -155,7 +155,7 @@ def snapshot(scored: dict) -> dict[str, Any]:
         "verification": score.get("verification"), "unsellable": bool(score.get("unsellable")) if sec or auth else None,
         "liquidity_usd": None if dex.get("fallback") else _num(dex.get("liquidity_usd")), "price_usd": _num(dex.get("price_usd")),
         "mint_renounced": auth.get("mint_authority_renounced"), "freeze_renounced": auth.get("freeze_authority_renounced"),
-        "lp_withdrawable": sec.get("lp_top_unlocked_percent"),
+        "lp_withdrawable": sec.get("lp_top_unlocked_percent"), "rules": RULES_VERSION,
     }
     if is_established(scored):      # headlines are found by ticker, so a clone would otherwise inherit the real token's news
         snap["news"] = {str(s["id"]): clean_text(s.get("headline"), max_len=140) for s in (scored.get("news_context") or {}).get("stories") or []
@@ -176,6 +176,9 @@ def compare(base: dict, now: dict) -> list[dict[str, str]]:
         out.append({"kind": kind, "severity": severity, "message": message, "fields": list(fields)})
 
     both = {k for k in base if k in now}
+    if base.get("rules") != now.get("rules"):
+        # The score was computed with other rules. A higher number would say that Seethru changed, not the token.
+        both.discard("risk_score")
     if "unsellable" in both and now["unsellable"] and not base["unsellable"]:
         add("unsellable", "critical", "Holders may no longer be able to sell this token.", "unsellable", "risk_score")
     for key, name in (("mint_renounced", "Mint"), ("freeze_renounced", "Freeze")):
@@ -208,7 +211,7 @@ def roll_baseline(base: dict, now: dict, alerted: list[dict]) -> dict:
     out = dict(base)
     moved = {f for a in alerted for f in a["fields"]}
     for key, value in now.items():
-        if key not in base or key in moved:
+        if key not in base or key in moved or key == "rules" or (key == "risk_score" and base.get("rules") != now.get("rules")):
             out[key] = value
         elif key == "news":
             out[key] = {**base[key], **value}

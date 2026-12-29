@@ -39,10 +39,28 @@ def normalize_arabic(text: str) -> str:
 
 
 INSTRUCTION = (
-    "\nThe user wrote in Arabic: write every sentence of your answer in clear Modern Standard Arabic. Keep tickers, contract "
+    "\nThe user wrote in Arabic: write every sentence of your answer, its bullets and the text of every claim in clear Modern Standard Arabic. Keep tickers, contract "
     "addresses, citation markers and JSON keys exactly as they are, and write all numbers with Western digits (0-9) exactly as "
-    "in the evidence. Never call a token آمن, مضمون or خالي من المخاطر."
+    "in the evidence. Never call a token آمن, مضمون or خالي من المخاطر.\n"
+    "Terms: write VARA, ADGM, DFSA, FSRA, CBUAE and SCA in Latin letters, never transliterated or translated. stablecoin = عملة مستقرة "
+    "(plural العملات المستقرة), licence = ترخيص, so \"stablecoin licence\" = ترخيص العملات المستقرة. liquidity = السيولة, holders = الحاملون, "
+    "mint = سكّ, freeze = تجميد. Do not list the search terms that were used."
 )
+
+# Wrong renderings seen live ("VARA stablecoin licence" became رخصة الاستقرار, "stability licence"; ADGM became أدجيم) -> the right one.
+_GLOSSARY = (
+    (re.compile(r"(?:رخص|تراخيص|ترخيص)(?:ة|ات)? (?:ال)?استقرار"), "ترخيص العملات المستقرة"),
+    (re.compile(r"(?:ال)?عمل(?:ة|ات) (?:ال)?استقرار"), "العملات المستقرة"),
+    (re.compile(r"(?<![\u0600-\u06ff])(?:أ|ا|إ)د ?جي ?(?:إ|ا|أ)?م(?![\u0600-\u06ff])"), "ADGM"),
+    (re.compile(r"(?<![\u0600-\u06ff])(?:فارا|ڤارا)(?![\u0600-\u06ff])"), "VARA"),
+)
+
+
+def fix_terms(text: str) -> str:
+    """Put the glossary's terms back where the model translated or transliterated them."""
+    for wrong, right in _GLOSSARY:
+        text = wrong.sub(right, text)
+    return text
 
 
 def instruction(question: str | None) -> str:
@@ -78,9 +96,15 @@ INJECTION = (
 
 # ---- strings the CODE writes (never the model) --------------------------------------------------------------------
 _AR = {
-    "verified": "تم التحقق (أعادت كل الفحوص المتوقعة بيانات)",
-    "partial": "تحقق جزئي (بعض الفحوص لم تُعد بيانات)",
-    "none": "غير متحقق منه (لم يُعد أي فحص بيانات)",
+    "none": "لم يُعد أي مصدر بيانات",
+    "partial": "بعض الفحوص لم تُعد بيانات",
+    "safety_answer": "**لا يصدر Seethru حكمًا على أمان أي عملة.** الدرجة تعدّ إشارات التحذير التي وجدتها الفحوص. إنها ليست حكمًا "
+                     "على الأمان، والدرجة المنخفضة لا تستبعد الخسارة.\n\n",
+    "off_topic": "هذه الصفحة مخصّصة للكريبتو: العملات والأخبار والقواعد التنظيمية. جرّب مثلًا «افحص $BONK» أو «ما الجديد في قواعد VARA؟».",
+    "which_token": "أي عملة تقصد؟ اكتب عنوان العقد أو الرمز، مثل $BONK.",
+    "cut_short": "انتهى الوقت أو الحد المسموح قبل إكمال كل عمليات البحث.",
+    "rejected": "لم تطابق إجابة الذكاء الاصطناعي الأدلة، لذلك كُتبت هذه الإجابة بالقواعد مباشرة من الأدلة.",
+    "no_model": "ملخّص الذكاء الاصطناعي غير متاح، لذلك كُتبت هذه الإجابة بالقواعد مباشرة من الأدلة.",
     "safety_note": "\n\n> ملاحظة من Seethru: درجة المخاطر أو نتيجة التحقق ليست ضمانًا. يعرض Seethru ما وجدته فحوصه فقط.",
     "greeting": "مرحبًا، أنا Seethru. ألصق عنوان عقد عملة (Solana أو إحدى شبكات EVM) أو اكتب رمزًا مثل $BONK وسأفحصه مقابل "
                 "بيانات السوق والبلوكتشين، أو اسألني عن خبر في عالم الكريبتو وسأقارنه بين وسائل الإعلام. أوضح لك ما تم التحقق "
@@ -90,3 +114,11 @@ _AR = {
 
 def ar(key: str) -> str:
     return _AR[key]
+
+
+def questions_ar(score: dict) -> str:
+    """How many of the report's questions were answered, in Arabic."""
+    q = score.get("questions")
+    if (score.get("data_completeness") or "none") == "none":
+        return ar("none")
+    return f"أُجيب عن {q['answered']} من {q['total']} أسئلة" if q else ar("partial")

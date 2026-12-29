@@ -45,6 +45,14 @@ export function fmtAge(ms) {
   return `${(secs / (86400 * 365)).toFixed(1)} y`
 }
 
+// "40 s", "3 min", "2 h" from a number of seconds: how old a figure is.
+export function fmtSpan(secs) {
+  const s = Math.max(0, Number(secs) || 0)
+  if (s < 90) return `${Math.round(s)} s`
+  if (s < 5400) return `${Math.round(s / 60)} min`
+  return s < 86400 * 2 ? `${Math.round(s / 3600)} h` : `${Math.round(s / 86400)} days`
+}
+
 // "5m ago", "3h ago", "2d ago" from an ISO string.
 export function fmtRelative(iso) {
   if (!iso) return ''

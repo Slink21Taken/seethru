@@ -13,14 +13,14 @@
 }
 
 .hype-stage {
-  --hype-size: clamp(27px, min(5.5vw, 10vh), 92px);
+  --hype-size: clamp(27px, min(4.5vw, 7.2vh), 84px); /* leaves room for the search box on the first screen */
   position: relative;
   display: grid;
   grid-template-areas: 'lines glass' 'say glass';
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0 var(--space-8);
   overflow: hidden;
-  padding: var(--space-8) var(--gutter) var(--space-8);
+  padding: var(--space-6) var(--gutter) var(--space-6);
 }
 
 .hype-stage.lit {
@@ -60,7 +60,7 @@
 .hype-found {
   position: absolute;
   inset: 0;
-  padding: var(--space-8) var(--gutter);
+  padding: var(--space-6) var(--gutter);
   font-family: var(--font-serif);
   clip-path: inset(var(--w-top, 0) var(--w-right, 100%) var(--w-bottom, 100%) var(--w-left, 0) round 100px);
   pointer-events: none;
@@ -99,7 +99,7 @@
   position: relative;
   grid-area: glass;
   align-self: center;
-  width: clamp(230px, min(29vw, 47vh), 420px);
+  width: clamp(200px, min(25vw, 40vh), 400px);
   aspect-ratio: 1;
   margin: 0 var(--space-6) var(--space-6) 0;
 }
@@ -335,6 +335,22 @@
   font-size: 14px;
 }
 
+.pepes-listed {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 4px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.pepes-listed--yes {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
 .pepes button:hover code {
   text-decoration: underline;
   text-underline-offset: 4px;
@@ -344,8 +360,8 @@
 .home-lead {
   display: grid;
   gap: var(--space-8) var(--space-16);
-  align-items: end;
-  padding: var(--space-10) var(--gutter) var(--space-20);
+  align-items: start;
+  padding: var(--space-8) var(--gutter) var(--space-20);
 }
 
 .home-lead h1 {
@@ -362,6 +378,13 @@
   color: var(--text-secondary);
   font-size: 18px;
   line-height: 1.55;
+}
+
+.home-error {
+  margin-top: var(--space-3);
+  color: var(--danger-fg);
+  font-size: 15px;
+  line-height: 22px;
 }
 
 .home-form label {
@@ -623,6 +646,10 @@
 }
 
 @media (max-width: 999px) {
+  .home-form {
+    order: -1; /* what people came for, before the heading that explains it */
+  }
+
   .home-asks {
     margin-top: var(--space-8);
   }

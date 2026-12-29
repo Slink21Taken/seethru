@@ -18,6 +18,7 @@ from dataclasses import dataclass, field
 from address_detect import EVM_PATTERN, SOLANA_PATTERN
 import lang
 import uae_register
+from synthesize import asks_safety
 from routing import _CAPS_WORD, _DOLLAR_TICKER, _NEWS_WORDS, _TICKER_STOPWORDS, Route, classify_query, extract_news_topic
 
 _UAE = re.compile(r"\b(?:uae|dubai|abu dhabi|vara|adgm|dfsa|fsra|cbuae|difc|dmcc|emirates|emirati|digital dirham|regulat\w*)\b|دبي|الإمارات|الامارات|إماراتي|أبوظبي|أبو ظبي|ابوظبي|تنظيم|ترخيص|مرخص", re.I)
@@ -85,6 +86,39 @@ def claim_specs(query: str, entities: list | None = None) -> list[dict]:
     return specs[:4]
 
 
+# ---- What Ask is for. Anything here makes a question on topic; so do a ticker, an address, a UAE term or an earlier turn.
+_ON_TOPIC = re.compile(
+    r"\b(?:crypto\w*|bitcoin|btc|ether(?:eum)?|eth|solana|sol|bnb|xrp|ripple|cardano|doge\w*|tether|usd[tc]|stable ?coins?|tokens?|coins?|meme ?coins?|"
+    r"altcoins?|blockchain|on-?chain|web3|defi|nfts?|wallets?|exchanges?|binance|coinbase|kraken|okx|bybit|dex(?:es)?|staking|mining|miners?|halving|"
+    r"airdrops?|rug(?:ged|s)?|honeypots?|liquidity|smart contracts?|virtual assets?|digital assets?|cbdcs?|digital (?:euro|dollar|dirham)|sec|cftc|mica|etfs?|"
+    r"fed|interest rates?|inflation|markets?|stocks?|shares|gold|dollar|price|prices|regulat\w*|licen[cs]\w*|sanctions?|hack(?:ed|s|ers?)?|exploit\w*|scams?|"
+    r"seethru|risk score|headlines?|news)\b|كريبتو|مشفر|بيتكوين|إيثيريوم|ايثيريوم|سولانا|عمل[ةه]|عملات|رمز|توكن|بلوكتشين|محفظ|تداول|سيول|أخبار|اخبار|خبر|سعر|اسعار|أسعار|"
+    r"تنظيم|ترخيص|قواعد|Seethru", re.I)
+_OTHER_CHORE = re.compile(
+    r"\b(?:haiku|poems?|limerick|lyrics|song|essay|short story|recipe|joke|riddle|homework|weather|horoscope|translate|workout|dinner|movie|football|"
+    r"write (?:me )?(?:a|an|some) (?!summary|report|briefing))\b|قصيدة|نكتة|وصفة|الطقس|ترجم", re.I)
+
+
+def on_topic(query: str) -> bool:
+    return bool(_ON_TOPIC.search(query or "") or _UAE.search(query or "") or addresses_in(query) or _DOLLAR_TICKER.search(query or "")
+                or claim_intent(query) or uae_register.companies_in(query))
+
+
+def off_topic(query: str, history: list | None = None) -> bool:
+    """A chore that has nothing to do with crypto ("Write a haiku about cats"): answered without a search or a model."""
+    return bool(_OTHER_CHORE.search(query or "")) and not on_topic(query)
+
+
+_THIS_TOKEN = re.compile(r"\b(?:this|that) (?:token|coin|contract)\b|^\W*(?:is|was|can|could|should|does|will) (?:it|this)(?: \S+){1,4}\W*$|"
+                         r"هذه العمله|هذا الرمز|هذا العقد|هذا التوكن", re.I)
+
+
+def which_token(query: str, needs: "Needs") -> bool:
+    """"Is this token safe?" with no token named and none remembered: ask which one, instead of searching for nothing."""
+    return bool(_THIS_TOKEN.search(lang.normalize_arabic(query or ""))) and not (
+        needs.tokens or needs.news or needs.uae or needs.companies or needs.claims)
+
+
 def classify(query: str) -> Route:
     return classify_query(query)
 
@@ -136,7 +170,9 @@ def derive_needs(query: str, entities: list | None = None) -> Needs:
     news = bool(_NEWS_WORDS.search(query or "") or _NEWS_AR.search(query or "")) and not uae       # a UAE-regulation search already covers "news"
     companies = uae_register.companies_in(query) if uae else []
     tokens = [t for t in tokens if t.lower() not in {c.lower() for c in companies}]      # "Is OKX licensed ..." is about the company
-    return Needs(tokens=tokens[:4], news=news, uae=uae, companies=companies, claims=claim_intent(query))
+    # "Is this token legit?" asks for a safety verdict, not whether a statement is true (validators.safety_final answers it).
+    claims = claim_intent(query) and not (tokens and asks_safety(query) and not claim_specs(query, entities))
+    return Needs(tokens=tokens[:4], news=news, uae=uae, companies=companies, claims=claims)
 
 
 def hint(route: Route, needs: Needs) -> str:

@@ -91,3 +91,40 @@ def imitates_stablecoin(chain: str | None, address: str | None, symbol: str | No
                 sym, issuer = _STABLES[(chain_id, real)]
                 return {"symbol": sym, "issuer": issuer, "address": real}
     return None
+
+
+# ---- Documented incidents ----------------------------------------------------------------------------------------------
+# Contract checks look at a token as it is today. A rug pull from 2021 can look unremarkable now (live: the Squid Game token
+# scored 5/100), so tokens whose collapse is a matter of public record are listed here, each with a source a reader can open.
+# Facts only: what happened and when. Add an entry only when the exact address has been confirmed.
+_INCIDENTS: dict[tuple[str, str], dict[str, str]] = {
+    ("bsc", "0x87230146e138d3f296a9a77e497a2a83012e9bc5"): {
+        "name": "Squid Game", "date": "November 2021",
+        "what": "buyers could not sell, the developers cashed out and the price fell to almost nothing",
+        "url": "https://www.coindesk.com/markets/2021/11/01/squid-game-token-crashes-developers-say-theyve-left-the-project/"},
+    ("bsc", "0x8076c74c5e3f5852037f31ff0093eeb8c8add8d3"): {
+        "name": "SafeMoon", "date": "May 2025",
+        "what": "its former chief executive was convicted of fraud for taking money out of the liquidity pool",
+        "url": "https://www.justice.gov/usao-edny/pr/chief-executive-officer-digital-asset-company-found-guilty-multi-million-dollar-crypto"},
+    ("bsc", "0x42981d0bfbaf196529376ee702f2a9eb9092fcb5"): {
+        "name": "SafeMoon", "date": "May 2025",
+        "what": "its former chief executive was convicted of fraud for taking money out of the liquidity pool",
+        "url": "https://www.justice.gov/usao-edny/pr/chief-executive-officer-digital-asset-company-found-guilty-multi-million-dollar-crypto"},
+    ("solana", "Bo9jh3wsmcC2AjakLWzNmKJ3SgtZmXEcSaW7L2FAvUsU"): {
+        "name": "LIBRA", "date": "February 2025",
+        "what": "insiders cashed out about $107 million and the price collapsed within hours of the launch",
+        "url": "https://www.theblock.co/post/341206/argentinian-president-javier-milei-retracts-libra-endorsement-after-insiders-cash-out-107-million"},
+    ("solana", "HAWKThXRcNL9ZGZKqgUXLm4W8tnRZ7U6MVdEepSutj34"): {
+        "name": "HAWK", "date": "December 2024",
+        "what": "the price fell by more than 90% within hours of the launch, and buyers sued the companies behind it",
+        "url": "https://www.nbcnews.com/tech/tech-news/hawk-tuah-girl-says-s-cooperating-lawyers-suit-related-crash-meme-cryp-rcna185049"},
+}
+
+
+def known_incident(chain: str | None, address: str | None) -> dict[str, str] | None:
+    """{"name", "date", "what", "url"} when this exact contract is behind a documented collapse or fraud case, else None."""
+    c = normalize_chain(chain)
+    if not c or not isinstance(address, str):
+        return None
+    hit = _INCIDENTS.get((c, address if c == "solana" else address.lower()))
+    return dict(hit) if hit else None

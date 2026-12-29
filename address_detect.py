@@ -79,6 +79,25 @@ def detect_chain_hint(text: str) -> str | None:
     return None
 
 
+_EVM_LIKE = re.compile(r"(?<![\w])0x([a-fA-F0-9]{6,})(?![\w])")
+_EVM_TYPO = re.compile(r"(?<![\w])0x(?=\w*[g-zG-Z])[A-Za-z0-9]{38,42}(?![\w])")
+
+
+def almost_an_address(text: str | None) -> str | None:
+    """What is wrong with something that was meant as an EVM address (cut off, too long, a wrong character); None otherwise."""
+    if not text or EVM_PATTERN.search(text):
+        return None
+    m = _EVM_LIKE.search(text)
+    if m:
+        n = len(m.group(1))
+        if n == 64:
+            return "That is a transaction hash (64 characters after 0x). A contract address has 40."
+        return f"That has {n} characters after 0x; a contract address needs 40. Copy it again."
+    if _EVM_TYPO.search(text):
+        return "That has a character no contract address can have: after 0x only the digits 0-9 and the letters a-f are used. Copy it again."
+    return None
+
+
 def detect_contract_address(text: str) -> DetectedAddress | None:
     """
     Returns the FIRST address-shaped match found, preferring an EVM match

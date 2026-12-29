@@ -1,43 +1,22 @@
-// Follow-up memory for the (stateless) agent backend: the last few turns and
-// the entities the server returned, kept in sessionStorage only (gone when
-// the tab closes) and sent back with the next request. See conversationModel.js
-// for the limits, which mirror sentinel_agent/schemas.py.
+// Follow-up memory for the (stateless) agent backend: the last two questions, their answers, and the tokens of the last
+// answer. It lives as long as those answers are on the page: "New check" or a reload starts over, so an old question can
+// never decide what "this token" means. See conversationModel.js for the limits, which mirror sentinel_agent/schemas.py.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
-import { EMPTY_CONVERSATION, loadConversation, recordExchange, saveConversation } from './conversationModel'
-
-function sessionStore() {
-  try {
-    return typeof window === 'undefined' ? null : window.sessionStorage
-  } catch {
-    return null // blocked storage: memory then lasts for this page view only
-  }
-}
+import { useCallback, useRef, useState } from 'react'
+import { EMPTY_CONVERSATION, recordExchange } from './conversationModel'
 
 export function useConversation() {
-  const [conversation, setConversation] = useState(() => loadConversation(sessionStore()))
-  const latest = useRef(conversation)
+  const [conversation, setConversation] = useState(EMPTY_CONVERSATION)
+  const latest = useRef(conversation) // so that a submit handler always sees the newest memory
 
-  useEffect(() => {
-    latest.current = conversation
-    saveConversation(sessionStore(), conversation)
-  }, [conversation])
+  const set = useCallback((next) => {
+    latest.current = next
+    setConversation(next)
+  }, [])
 
   /** Fold a finished run in: { query, answer, entities }. */
-  const record = useCallback((exchange) => {
-    setConversation((prev) => {
-      const next = recordExchange(prev, exchange)
-      latest.current = next
-      return next
-    })
-  }, [])
-
-  const clear = useCallback(() => {
-    latest.current = EMPTY_CONVERSATION
-    setConversation({ turns: [], entities: [] })
-  }, [])
-
-  // A ref mirror so a submit handler always sees the newest memory.
+  const record = useCallback((exchange) => set(recordExchange(latest.current, exchange)), [set])
+  const clear = useCallback(() => set(EMPTY_CONVERSATION), [set])
   const snapshot = useCallback(() => latest.current, [])
 
   return { conversation, snapshot, record, clear }

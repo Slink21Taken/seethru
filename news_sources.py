@@ -53,11 +53,11 @@ _GN = "https://news.google.com/rss/search?q={q}&hl=en-US&gl=US&ceid=US:en"
 _GN_AE = "https://news.google.com/rss/search?q={q}&hl=en-AE&gl=AE&ceid=AE:en"
 
 
-def _gn(id, name, q, *, region="global", cat=None, ae=False, pr=1, note="", domain=None) -> Source:
+def _gn(id, name, q, *, region="global", cat=None, ae=False, pr=1, note="", domain=None, gate=None) -> Source:
     """Fixed Google News RSS search (q is pre-encoded)."""
     base = _GN_AE if ae else _GN
     return Source(id=id, name=name, kind="search", region=region, url=base.replace("{q}", q), category=cat,
-                  parser="gnews", priority=pr, crypto=False, domain=domain, trusted_search=True, note=note)
+                  parser="gnews", priority=pr, crypto=False, domain=domain, trusted_search=True, note=note, gate=gate)
 
 
 _SITE_Q = "%28crypto+OR+bitcoin+OR+%22digital+assets%22+OR+VARA+OR+blockchain%29+site%3A{d}+when%3A7d"
@@ -122,19 +122,30 @@ SOURCES: list[Source] = [
     _rss("aljazeera", "Al Jazeera", "https://www.aljazeera.com/xml/rss/all.xml", "aljazeera.com", region="mena", gate="macro", crypto=False, pr=3),
     _rss("wamda", "Wamda", "https://www.wamda.com/feed", "wamda.com", region="mena", gate="crypto", crypto=False, pr=1),
     _rss("fintechnews_me", "Fintech News Middle East", "https://fintechnews.ae/feed/", "fintechnews.ae", region="uae", gate="crypto", crypto=False, pr=1),
+    # Direct feeds found on 2026-12-29 (Khaleej Times serves its sections as RSS). They keep UAE coverage alive while Google News
+    # refuses requests; all of them allow the path in robots.txt and answer Seethru's own User-Agent.
+    _rss("khaleejtimes", "Khaleej Times", "https://www.khaleejtimes.com/api/v1/collections/business.rss", "khaleejtimes.com",
+         region="uae", gate="crypto", crypto=False, pr=3),
+    _rss("khaleejtimes_uae", "Khaleej Times (UAE)", "https://www.khaleejtimes.com/api/v1/collections/uae.rss", "khaleejtimes.com",
+         region="uae", gate="crypto", crypto=False, pr=3),
+    _rss("gulfbusiness", "Gulf Business", "https://gulfbusiness.com/feed/", "gulfbusiness.com", region="uae", gate="crypto", crypto=False),
+    _rss("gulftoday", "Gulf Today", "https://www.gulftoday.ae/rssFeed/0/", "gulftoday.ae", region="uae", gate="crypto", crypto=False),
+    _rss("economyme", "Economy Middle East", "https://economymiddleeast.com/feed/", "economymiddleeast.com", region="uae", gate="crypto", crypto=False),
+    _rss("unlockmedia", "Unlock Media", "https://www.unlock-bc.com/feed/", "unlock-bc.com", region="uae", pr=2),
     # Outlets without a usable RSS feed: reached through Google News `site:` searches
     _gn("gulf_outlets_gn", "Khaleej Times, Zawya, Arabian Business, WAM, AGBI, Gulf Business (via Google News)",
         "%28crypto+OR+bitcoin+OR+%22digital+assets%22+OR+VARA+OR+blockchain%29+%28site%3Akhaleejtimes.com+OR+site%3Azawya.com+OR+site%3Aarabianbusiness.com"
         "+OR+site%3Awam.ae+OR+site%3Aagbi.com+OR+site%3Agulfbusiness.com%29+when%3A14d",
         region="uae", ae=True, pr=2,
-        note="These outlets have no usable RSS (Khaleej Times/Zawya/WAM: 404 or HTML; Arabian Business: 403; AGBI/Gulf Business: 405), so one "
-             "combined Google News site: search is used; each hit is attributed to its real outlet."),
+        note="Zawya and WAM have no feed; Arabian Business and AGBI refuse Seethru's User-Agent. One combined Google News search covers them, "
+             "and adds older items of Khaleej Times and Gulf Business; each hit is credited to its real outlet."),
     # UAE regulation topic searches (Google News, AE edition)
-    _gn("gn_vara", "Google News: Dubai VARA crypto", "Dubai+VARA+crypto+when%3A14d", region="uae", ae=True, cat="uae"),
-    _gn("gn_uae_reg", "Google News: UAE crypto regulation", "UAE+crypto+regulation+when%3A14d", region="uae", ae=True, cat="uae"),
-    _gn("gn_adgm", "Google News: Abu Dhabi ADGM digital assets", "Abu+Dhabi+ADGM+digital+assets+when%3A14d", region="uae", ae=True, cat="uae"),
-    _gn("gn_cbuae", "Google News: CBUAE digital dirham", "CBUAE+digital+dirham+when%3A30d", region="uae", ae=True, cat="uae"),
-    _gn("gn_dubai_crypto", "Google News: Dubai crypto license", "Dubai+crypto+exchange+license+when%3A14d", region="uae", ae=True, cat="uae"),
+    # Three searches instead of five: every call to Google counts towards the limit that took all UAE feeds down together.
+    _gn("gn_vara", "Google News: Dubai VARA and crypto licences", "Dubai+crypto+%28VARA+OR+license+OR+licence%29+when%3A14d", region="uae", ae=True, cat="uae",
+        gate="crypto"),
+    _gn("gn_uae_reg", "Google News: UAE crypto regulation", "UAE+crypto+regulation+when%3A14d", region="uae", ae=True, cat="uae", gate="crypto"),
+    _gn("gn_adgm", "Google News: Abu Dhabi ADGM and the digital dirham", "%28ADGM+digital+assets%29+OR+%28CBUAE+digital+dirham%29+when%3A14d",
+        region="uae", ae=True, cat="uae", gate="crypto"),      # without it: hedge funds and office rents
 
     # ---------------------------------------------------------------- (c) regulators / macro (primary sources)
     _rss("sec_press", "SEC Press Releases", "https://www.sec.gov/news/pressreleases.rss", "sec.gov", cat="regulation", pr=3, gate="crypto", crypto=False),
@@ -161,23 +172,23 @@ SOURCES: list[Source] = [
            note="Structured exploit database; recent incidents only."),
 
     # ---------------------------------------------------------------- (e) query-driven search / aggregators
-    Source("gn_query", "Google News (query)", "search", "global",
+    Source("gn_query", "Google News, your topic", "search", "global",
            "https://news.google.com/rss/search?q={q}+when%3A{days}d&hl=en-US&gl=US&ceid=US:en",
            parser="gnews", query=True, priority=1, crypto=False, trusted_search=True),
-    Source("gn_query_ae", "Google News UAE (query)", "search", "uae",
+    Source("gn_query_ae", "Google News UAE, your topic", "search", "uae",
            "https://news.google.com/rss/search?q={q}+when%3A{days}d&hl=en-AE&gl=AE&ceid=AE:en",
            parser="gnews", query=True, priority=1, crypto=False, trusted_search=True),
-    Source("bing_query", "Bing News (query)", "search", "global",
+    Source("bing_query", "Bing News, your topic", "search", "global",
            "https://www.bing.com/news/search?q={q}&format=rss", parser="bing", query=True, priority=1, crypto=False,
            trusted_search=True, max_items=30),
-    Source("gdelt_query", "GDELT DOC 2.0 (query)", "search", "global",
+    Source("gdelt_query", "GDELT, your topic", "search", "global",
            "https://api.gdeltproject.org/api/v2/doc/doc?query={q}%20sourcelang%3Aenglish&mode=artlist&format=json&maxrecords=40&timespan={days}d&sort=datedesc",
            parser="gdelt", query=True, priority=1, crypto=False, timeout=20.0, slow=True,
            note="Slow (10-13 s) and limited to 1 request / 5 s; runs in the background and lands in the cache for the next call."),
-    Source("hn_search", "Hacker News (query)", "search", "community",
+    Source("hn_search", "Hacker News, your topic", "search", "community",
            "https://hn.algolia.com/api/v1/search_by_date?query={q}&tags=story&hitsPerPage=25", parser="hn", query=True,
            priority=0, crypto=False, domain="news.ycombinator.com", timeout=4.0),
-    Source("lemmy_search", "Lemmy (query)", "search", "community",
+    Source("lemmy_search", "Lemmy, your topic", "search", "community",
            "https://lemmy.world/api/v3/search?q={q}&type_=Posts&sort=New&limit=20", parser="lemmy", query=True,
            priority=0, crypto=False, domain="lemmy.world", timeout=4.0, note="Flaky: frequent read timeouts."),
 
@@ -214,10 +225,10 @@ SOURCES: list[Source] = [
     _dead("coinbase_blog", "Coinbase Blog", "https://www.coinbase.com/blog/rss", "HTTP 403 (bot-blocked)", domain="coinbase.com"),
     _dead("tokeninsight", "TokenInsight", "https://tokeninsight.com/en/rss", "HTTP 403 (bot-blocked)"),
     _dead("forbes_crypto", "Forbes Digital Assets", "https://www.forbes.com/digital-assets/feed/", "HTTP 404 (reached via Google News site: search instead)"),
-    _dead("arabianbusiness_rss", "Arabian Business (RSS)", "https://www.arabianbusiness.com/rss", "HTTP 403 (bot-blocked); covered by arabianbusiness_gn", region="uae"),
-    _dead("khaleejtimes_rss", "Khaleej Times (RSS)", "https://www.khaleejtimes.com/rss", "HTTP 404 on every RSS path; covered by khaleejtimes_gn", region="uae"),
-    _dead("zawya_rss", "Zawya (RSS)", "https://www.zawya.com/en/rss", "HTTP 404 / HTML only; covered by zawya_gn", region="uae"),
-    _dead("wam_rss", "WAM (RSS)", "https://www.wam.ae/en/rss", "Returns HTML, not RSS; covered by wam_gn", region="uae"),
+    _dead("arabianbusiness_rss", "Arabian Business", "https://www.arabianbusiness.com/rss", "Refuses Seethru's User-Agent (HTTP 403); covered by gulf_outlets_gn", region="uae"),
+    _dead("agbi_rss", "AGBI", "https://www.agbi.com/feed/", "Refuses Seethru's User-Agent (HTTP 405); covered by gulf_outlets_gn", region="uae"),
+    _dead("zawya_rss", "Zawya", "https://www.zawya.com/en/rss", "HTTP 404 / HTML only; covered by gulf_outlets_gn", region="uae"),
+    _dead("wam_rss", "WAM", "https://www.wam.ae/en/rss", "Returns HTML, not RSS; covered by gulf_outlets_gn", region="uae"),
     _dead("alarabiya", "Al Arabiya English", "https://english.alarabiya.net/feed/rss1", "Connection reset", region="mena"),
     _dead("reddit_cryptocurrency", "Reddit r/CryptoCurrency", "https://www.reddit.com/r/CryptoCurrency/.rss",
           "HTTP 429/404 for non-browser User-Agents (needs OAuth app); not bypassed", region="community", parser="rss"),
@@ -251,9 +262,11 @@ _SLOW_MOVING = {"sec_press", "sec_litigation", "cftc", "fed_press", "ecb_press",
 def refresh_factor(s: Source) -> float:
     if s.id in _SLOW_MOVING:
         return 6.0
+    if s.parser == "gnews":
+        return 4.0      # also for a visitor's own search: the copy is shared by everybody who asks the same
     if s.role == "market" or s.query:
         return 1.0
-    return 3.0 if s.parser == "gnews" else 2.0      # a dozen searches on one host: Google answers 429 when asked too often
+    return 2.0
 
 
 BY_ID: dict[str, Source] = {s.id: s for s in SOURCES}
@@ -315,7 +328,13 @@ OUTLET_GROUP: dict[str, tuple[str, str]] = {
     "cnbc_top": ("cnbc", "CNBC"), "cnbc_finance": ("cnbc", "CNBC"),
     "sec_press": ("sec", "SEC"), "sec_litigation": ("sec", "SEC"),
     "defiant": ("defiant", "The Defiant"),
+    "khaleejtimes": ("khaleejtimes", "Khaleej Times"), "khaleejtimes_uae": ("khaleejtimes", "Khaleej Times"),
 }
+
+
+def is_publisher(s: "Source") -> bool:
+    """An outlet or authority with its own feed. A search on Google News or a price API is a feed, not somebody who reports."""
+    return s.kind == "rss" and s.role == "articles"
 
 
 def source_outlet(s: "Source") -> tuple[str, str]:

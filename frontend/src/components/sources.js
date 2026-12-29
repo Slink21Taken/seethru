@@ -5,7 +5,8 @@ export const SOURCE_ROLES = [
   { who: 'GeckoTerminal and Birdeye', what: 'The same market figures when DexScreener does not answer. The report says so.' },
   { who: 'Helius', what: 'On Solana: who can mint, who can freeze, and what else the creator launched' },
   { who: 'GoPlus', what: 'Contract powers, taxes, honeypot flags, holders and liquidity locks' },
-  { who: 'Public blockchain nodes', what: 'The sell test: a simulated sale by real holders that sends no transaction' },
+  { who: 'Public blockchain nodes, and Jupiter on Solana', what: 'The sell test: a simulated sale by real holders that sends no transaction' },
+  { who: 'CoinGecko', what: 'Which contracts belong to the same coin on several chains' },
   { who: 'Binance, OKX, Bybit, Coinbase, Kraken', what: 'Their own market lists, to check “now listed on” claims' },
-  { who: 'More than 70 news outlets', what: 'Global crypto media, UAE and MENA press, regulators and community feeds' },
+  { who: 'About 60 outlets and regulators', what: 'Global crypto media, UAE and MENA press. News searches and communities add to them, but do not count as outlets.' },
 ]

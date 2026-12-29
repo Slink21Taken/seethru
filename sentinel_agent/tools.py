@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field, field_validator
 import uae_register
 from safety import clean_text, safe_error_message
 from score import market_result
+from synthesize import count, verification_phrase
 
 from . import adapters, guard, runtime
 from .adapters import RowSink, TokenCheck, ref
@@ -277,7 +278,7 @@ def _checks_to_outcome(checks: list[TokenCheck], *, tool: str) -> ToolOutcome:
         if chk.status == "ok" and chk.candidate:
             c = chk.candidate
             ids, digest = adapters.evidence_from_candidate(sink, c)
-            extra = f"; {chk.siblings} other contract(s) share this ticker (not checked; the highest-volume match was verified)" if chk.siblings else ""
+            extra = f"; {count(chk.siblings, 'other contract shares', 'other contracts share')} this ticker (not checked; the most active one was)" if chk.siblings else ""
             lines.append(f"{ref(*ids)} {digest}{extra}")
             score = c.get("score") or {}
             rs = score.get("risk_score")
@@ -356,9 +357,8 @@ def _run_compare_tokens(args: CompareTokensArgs) -> ToolOutcome:
                 ratio = max(x, y) / min(x, y)
                 parts.append(f"{name} {adapters.fmt_usd(x)} vs {adapters.fmt_usd(y)} ({hi} is {ratio:.1f}x {lo})")
                 data[f"{key}_ratio"] = round(ratio, 1)
-        pa, pb = adapters.VERIFICATION_PHRASE.get(sa.get("data_completeness"), "unverified").split(" (")[0], \
-            adapters.VERIFICATION_PHRASE.get(sb.get("data_completeness"), "unverified").split(" (")[0]
-        parts.append(f"verification: {la} {pa}, {lb} {pb}")
+        parts.append(f"{la}: {verification_phrase(sa)}")
+        parts.append(f"{lb}: {verification_phrase(sb)}")
         sink = RowSink()
         rid = sink.add("comparison", "compare_tokens", f"Comparison {la} vs {lb}: " + "; ".join(parts) + ".", data=data)
         # the comparison row goes AFTER the per-token rows already in the outcome: re-id it after them
@@ -402,13 +402,13 @@ def _run_lookup_ticker(args: LookupTickerArgs) -> ToolOutcome:
                          for s in (res.get("suggestions") or [])[:3] if s.get("ticker"))
         rid = sink.add("tool_status", "lookup_ticker", f"No exact ticker/name match for '{q}' on DexScreener." + (f" Closest: {near}." if near else ""))
         lines.append(f"{ref(rid)} no exact match" + (f"; closest: {near}" if near else ""))
-    summary = f"{q}: {len(cands)} exact match(es)" if cands else f"{q}: no match"
+    summary = f"{q}: {count(len(cands), 'exact match', 'exact matches')}" if cands else f"{q}: no match"
     return ToolOutcome(ok=True, observation="\n".join(lines), evidence=sink.rows, summary=summary,
                        meta={"checked": []})
 
 
 # -------------------------------------------------------------------- news tools
-def _news_outcome(payloads: list[dict], queries: list[str], *, tool: str, hours: int, label: str,
+def _news_outcome(payloads: list[dict], queries: list[str], *, tool: str, hours: int, label: str, about: str = "",
                   keep: Callable[[dict], bool] | None = None, per_query: int = 3, cap: int = 6) -> ToolOutcome:
     merged = adapters.merge_payloads(payloads, label=", ".join(queries) or None)
     if keep is not None:
@@ -437,14 +437,16 @@ def _news_outcome(payloads: list[dict], queries: list[str], *, tool: str, hours:
     n_failed = len(stats.get("sources_failed") or [])
     sources_ok = stats.get("sources_ok", 0)
     if stories:
-        text = (f"{label}: {len(stories)} stor{'y' if len(stories) == 1 else 'ies'} from {len(outlets)} outlet(s) "
-                f"in the last {hours}h" + (f" ({n_failed} source(s) did not respond)" if n_failed else "") + ".")
+        span = adapters.stories_span(stories)
+        text = (f"{label}: {count(len(stories), 'story', 'stories')} from {count(len(outlets), 'outlet')}" + (f", {span}" if span else "")
+                + (f" ({count(n_failed, 'feed')} did not respond)" if n_failed else "") + ".")
     elif not sources_ok:
         text = f"{label}: no news source responded, so the absence of stories is NOT a finding (outage)."
     else:
-        text = f"{label}: no stories matched in the last {hours}h across {sources_ok} responding source(s)."
+        text = f"{label}: no stories{about} found in {count(sources_ok, 'feed')} that responded."
     summary_id = sink.add("news_summary", tool, text, data={"stories": len(stories), "outlets": len(outlets),
-                                                             "window_hours": hours, "sources_failed": n_failed})
+                                                             "window_hours": hours, "sources_failed": n_failed,
+                                                             **({"queries": list(queries)} if queries else {})})
     lines = [f"{ref(summary_id)} {text}"]
     for s in chosen:
         rid, digest = adapters.evidence_from_story(sink, s, window_hours=hours)
@@ -461,10 +463,12 @@ def _run_search_news(args: SearchNewsArgs) -> ToolOutcome:
     results = runtime.fan_out(
         lambda q: adapters.fetch_news(q or None, hours=args.hours, max_stories=8, category=args.category), queries)
     payloads = [res for ok, res in results if ok and isinstance(res, dict)]
-    label = "News search" + (f" for {', '.join(repr(q) for q in args.queries)}" if args.queries else " (top headlines)")
+    # The search terms stay out of the evidence text: the writer listed them as if they were news.
+    label = "News" if args.queries else "Top crypto headlines"
+    about = f" about {', '.join(args.queries)}" if args.queries else ""
     if not payloads:
         return ToolOutcome(ok=False, observation="news search failed", error="news unavailable", summary="news unavailable")
-    return _news_outcome(payloads, args.queries, tool="search_news", hours=args.hours, label=label)
+    return _news_outcome(payloads, args.queries, tool="search_news", hours=args.hours, label=label, about=about, keep=adapters.is_news)
 
 
 _UAE_HINT = re.compile(r"\b(?:uae|dubai|abu dhabi|vara|adgm|dfsa|fsra|cbuae|difc|dmcc|emirates|digital dirham)\b", re.I)
@@ -472,7 +476,7 @@ UAE_WINDOW_HOURS = 168
 
 
 def _run_uae_regulatory(args: UaeRegulatoryArgs) -> ToolOutcome:
-    queries = args.queries or ["UAE crypto regulation"]
+    queries = args.queries or ["VARA crypto", "UAE crypto regulation"]
 
     def one(q: str) -> list[dict]:
         out = [adapters.fetch_news(q, hours=UAE_WINDOW_HOURS, max_stories=8, category="uae")]
@@ -484,15 +488,15 @@ def _run_uae_regulatory(args: UaeRegulatoryArgs) -> ToolOutcome:
     payloads = [p for ok, res in results if ok for p in res]
     if not payloads:
         return ToolOutcome(ok=False, observation="UAE regulatory search failed", error="news unavailable", summary="news unavailable")
-    label = "UAE regulatory search for " + ", ".join(repr(q) for q in queries)
+    label = "UAE crypto regulation news"
     if not any(adapters.uae_story(s) for p in payloads for s in p.get("stories") or []):
         # "Compare $WIF and $BONK and any UAE regulation news": the planner may search UAE news ABOUT those tokens and find nothing
         desk = adapters.fetch_news(None, hours=UAE_WINDOW_HOURS, max_stories=8, category="uae")
         if desk.get("stories"):
             payloads = [desk]
-            label += " found nothing specific; latest UAE crypto regulation news instead"
+            label = "Nothing was found on that exact point. Latest UAE crypto regulation news"
     return _news_outcome(payloads, queries, tool="uae_regulatory_search", hours=UAE_WINDOW_HOURS, label=label,
-                         keep=adapters.uae_story, per_query=3, cap=6)
+                         keep=lambda s: adapters.uae_story(s) and adapters.is_news(s), per_query=3, cap=6)
 
 
 def _entity(name: str) -> str:
