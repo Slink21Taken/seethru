@@ -17,6 +17,24 @@
 const API_BASE = import.meta.env.VITE_API_BASE
 const BASE_URL = (API_BASE ?? `${window.location.protocol}//${window.location.hostname}:8000`).replace(/\/+$/, '')
 
+// Any answer is proof that the server is up, whatever was asked (shell/useServer.js).
+const answerListeners = new Set()
+
+/** Calls `fn` each time the server answers something. Returns a function that stops it. */
+export function onServerAnswer(fn) {
+  answerListeners.add(fn)
+  return () => answerListeners.delete(fn)
+}
+
+const answered = () => answerListeners.forEach((fn) => fn())
+
+/** fetch() on the API. A 5xx may be the host speaking for a server that is not up, so it proves nothing. */
+async function request(path, init) {
+  const res = await fetch(`${BASE_URL}${path}`, init)
+  if (res.status < 500) answered()
+  return res
+}
+
 const STREAM_PATHS = {
   news: '/scan/news/stream',
   token: '/scan/token/stream',
@@ -83,6 +101,7 @@ function openQuery(mode, query, onEvent) {
 
   const url = `${BASE_URL}${path}?query=${encodeURIComponent(query)}`
   const source = new EventSource(url)
+  source.onopen = answered
 
   // True once the stream has ended for good (a terminal event was delivered,
   // or the caller aborted). Anything the browser reports afterwards -- most
@@ -153,7 +172,7 @@ function newsQueryString(query, opts = {}) {
 }
 
 async function getJson(path, signal) {
-  const res = await fetch(`${BASE_URL}${path}`, {
+  const res = await request(path, {
     headers: { Accept: 'application/json' },
     signal,
   })
@@ -166,10 +185,17 @@ async function getJson(path, signal) {
   return res.json()
 }
 
-/** GET /health. True when the server itself answered; a 5xx is the host speaking for a server that is not up. */
+/** Asks for any sign of life; an answer is reported through onServerAnswer. Two addresses, in case one of them is blocked. */
 export async function pingServer(signal) {
-  const res = await fetch(`${BASE_URL}/health`, { signal, cache: 'no-store' })
-  return res.status < 500
+  for (const path of ['/health', '/market']) {
+    try {
+      const res = await request(path, { signal, cache: 'no-store' })
+      if (res.status < 500) return true
+    } catch {
+      if (signal?.aborted) return false
+    }
+  }
+  return false
 }
 
 /** One-shot (no LLM) briefing: the aggregate_news payload with briefing: null. */
@@ -301,7 +327,7 @@ export function sseFetch(path, options = {}, onEvent) {
   ;(async () => {
     try {
       armIdle()
-      const res = await fetch(`${BASE_URL}${path}`, init)
+      const res = await request(path, init)
       if (!res.ok || !res.body) {
         const { detail, retryAfter } = await readHttpFailure(res)
         let message = `The backend answered HTTP ${res.status}.`
@@ -425,7 +451,7 @@ export function streamNewsBriefing(query, opts = {}, onEvent) {
 export async function fetchAgentTools(opts = {}) {
   let res
   try {
-    res = await fetch(`${BASE_URL}/agent/tools`, {
+    res = await request('/agent/tools', {
       headers: { Accept: 'application/json' },
       cache: 'no-store',
       signal: opts.signal,
@@ -482,7 +508,7 @@ export function streamAgent(body, onEvent) {
 export async function watchRequest(path, key, { method = 'GET', body } = {}) {
   let res
   try {
-    res = await fetch(`${BASE_URL}${path}`, {
+    res = await request(path, {
       method,
       cache: 'no-store',
       headers: {

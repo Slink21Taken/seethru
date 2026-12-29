@@ -695,6 +695,35 @@ console.log(JSON.stringify({ events, closed: opened.map((o) => !!o.closed), late
     assert res["late"] == {"term": "PEPE", "news_context": None} and res["k"] == 3 and res["failed"] == 504
 
 
+def test_any_answer_proves_the_server_is_up_even_when_health_is_blocked():
+    """A blocked or slow /health once made the header say "Server is offline" while token checks were working."""
+    res = run_api("""
+const out = {}
+let heard = 0
+const off = A.onServerAnswer(() => { heard += 1 })
+const count = async (f) => { heard = 0; const value = await f().catch((e) => e.status ?? 'failed'); return [value, heard] }
+const asked = []
+globalThis.fetch = async (url) => { const path = new URL(url).pathname; asked.push(path); if (path === '/health') throw new TypeError('blocked'); return respond(200, { json: {} }) }
+out.blocked = await count(() => A.pingServer())
+out.asked = [...asked]
+globalThis.fetch = async () => respond(502, { body: 'bad gateway' })
+out.gateway = await count(() => A.pingServer())
+out.market502 = await count(() => A.fetchMarket())
+globalThis.fetch = async () => { throw new TypeError('offline') }
+out.offline = await count(() => A.pingServer())
+globalThis.fetch = async () => respond(404, { json: { detail: 'Not Found' } })
+out.market404 = await count(() => A.fetchMarket())
+globalThis.EventSource = class { constructor() { this.addEventListener = () => {}; this.close = () => {}; setTimeout(() => this.onopen(), 2) } }
+heard = 0; await collect((cb) => A.streamQuery('token', '0xabc', cb), { ms: 30 }); out.check = heard
+off(); globalThis.fetch = async () => respond(200, { json: {} })
+out.afterOff = await count(() => A.pingServer())
+console.log(JSON.stringify(out))""")
+    assert res["blocked"] == [True, 1] and res["asked"] == ["/health", "/market"]
+    assert res["gateway"] == [False, 0] and res["market502"] == [502, 0]          # the host speaking for a server that is down
+    assert res["offline"] == [False, 0] and res["market404"] == [404, 1]
+    assert res["check"] == 1 and res["afterOff"] == [True, 0]
+
+
 def test_existing_exports_of_api_js_are_unchanged():
     src = (FRONTEND / "api.js").read_text()
     for name in ("streamQuery", "streamNewsBriefing", "fetchNewsBriefing", "fetchSources", "sseFetch", "streamAgent", "fetchAgentTools"):
