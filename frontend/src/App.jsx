@@ -1,224 +1,123 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import QueryPanel from './components/QueryPanel'
+import { detectInput } from './components/detect'
 import NewsView from './news/NewsView'
+import About from './pages/About'
+import Home from './pages/Home'
+import Footer from './shell/Footer'
+import Header from './shell/Header'
+import { hrefOf, routeFromHash, ROUTES } from './shell/routes'
+import { lensTransition, originOf } from './shell/transition'
 import WatchView from './watch/WatchView'
-import { useWatch } from './watch/watchStore'
-import { PipelinePanel, SourcesPanel } from './components/SidebarInfo'
-import Logo, { LogoMark } from './components/Logo'
-import Icon from './components/Icon'
-import ThemeToggle from './components/ThemeToggle'
-import TickerTape from './components/TickerTape'
-import './app.css'
+import './shell/shell.css'
 
-const MODES = [
-  { id: 'general', slug: 'ask', label: 'Ask', icon: 'chat', blurb: 'Ask anything, answered with sources' },
-  { id: 'token', slug: 'token', label: 'Token check', icon: 'shield-check', blurb: 'Verify a contract address or ticker' },
-  { id: 'news', slug: 'news', label: 'News briefing', icon: 'newspaper', blurb: 'Headlines cross-checked across outlets' },
-  { id: 'watch', slug: 'watchlist', label: 'Watchlist', icon: 'bell', blurb: 'Saved tokens, re-checked for you' },
-]
-
-const MOBILE_QUERY = '(max-width: 800px)'
-
-function modeFromHash() {
-  const slug = window.location.hash.replace(/^#\/?/, '')
-  return MODES.find((m) => m.slug === slug)?.id ?? 'general'
-}
-
-function useIsMobile() {
-  const [isMobile, setIsMobile] = useState(() => window.matchMedia(MOBILE_QUERY).matches)
-  useEffect(() => {
-    const mq = window.matchMedia(MOBILE_QUERY)
-    const onChange = (e) => setIsMobile(e.matches)
-    mq.addEventListener('change', onChange)
-    return () => mq.removeEventListener('change', onChange)
-  }, [])
-  return isMobile
-}
+const HOME_TITLE = document.title
+const PANELS = ['general', 'token']
 
 export default function App() {
-  const [mode, setMode] = useState(modeFromHash)
-  // Ask / Token panels stay mounted once visited, so switching modes keeps
+  const [route, setRoute] = useState(() => routeFromHash() ?? 'home')
+  // Ask and Token check stay mounted once visited, so switching pages keeps
   // their results (and any query still streaming).
-  const [visited, setVisited] = useState(() => new Set([modeFromHash()]))
-  const [navOpen, setNavOpen] = useState(false)
-  const [handoff, setHandoff] = useState(null) // an address sent from the watchlist to Token check
-  const isMobile = useIsMobile()
-  const { unread } = useWatch()
-  const menuBtnRef = useRef(null)
-  const closeBtnRef = useRef(null)
+  const [visited, setVisited] = useState(() => new Set([routeFromHash() ?? 'home']))
+  const [handoff, setHandoff] = useState(null) // { to, text, at }: a query sent from another page to Ask or Token check
+  const [menuOpen, setMenuOpen] = useState(false)
+  const mainRef = useRef(null)
+  const routeRef = useRef(route)
+  const scrolls = useRef({}) // where each page was left, for back / forward
 
-  const current = MODES.find((m) => m.id === mode) ?? MODES[0]
-  const drawerOpen = isMobile && navOpen
-
-  const selectMode = useCallback((id) => {
-    setMode(id)
-    setVisited((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
-    const slug = MODES.find((m) => m.id === id)?.slug
-    if (slug && window.location.hash !== `#${slug}`) window.history.replaceState(null, '', `#${slug}`)
-    setNavOpen(false)
-    window.scrollTo({ top: 0 })
-  }, [])
-
-  // Back/forward + manual hash edits.
-  useEffect(() => {
-    const onHash = () => {
-      const id = modeFromHash()
-      setMode(id)
+  const show = useCallback((id, { origin, top = 0, still = false } = {}) => {
+    const update = () => {
+      setRoute(id)
       setVisited((prev) => (prev.has(id) ? prev : new Set(prev).add(id)))
+      setMenuOpen(false)
     }
-    window.addEventListener('hashchange', onHash)
-    return () => window.removeEventListener('hashchange', onHash)
+    scrolls.current[routeRef.current] = window.scrollY
+    const changed = routeRef.current !== id
+    routeRef.current = id
+    const run = () => {
+      update()
+      window.scrollTo({ top, behavior: 'instant' })
+    }
+    if (still || !changed) run()
+    else lensTransition(run, origin)
   }, [])
 
-  useEffect(() => {
-    document.title = `${current.label} · Seethru`
-  }, [current.label])
+  /** Link clicks and in-page buttons. Modified clicks fall through, so "open in new tab" works. */
+  const navigate = useCallback(
+    (id, event) => {
+      if (event?.metaKey || event?.ctrlKey || event?.shiftKey || event?.button > 0) return
+      const origin = originOf(event)
+      event?.preventDefault?.()
+      if (routeRef.current !== id) window.history.pushState(null, '', `${window.location.pathname}${hrefOf(id)}`)
+      show(id, { origin })
+      mainRef.current?.focus({ preventScroll: true })
+    },
+    [show],
+  )
 
-  // Drawer: Esc closes, focus moves in on open and back to the menu button.
+  /** Send a query to the page that answers it: addresses, links and tickers to Token check, the rest to Ask. */
+  const check = useCallback(
+    (text, event, to) => {
+      const target = to ?? (detectInput(text).kind === 'text' ? 'general' : 'token')
+      setHandoff({ to: target, text, at: Date.now() })
+      navigate(target, event)
+    },
+    [navigate],
+  )
+
+  // Back / forward and hand-edited hashes. An unknown hash leaves the page alone.
   useEffect(() => {
-    if (!drawerOpen) return undefined
-    closeBtnRef.current?.focus()
-    const onKey = (e) => {
-      if (e.key === 'Escape') setNavOpen(false)
+    window.history.scrollRestoration = 'manual'
+    const onPop = (e) => {
+      const id = routeFromHash()
+      if (id && id !== routeRef.current) show(id, { top: scrolls.current[id] ?? 0, still: Boolean(e.hasUAVisualTransition) })
     }
-    document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
-    }
-  }, [drawerOpen])
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [show])
 
-  // Return focus to the menu button once the drawer has closed. (Doing it in
-  // the handler would fail: the top bar is still `inert` until the re-render.)
-  const wasOpen = useRef(false)
   useEffect(() => {
-    if (wasOpen.current && !drawerOpen) menuBtnRef.current?.focus()
-    wasOpen.current = drawerOpen
-  }, [drawerOpen])
-
-  const closeDrawer = () => setNavOpen(false)
+    document.title = route === 'home' ? HOME_TITLE : `${ROUTES.find((r) => r.id === route)?.label} · Seethru`
+  }, [route])
 
   return (
-    <div className="shell">
-      <a className="skip-link" href="#main">
+    <div className="site">
+      <a
+        className="skip-link"
+        href="#main"
+        onClick={(e) => {
+          e.preventDefault()
+          mainRef.current?.focus()
+        }}
+      >
         Skip to content
       </a>
 
-      <header className="topbar" inert={drawerOpen}>
-        <button
-          type="button"
-          ref={menuBtnRef}
-          className="icon-btn topbar-menu"
-          aria-label="Open menu"
-          aria-expanded={drawerOpen}
-          aria-controls="sidebar"
-          onClick={() => setNavOpen(true)}
-        >
-          <Icon name="menu" size={22} />
-        </button>
-        <span className="topbar-brand">
-          <LogoMark size={26} />
-          <span className="topbar-brand-name">Seethru</span>
-        </span>
-        <div className="topbar-context">
-          <span className="topbar-crumb">Seethru</span>
-          <Icon name="chevron-right" size={14} className="topbar-sep" />
-          <span className="topbar-title" aria-current="page">{current.label}</span>
-          <span className="topbar-blurb">{current.blurb}</span>
-        </div>
-        <ThemeToggle />
-      </header>
+      <Header route={route} onNavigate={navigate} menuOpen={menuOpen} setMenuOpen={setMenuOpen} />
 
-      <TickerTape inert={drawerOpen} />
-
-      <div
-        className={`scrim ${drawerOpen ? 'scrim--open' : ''}`}
-        onClick={closeDrawer}
-        aria-hidden="true"
-      />
-
-      <aside
-        id="sidebar"
-        className={`sidebar ${drawerOpen ? 'sidebar--open' : ''}`}
-        aria-label="Seethru navigation"
-        inert={isMobile && !navOpen}
-      >
-        <div className="sidebar-top">
-          <Logo size={32} />
-          <button
-            type="button"
-            ref={closeBtnRef}
-            className="icon-btn sidebar-close"
-            aria-label="Close menu"
-            onClick={closeDrawer}
-          >
-            <Icon name="close" size={22} />
-          </button>
-        </div>
-        <p className="sidebar-tagline">
-          A second opinion before you trust a token or a headline. Every answer shows the evidence behind it.
-        </p>
-
-        <nav aria-label="Modes">
-          <ul className="sidebar-nav">
-            {MODES.map((m) => (
-              <li key={m.id}>
-                <button
-                  type="button"
-                  className={`sidebar-link ${mode === m.id ? 'sidebar-link--active' : ''}`}
-                  onClick={() => selectMode(m.id)}
-                  aria-current={mode === m.id ? 'page' : undefined}
-                >
-                  <Icon name={m.icon} size={18} />
-                  {m.label}
-                  {m.id === 'watch' && unread > 0 && (
-                    <span className="sidebar-badge">
-                      {unread}
-                      <span className="sr-only"> new alerts</span>
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <div className="sidebar-panels">
-          <PipelinePanel />
-          <SourcesPanel />
-        </div>
-
-        <p className="sidebar-footer">
-          Seethru never calls anything “safe”. Results are verified, partially verified or unverified, and a risk score
-          counts signals, not certainty.
-        </p>
-      </aside>
-
-      <main id="main" className="workspace" tabIndex={-1} inert={drawerOpen}>
-        {['general', 'token'].map((id) =>
+      <main id="main" ref={mainRef} className="site-main" tabIndex={-1} inert={menuOpen}>
+        {route === 'home' && <Home onCheck={check} onNavigate={navigate} />}
+        {PANELS.map((id) =>
           visited.has(id) ? (
-            <div key={id} className="workspace-inner" hidden={mode !== id}>
-              <QueryPanel mode={id} active={mode === id} handoff={id === 'token' ? handoff : null} />
+            <div key={id} className="page" hidden={route !== id}>
+              <QueryPanel mode={id} active={route === id} handoff={handoff?.to === id ? handoff : null} />
             </div>
           ) : null,
         )}
-        {mode === 'news' && (
-          <div className="workspace-inner workspace-inner--wide">
+        {route === 'news' && (
+          <div className="page page--wide">
             <NewsView />
           </div>
         )}
-        {mode === 'watch' && (
-          <div className="workspace-inner">
-            <WatchView
-              onCheck={(address) => {
-                if (address) setHandoff({ text: address, at: Date.now() })
-                selectMode('token')
-              }}
-            />
+        {route === 'watch' && (
+          <div className="page">
+            <WatchView onCheck={(address, event) => (address ? check(address, event, 'token') : navigate('token', event))} />
           </div>
         )}
+        {route === 'about' && <About onNavigate={navigate} />}
       </main>
+
+      <Footer onNavigate={navigate} />
     </div>
   )
 }

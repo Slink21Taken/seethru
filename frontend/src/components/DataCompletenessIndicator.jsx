@@ -6,9 +6,9 @@
 // detail (optional): e.g. "3 of 4 sources responded", shown as a tooltip.
 
 const LABELS = {
-  complete: 'Fully verified',
-  partial: 'Partially verified',
-  none: 'Unverified',
+  complete: 'Data verified',
+  partial: 'Data partially verified',
+  none: 'Data unverified',
 }
 
 function Icon({ completeness }) {

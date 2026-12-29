@@ -1,0 +1,197 @@
+/* About: a page to read. Headings hang in the left column, text runs in the right one. */
+
+.about-head {
+  padding-bottom: var(--space-16);
+}
+
+.about-head h1 {
+  max-width: 17ch;
+  font-size: clamp(38px, 6.4vw, 88px);
+  line-height: 0.99;
+  font-weight: 430;
+  letter-spacing: -0.036em;
+  text-wrap: balance;
+}
+
+.about-head p {
+  max-width: 58ch;
+  margin-top: var(--space-8);
+  color: var(--text-secondary);
+  font-size: 20px;
+  line-height: 1.55;
+}
+
+.about > section {
+  display: grid;
+  gap: var(--space-6) var(--space-12);
+  padding: var(--space-12) 0;
+  border-top: 1px solid var(--border-default);
+}
+
+.about h2 {
+  max-width: 14ch;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  line-height: 1.08;
+  font-weight: 480;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.about-body {
+  min-width: 0;
+}
+
+.about-body > p {
+  max-width: 64ch;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.about .about-body > * + * {
+  margin-top: var(--space-6);
+}
+
+.about h3 {
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.about :is(.steps, .record, .limits) {
+  margin-bottom: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.about :is(.steps, .record) p {
+  margin-top: 6px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1.55;
+}
+
+/* ---- Steps: a real sequence, so it is numbered ---- */
+.steps {
+  display: grid;
+  gap: var(--space-6) var(--space-8);
+  counter-reset: step;
+}
+
+.steps li {
+  padding-top: var(--space-3);
+  border-top: 2px solid var(--text-primary);
+  counter-increment: step;
+}
+
+.steps h3::before {
+  content: counter(step) '. ';
+}
+
+.about .steps .steps-who {
+  margin-top: 0;
+  color: var(--text-tertiary);
+}
+
+/* ---- Record: one dot per token tested ---- */
+.record {
+  display: grid;
+  gap: var(--space-10) var(--space-10);
+}
+
+.dots {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 5px;
+  max-width: 225px;
+  min-height: 109px;
+  margin-bottom: var(--space-4);
+}
+
+.dots span {
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+}
+
+.dots--hit .is-on {
+  border-color: var(--text-primary);
+  background: var(--text-primary);
+}
+
+.dots--miss .is-on {
+  border-color: var(--caution-fg);
+  background: var(--caution-fg);
+}
+
+/* ---- Sources, limits ---- */
+.roles {
+  margin: 0;
+}
+
+.roles > div {
+  display: grid;
+  gap: 2px var(--space-8);
+  padding: 14px 0;
+  border-top: 1px solid var(--border-subtle);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.roles > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.roles dt {
+  font-weight: 600;
+}
+
+.roles dd {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.about .limits:first-child {
+  margin-top: 0;
+}
+
+.limits li {
+  max-width: 64ch;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.limits li + li {
+  margin-top: var(--space-4);
+}
+
+.about-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (min-width: 700px) {
+  .roles > div {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+  }
+
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .record {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1000px) {
+  .about > section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  }
+}

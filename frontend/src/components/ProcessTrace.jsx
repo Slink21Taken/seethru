@@ -16,13 +16,12 @@
 
 import { useEffect, useState } from 'react'
 import Icon from './Icon'
-import { riskBand, riskTextVar } from './riskBand'
 import './query.css'
 
 const STEPS = [
-  { step: 'retrieve', title: 'Retrieve', idle: 'Find candidates for your query' },
-  { step: 'orchestrate', title: 'Verify', idle: 'Check market and on-chain sources' },
-  { step: 'synthesize', title: 'Summarize', idle: 'Write the AI summary with sources' },
+  { step: 'retrieve', title: 'Find', idle: 'Find the token' },
+  { step: 'orchestrate', title: 'Check', idle: 'Ask the market and on-chain sources' },
+  { step: 'synthesize', title: 'Summarize', idle: 'Write up what was found' },
 ]
 
 function useElapsed(running, startedAt, endedAt) {
@@ -79,7 +78,7 @@ export default function ProcessTrace({ stages, candidateEvents, running, finishe
   const pct = total ? Math.min(100, Math.round((checked / total) * 100)) : 0
 
   const headline = finished
-    ? 'Verification complete'
+    ? 'Checks finished'
     : failed
       ? 'Stopped before finishing'
       : active?.ev?.label || 'Starting…'
@@ -110,7 +109,7 @@ export default function ProcessTrace({ stages, candidateEvents, running, finishe
                   <div
                     className="trace-progress-bar"
                     role="progressbar"
-                    aria-label="Candidates verified"
+                    aria-label="Tokens checked"
                     aria-valuemin={0}
                     aria-valuemax={total}
                     aria-valuenow={checked}
@@ -122,30 +121,12 @@ export default function ProcessTrace({ stages, candidateEvents, running, finishe
                   </span>
                 </div>
               )}
-              {s.step === 'orchestrate' && candidateEvents.length > 0 && (
-                <ul className="trace-found" aria-label="Candidates checked so far">
-                  {candidateEvents.map((c, i) => {
-                    // an unverified candidate (no source returned data) has no meaningful score
-                    const unverified = c.candidate?.score?.data_completeness === 'none'
-                    const score = unverified ? null : c.candidate?.score?.risk_score
-                    const band = riskBand(score)
-                    return (
-                      <li key={i} className="trace-found-item">
-                        <span className="trace-found-label">{c.label}</span>
-                        <span className="trace-found-score tnum" style={{ color: riskTextVar(band) }}>
-                          {score ?? '—'}
-                        </span>
-                      </li>
-                    )
-                  })}
-                </ul>
-              )}
             </div>
           </li>
         ))}
       </ol>
       <p className="sr-only" role="status" aria-live="polite">
-        {finished ? 'Verification complete' : failed ? 'Verification stopped' : active?.ev?.label ?? ''}
+        {finished ? 'Checks finished' : failed ? 'Checks stopped' : active?.ev?.label ?? ''}
       </p>
     </section>
   )

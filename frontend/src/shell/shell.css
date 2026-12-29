@@ -1,0 +1,314 @@
+/* ==========================================================================
+   Site shell: header, page container, footer, page transition.
+   The header becomes a full-screen menu at <= 860px (see Header.jsx).
+   ========================================================================== */
+
+.site {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--surface-base);
+}
+
+.site-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.site-main:focus {
+  outline: none;
+}
+
+.page {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: calc(var(--content-max) + 2 * var(--space-10));
+  margin-inline: auto;
+  padding: var(--space-12) var(--space-10) var(--space-24);
+}
+
+.page[hidden] {
+  display: none;
+}
+
+.page--wide {
+  max-width: calc(var(--content-wide) + 2 * var(--space-10));
+}
+
+/* ---- Header -------------------------------------------------------------- */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-overlay);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface-base);
+  view-transition-name: site-header;
+}
+
+.site-header-row {
+  box-sizing: border-box;
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-10);
+  max-width: calc(var(--content-wide) + 2 * var(--space-10));
+  height: calc(var(--topbar-height) - 1px);
+  margin-inline: auto;
+  padding: 0 var(--space-10);
+}
+
+.site-brand {
+  display: flex;
+  align-items: center;
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-word {
+  font-family: var(--font-serif);
+  font-size: 23px;
+  line-height: 28px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+.site-nav ul {
+  display: flex;
+  height: 100%;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  padding: 0 var(--space-3);
+  color: var(--text-secondary);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current] {
+  color: var(--text-primary);
+}
+
+.site-nav a:focus-visible {
+  outline-offset: -4px;
+}
+
+/* One mark for the whole nav: as a named transition element it slides to the next link. */
+.site-nav-mark {
+  position: absolute;
+  inset: auto var(--space-3) -1px;
+  height: 2px;
+  background: var(--brand-400);
+  view-transition-name: nav-mark;
+}
+
+.count-badge {
+  padding: 0 7px;
+  border-radius: var(--radius-full);
+  background: var(--action-bg);
+  color: var(--action-fg);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-header-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-left: auto;
+}
+
+.site-menu-btn {
+  display: none;
+}
+
+.market {
+  display: flex;
+  gap: var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.market li {
+  display: flex;
+  gap: 6px;
+}
+
+.market-sym {
+  color: var(--text-tertiary);
+}
+
+.market-px {
+  color: var(--text-secondary);
+}
+
+.market-up {
+  color: var(--good-fg);
+}
+
+.market-down {
+  color: var(--danger-fg);
+}
+
+@media (max-width: 1180px) {
+  .market {
+    display: none;
+  }
+}
+
+/* ---- Footer -------------------------------------------------------------- */
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-6) var(--space-12);
+  padding: var(--space-8) max(var(--space-10), calc((100vw - var(--content-wide)) / 2)) var(--space-10);
+  border-top: 1px solid var(--border-subtle);
+  color: var(--text-tertiary);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.site-footer-note {
+  max-width: 62ch;
+}
+
+.site-footer ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-footer a {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---- Page change: the next page opens through a lens ---------------------- */
+::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(root),
+::view-transition-old(root) {
+  animation: none;
+}
+
+::view-transition-new(root) {
+  animation: lens-open var(--dur-lens) cubic-bezier(0.55, 0, 0.2, 1) both;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+}
+
+::view-transition-group(nav-mark) {
+  animation-duration: 320ms;
+  animation-timing-function: var(--ease-out);
+}
+
+@keyframes lens-open {
+  from {
+    clip-path: circle(0 at var(--vt-x) var(--vt-y));
+  }
+
+  to {
+    clip-path: circle(var(--vt-r) at var(--vt-x) var(--vt-y));
+  }
+}
+
+/* ---- Narrow: the nav is a sheet under the header -------------------------- */
+@media (max-width: 860px) {
+  .site-header-row {
+    gap: var(--space-3);
+    padding: 0 var(--space-4);
+  }
+
+  .site-header-end {
+    gap: var(--space-2);
+  }
+
+  .site-menu-btn {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    position: fixed;
+    inset: var(--topbar-height) 0 0;
+    padding: var(--space-6) var(--space-4);
+    overflow-y: auto;
+    background: var(--surface-base);
+    visibility: hidden;
+    clip-path: circle(0 at calc(100% - 38px) -32px);
+    transition: clip-path var(--dur-slow) var(--ease-in-out), visibility 0s linear var(--dur-slow);
+  }
+
+  .site-nav--open {
+    visibility: visible;
+    clip-path: circle(150vmax at calc(100% - 38px) -32px);
+    transition: clip-path var(--dur-slow) var(--ease-in-out), visibility 0s;
+  }
+
+  .site-nav ul {
+    flex-direction: column;
+    height: auto;
+    gap: 0;
+  }
+
+  .site-nav a {
+    height: auto;
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--border-subtle);
+    font-family: var(--font-serif);
+    font-size: 30px;
+    line-height: 36px;
+    letter-spacing: -0.015em;
+  }
+
+  .site-nav-mark {
+    inset: auto 0 -1px;
+  }
+
+  .page {
+    padding: var(--space-8) var(--space-4) var(--space-16);
+  }
+
+  .site-footer {
+    padding: var(--space-6) var(--space-4) var(--space-10);
+  }
+}

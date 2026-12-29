@@ -54,6 +54,19 @@ const ICONS = {
   ),
 }
 
+const TEXT = { good: 'Fine', bad: 'Warning', flag: 'Serious warning', info: 'Note', unavailable: 'Not known' }
+
+/** The state icon alone, for rows that already carry the text. Its meaning is still read out. */
+export function StatusIcon({ status }) {
+  const resolved = ICONS[status] ? status : 'unavailable'
+  return (
+    <span className={`status-icon status-icon--${resolved}`}>
+      {ICONS[resolved]}
+      <span className="sr-only">{TEXT[resolved]}: </span>
+    </span>
+  )
+}
+
 export default function StatusChip({ status, label, title }) {
   const resolved = ICONS[status] ? status : 'unavailable'
   return (

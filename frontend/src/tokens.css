@@ -1,19 +1,26 @@
 /* ==========================================================================
    SENTINEL DESIGN SYSTEM — tokens.css
    Single source of truth for every colour, size, space and motion value.
-   Imported ONCE from main.jsx, before index.css / app.css. Nothing else
+   Imported ONCE from main.jsx, before index.css. Nothing else
    may define a :root custom property (news.css keeps its own --nv-* aliases
    on .nv-root, built from these).
 
-   LOOK: "midnight ink" blue-black surfaces, a flat violet for actions and
-   the brand mark, desert-gold used ONLY for the UAE & MENA lens. No gradient
-   text, no glows, no decorative washes: colour is solid and means something.
-   Cyan survives only as the keyboard focus ring.
-   TYPE: Source Serif 4 for page headings (the same serif as the pitch deck),
-   Geist for everything else. Geist Mono only for real data: addresses,
-   tickers, prices, timings. Labels are sentence case, never tracked caps.
+   LOOK: "hold it to the light". Midnight-ink surfaces are the unexamined
+   room. A pale LIT surface (.lit) appears only where Seethru has looked
+   through something: the lens on the home page, the verdict sheet of a token
+   report, an outlet that counts. Never use .lit as decoration, or it stops
+   meaning anything. Flat violet for actions and the mark, desert gold ONLY for
+   the UAE & MENA lens. No gradients, no glows, no washes.
+   ENGRAVING: the rosette (components/guilloche.js) is drawn from a contract
+   address in the four --ink-* colours. It identifies; it never means risk.
+   TYPE: Source Serif 4 with its optical-size axis for page headings and
+   findings, Geist for everything else (heavy Geist = other people's claims).
+   Geist Mono only for addresses and raw data. Sentence case, never tracked caps.
+   MOTION: a page change opens like a lens (shell/transition.js); a verdict
+   sheet lights up when its data arrives; the home lens crosses once. Nothing
+   else moves without being asked.
    DARK IS THE DEFAULT, ALWAYS (crypto lives in dark mode). Light is opt-in:
-   <html data-theme="light">, set by the toggle in the top bar and persisted
+   <html data-theme="light">, set by the toggle in the header and persisted
    in localStorage ("sentinel-theme"). We do NOT follow prefers-color-scheme.
 
    HOUSE RULES
@@ -56,7 +63,9 @@
               --card-gap  --section-gap(-desktop)
    Radius     --radius-xs|sm|md|lg|xl|full
    Elevation  --shadow-sm|md|lg   --shadow-inset  --shadow-glow  --glow-violet
-   Texture    --texture-noise  --texture-grid
+   Texture    --texture-noise  --texture-grid  (legacy, unused by the shell)
+   Lit        --lit-bg  --lit-edge  + the .lit scope at the end of this file
+   Ink        --ink-1|2|3|4  (rosette engraving only)
    Motion     --ease-out|in-out|spring   --dur-fast|base|slow
    Layout     --sidebar-width --topbar-height --ticker-height --content-max
               --content-wide --z-sticky|overlay|drawer|toast  (mobile: 800px)
@@ -301,6 +310,14 @@
   --texture-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .075 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --texture-grid: rgba(139, 102, 255, 0.07);
 
+  /* ---- Lit surfaces + engraving inks (see LOOK) -------------------------- */
+  --lit-bg: #eceef6;
+  --lit-edge: #eceef6;
+  --ink-1: #a48cff;
+  --ink-2: #6fa8f5;
+  --ink-3: #54bccd;
+  --ink-4: #cf8be0;
+
   /* ---- Motion ----------------------------------------------------------- */
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
@@ -308,12 +325,13 @@
   --dur-fast: 120ms;
   --dur-base: 200ms;
   --dur-slow: 420ms;
+  --dur-lens: 560ms;
 
   /* ---- Layout ----------------------------------------------------------- */
-  --sidebar-width: 280px;
-  --topbar-height: 60px;
-  --ticker-height: 34px;
-  --content-max: 980px;
+  --sidebar-width: 0px; /* legacy: the sidebar became the header */
+  --topbar-height: 64px;
+  --ticker-height: 0px; /* legacy: the marquee became a static readout in the header */
+  --content-max: 1320px;
   --content-wide: 1320px;
   --z-sticky: 20;
   --z-overlay: 40;
@@ -439,6 +457,57 @@
 
   --texture-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.08  0 0 0 0 0.3  0 0 0 .06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   --texture-grid: rgba(90, 56, 214, 0.07);
+
+  --lit-bg: #ffffff;
+  --lit-edge: #b9b6d6;
+  --ink-1: #5a38d6;
+  --ink-2: #1f5fbf;
+  --ink-3: #0b6f85;
+  --ink-4: #8a2fa3;
+}
+
+/* ==========================================================================
+   LIT SCOPE: a pale sheet inside either theme. Re-points the role tokens to
+   values that are AA on --lit-bg. Aliases such as --good-fg are resolved on
+   :root, so they have to be restated here, not just the scales they come from.
+   ========================================================================== */
+.lit {
+  color-scheme: light;
+  --surface-raised: var(--lit-bg);
+  --surface-overlay: #dfe1ee;
+  --surface-sunken: #dfe1ee;
+  --surface-hover: #d5d8e8;
+  --border-subtle: #cfd2e2;
+  --border-default: #b4b7cf;
+  --border-strong: #8589a8;
+  --text-primary: #12122a;
+  --text-secondary: #41415e;
+  --text-tertiary: #585875;
+  --text-link: #4a2bbd;
+  --brand-400: #5b34d6;
+  --brand-500: #6f4bef;
+  --focus-ring: #4a2bbd;
+  --good-fg: #0b5f3e;
+  --caution-fg: #954108;
+  --danger-fg: #a81c37;
+  --info-fg: #5b34d6;
+  --risk-low: #1fae78;
+  --risk-caution: #d09c1c;
+  --risk-elevated: #ec7a17;
+  --risk-high: #dd4a28;
+  --risk-severe: #cf2343;
+  --risk-low-fg: #0b5f3e;
+  --risk-caution-fg: #6f4e00;
+  --risk-elevated-fg: #954108;
+  --risk-high-fg: #a3331d;
+  --risk-severe-fg: #a81c37;
+  --risk-track: #cfd2e2;
+  --ink-1: #5a38d6;
+  --ink-2: #1f5fbf;
+  --ink-3: #0b6f85;
+  --ink-4: #8a2fa3;
+  background: var(--lit-bg);
+  color: var(--text-primary);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -446,5 +515,6 @@
     --dur-fast: 0.01ms;
     --dur-base: 0.01ms;
     --dur-slow: 0.01ms;
+    --dur-lens: 0.01ms;
   }
 }

@@ -7,60 +7,42 @@ import { useAgentCaps } from '../agent/useAgentCaps'
 import { useAgentRun } from '../agent/useAgentRun'
 import { useConversation } from '../agent/useConversation'
 import ProcessTrace from './ProcessTrace'
-import CandidateCard from './CandidateCard'
-import CandidateSkeleton from './CandidateSkeleton'
-import HeroPreview from './HeroPreview'
-import Prose from './Prose'
 import Icon from './Icon'
-import { pluralize } from './format'
+import Prose from './Prose'
+import Rosette from './Rosette'
+import TokenResults from './TokenResults'
+import { chainLabel } from './candidate'
+import { detectInput } from './detect'
+import { QUESTIONS } from './findings'
 import './query.css'
 
-// Real example inputs. The address is Bonk's Solana mint; tickers resolve via
+// Real example inputs. The first address is Bonk's Solana mint; tickers resolve via
 // DexScreener search. None of the copy promises safety, only verification.
+const BONK = 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263'
+
 const MODE_COPY = {
   token: {
-    eyebrow: 'Token verification',
-    heading: 'Is it the real token, and can holders sell it?',
-    lede:
-      'Paste a contract address (Solana or an EVM chain such as Ethereum, Base or BNB Chain), a DexScreener link or a ticker. Seethru reads the market, the contract’s rules, owner powers and holders, tests whether real holders can sell, and flags copies of better-known tokens. Fixed rules set the 0 to 100 score, and every point shows its reason.',
-    placeholder: 'Contract address, link or ticker, e.g. BONK',
-    action: 'Verify',
-    working: 'Verifying…',
+    title: 'Token check',
+    heading: 'Is it the real token, and can you sell it?',
+    placeholder: 'Contract address, DexScreener link or ticker',
+    action: 'Check token',
     examples: [
-      {
-        icon: 'coins',
-        title: 'Contract address',
-        hint: 'Bonk on Solana · DezXAZ8z…',
-        text: 'DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',
-      },
-      { icon: 'search', title: 'Ticker lookup', hint: '$WIF, found via DexScreener', text: 'WIF' },
-      {
-        icon: 'chat',
-        title: 'Plain language',
-        hint: '“what do you know about POPCAT”',
-        text: 'what do you know about POPCAT',
-      },
+      { label: 'Bonk, by address', text: BONK },
+      { label: 'TRUMP, a ticker many tokens use', text: 'TRUMP' },
+      { label: 'WIF, by ticker', text: 'WIF' },
     ],
     zero: 'No token matched that input. Try the full contract address, or the exact ticker. Seethru will not guess.',
-    help: 'Tip: paste the full contract address to check one exact token. Tickers are shared by many clones.',
   },
   general: {
-    eyebrow: 'Ask Seethru',
-    heading: 'A second opinion before you trust a token or a headline.',
-    lede:
-      'Ask about a token, a company or a crypto story, in English or Arabic. Seethru decides which checks to run, runs them, and answers with a source behind each claim. It never calls anything safe.',
+    title: 'Ask Seethru',
+    heading: 'Ask about a token, a claim or a story.',
+    lede: 'Seethru picks the checks, runs them, and answers with numbered evidence. Write in English or Arabic.',
     placeholder: 'Ask about a token, address or story',
     action: 'Ask',
-    working: 'Working…',
     examples: [
-      {
-        icon: 'coins',
-        title: 'Verify a contract',
-        hint: 'Bonk on Solana · DezXAZ8z…',
-        text: 'Verify DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263',
-      },
-      { icon: 'newspaper', title: 'Follow a story', hint: 'Cross-checked across outlets', text: 'What is the latest on the Bitcoin ETF?' },
-      { icon: 'search', title: 'Check a ticker', hint: '$PEPE, every same-ticker clone listed', text: 'Check $PEPE' },
+      { text: `Verify ${BONK}`, label: 'Verify DezXAZ8z…PB263', runs: 'Runs a token check' },
+      { text: 'What is the latest on the Bitcoin ETF?', runs: 'Searches the news' },
+      { text: 'Check $PEPE', runs: 'Finds every token using that ticker' },
     ],
     zero: 'Nothing matched that question. Try a contract address, an exact ticker or a more specific story.',
   },
@@ -68,20 +50,27 @@ const MODE_COPY = {
 
 const COPY_FALLBACK = MODE_COPY.general
 
-// With the agent on, the middle example becomes the multi-tool showcase query.
-const AGENT_EXAMPLE = {
-  icon: 'layers',
-  title: 'Compare + cross-check',
-  hint: '$WIF vs $BONK and UAE regulation news',
-  text: 'Compare $WIF and $BONK and any UAE regulation news',
-}
-
-const PILLARS = [
-  { icon: 'globe', strong: '80+', label: 'news sources; reposts never count as confirmation' },
-  { icon: 'database', strong: '4', label: 'market and on-chain data sources' },
-  { icon: 'gauge', strong: 'Fixed rules', label: 'set every score, not the AI' },
-  { icon: 'link', strong: 'Every claim', label: 'links to its evidence' },
+// Questions only the agent can answer: several tools at once, checking a claim, Arabic.
+const AGENT_EXAMPLES = [
+  { text: 'Compare $WIF and $BONK and any UAE regulation news', runs: 'Runs two token checks and a UAE news search' },
+  {
+    text: 'Is this true? USDC 5vJmAfBjsS6wEHcgQGNm69P3fbyPmUU1dVfE5j1rraVZ now listed on Coinbase',
+    label: 'Is this true? “USDC 5vJmAf…rraVZ now listed on Coinbase”',
+    runs: 'Checks the claim against the exchange’s own market list',
+  },
+  { text: 'ما آخر أخبار تنظيم العملات الرقمية في الإمارات؟', runs: 'Searches UAE news and answers in Arabic' },
+  { text: 'Check $PEPE', runs: 'Finds every token using that ticker' },
 ]
+
+// What the page can already say about the input, before anything is sent.
+const HINTS = {
+  empty: 'An address names exactly one token. Anyone can reuse a ticker.',
+  solana: 'A Solana address. This checks exactly one token.',
+  evm: 'An Ethereum-style address. Seethru finds the chain it trades on.',
+  link: 'A DexScreener link. Seethru reads the token address from it.',
+  ticker: 'A ticker is only a name. Seethru lists the tokens it finds using it.',
+  text: 'Seethru looks for an address or a ticker in this sentence.',
+}
 
 // Backend accepts 500 characters (safety.MAX_QUERY_CHARS); say so instead of a misleading network error.
 const MAX_QUERY_CHARS = 500
@@ -109,6 +98,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
   const inputRef = useRef(null)
   const abortRef = useRef(null)
   const settledRef = useRef(false) // first terminal event wins (see onEvent)
+  const handledRef = useRef(null) // the handoff that has been submitted, so it runs once
   const inputId = useId()
 
   const [query, setQuery] = useState('')
@@ -138,18 +128,26 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
     if (!agentOn) return baseCopy
     return {
       ...baseCopy,
-      examples: baseCopy.examples.map((ex, i) => (i === 1 ? AGENT_EXAMPLE : ex)),
+      examples: AGENT_EXAMPLES,
       placeholder: followUp ? 'Follow up, e.g. compare it with BONK' : baseCopy.placeholder,
     }
   }, [agentOn, baseCopy, followUp])
   const agentStatus = agent.state.status
   const effStatus = isAgentRun ? (agentStatus === 'aborted' ? 'error' : agentStatus) : status
 
+  const typed = useMemo(() => detectInput(query), [query])
   const running = effStatus === 'running'
   const hasActivity = effStatus !== 'idle'
 
-  // Close the stream if the panel unmounts mid-query.
-  useEffect(() => () => abortRef.current?.(), [])
+  // Close the stream if the panel unmounts mid-query. A handoff whose stream was closed that way may run again, which is
+  // what lets it survive React's double mount in development.
+  useEffect(
+    () => () => {
+      abortRef.current?.()
+      handledRef.current = null
+    },
+    [],
+  )
 
   // "/" focuses the search box (like most search UIs), when this panel is visible.
   useEffect(() => {
@@ -278,7 +276,6 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
   )
 
   // "Full check" on the watchlist hands an address over: run it once per hand-off.
-  const handledRef = useRef(null)
   useEffect(() => {
     if (!handoff || running || handledRef.current === handoff.at) return
     handledRef.current = handoff.at
@@ -288,7 +285,8 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
 
   const onSubmit = (e) => {
     e.preventDefault()
-    submitQuery(query)
+    if (query.trim()) submitQuery(query)
+    else inputRef.current?.focus()
   }
 
   const runExample = (text) => {
@@ -341,8 +339,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
   // Cards: stream them in as they are verified; swap to the final list on done.
   const candidates = result?.candidates ?? candidateEvents.map((c) => c.candidate)
   const expected = stages.find((s) => s.step === 'orchestrate')?.total ?? candidateEvents[0]?.total ?? null
-  const remaining = expected != null ? Math.max(0, expected - candidateEvents.length) : candidateEvents.length ? 0 : 1
-  const pendingCards = running ? Math.min(3, remaining) : 0
+  const pending = running ? (expected != null ? Math.max(0, expected - candidateEvents.length) : candidateEvents.length ? 0 : 1) : 0
 
   const hasIncompleteData = candidates.some(
     (c) => c?.score?.data_completeness && c.score.data_completeness !== 'complete',
@@ -354,116 +351,142 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
   const showEmpty = noCandidates && !hasAnswer
   const suggestions = Array.isArray(result?.suggestions) ? result.suggestions.filter((x) => x?.contract_address) : []
 
-  return (
-    <div className={`qp ${hasActivity ? 'qp--active' : 'qp--idle'}`}>
-      <div className="qp-top">
-        <div className="qp-intro">
-          {hasActivity ? (
-            <h1 className="qp-title-compact">{copy.eyebrow}</h1>
-          ) : (
-            <h1 className="qp-title text-display-xl">{copy.heading}</h1>
-          )}
-          {!hasActivity && <p className="qp-lede">{copy.lede}</p>}
+  const results = (candidates.length > 0 || pending > 0) && (
+    <TokenResults candidates={candidates} pending={pending} expected={expected} running={running} seed={detectInput(submitted).address} />
+  )
 
-          <form className="searchbox-form" role="search" onSubmit={onSubmit}>
-            <label className="sr-only" htmlFor={inputId}>
-              {copy.placeholder}
-            </label>
-            <div className="searchbox">
-              <Icon name="search" size={20} className="searchbox-icon" />
-              <input
-                id={inputId}
-                ref={inputRef}
-                type="text"
-                dir="auto"
-                className="searchbox-input"
-                value={query}
-                onChange={(e) => {
-                  setQuery(e.target.value)
-                  if (inputError) setInputError(null)
-                }}
-                aria-invalid={inputError ? 'true' : undefined}
-                aria-describedby={inputError ? `${inputId}-err` : undefined}
-                placeholder={copy.placeholder}
-                disabled={running}
-                autoComplete="off"
-                autoCapitalize="off"
-                spellCheck={false}
-                enterKeyHint="search"
-              />
-              {!query && !running && (
-                <kbd className="searchbox-kbd" aria-hidden="true">
-                  /
-                </kbd>
-              )}
-              {running ? (
-                // distinct keys: React must REPLACE the node. Re-using one <button> and flipping its type from
-                // "button" to "submit" inside the click made the browser run the new type's activation
-                // behaviour, so "Cancel" re-submitted the form and the query restarted (seen live).
-                <button key="cancel" type="button" className="btn btn-secondary searchbox-btn" onClick={cancel}>
-                  Cancel
-                </button>
-              ) : (
-                <button key="submit" type="submit" className="btn btn-primary searchbox-btn" disabled={!query.trim()}>
-                  {copy.action}
-                  <Icon name="arrow-right" size={16} />
-                </button>
-              )}
-            </div>
-          </form>
-          {inputError && (
-            <p className="qp-input-error" id={`${inputId}-err`} role="alert">
-              {inputError}
-            </p>
-          )}
-          {agentOn && <FollowUpContext conversation={convo.conversation} onClear={clearMemory} showHint={hasActivity} />}
+  // Notes about the input belong at the top; notes about the wording of the summary belong with the summary.
+  const notes = result?.warnings ?? []
+  const topNotes = showEmpty ? notes : notes.filter((w) => /^The address you pasted/.test(w))
+  const summaryNotes = notes.filter((w) => !topNotes.includes(w))
 
-          {!hasActivity && (
-            <>
-              <p className="qp-examples-label text-label text-tertiary" id={`${inputId}-ex`}>
-                Try an example
-              </p>
-              <ul className="examples" aria-labelledby={`${inputId}-ex`}>
-                {copy.examples.map((ex) => (
-                  <li key={ex.text}>
-                    <button type="button" className="example" onClick={() => runExample(ex.text)}>
-                      <span className="example-icon">
-                        <Icon name={ex.icon} size={18} />
-                      </span>
-                      <span className="example-text">
-                        <span className="example-title">{ex.title}</span>
-                        <span className="example-hint">{ex.hint}</span>
-                      </span>
-                      <Icon name="arrow-right" size={16} className="example-go" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-              <ul className="pillars" aria-label="What Seethru checks">
-                {PILLARS.map((p) => (
-                  <li key={p.label} className="pillar">
-                    <Icon name={p.icon} size={18} />
-                    <span>
-                      <strong>{p.strong}</strong> {p.label}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </>
+  const progress = !isAgentRun && (
+    <ProcessTrace
+      stages={stages}
+      candidateEvents={candidateEvents}
+      running={running}
+      finished={status === 'done'}
+      failed={status === 'error'}
+      startedAt={startedAt}
+      endedAt={endedAt}
+    />
+  )
+  // Finished, and the search box still shows the query: the one-line trace takes the place of the recap.
+  const progressInRecap = Boolean(progress) && status === 'done' && query.trim() === submitted
+
+  const summary = (running || result) && !showEmpty && (
+    <section className="answer" aria-label="AI summary" aria-live="polite">
+      <header className="answer-head">
+        <h2 className="answer-title">
+          {noCandidates ? (suggestions.length > 0 ? 'No exact match' : 'Answer') : result?.summary_source === 'deterministic' ? 'Data summary' : 'AI summary'}
+        </h2>
+        <span className="answer-note">
+          {noCandidates
+            ? 'Nothing here is a safety verdict.'
+            : result?.summary_source === 'deterministic'
+              ? 'Written by code from the data in the report, without an AI model.'
+              : 'Written from the data in the report. The AI cannot change the score.'}
+        </span>
+      </header>
+      {result ? (
+        <>
+          <Prose>{result.answer}</Prose>
+          {summaryNotes.length > 0 && (
+            <ul className="answer-notes">
+              {summaryNotes.map((w) => (
+                <li key={w}>{w}</li>
+              ))}
+            </ul>
           )}
+        </>
+      ) : (
+        <div className="answer-skeleton" aria-hidden="true">
+          <span className="skeleton" style={{ width: '92%', height: 14 }} />
+          <span className="skeleton" style={{ width: '84%', height: 14 }} />
+          <span className="skeleton" style={{ width: '58%', height: 14 }} />
         </div>
+      )}
+    </section>
+  )
 
-        {!hasActivity && <HeroPreview />}
+  return (
+    <div className={`qp qp--${mode} ${hasActivity ? 'qp--active' : 'qp--idle'}`}>
+      <div className="qp-intro">
+        {mode === 'token' && !hasActivity && (
+          <Rosette key={typed.address ?? 'blank'} seed={typed.address ?? 'seethru'} size={260} className="qp-engraving" draw />
+        )}
+        <h1 className={hasActivity ? 'sr-only' : 'qp-title'}>{hasActivity ? copy.title : copy.heading}</h1>
+        {!hasActivity && copy.lede && <p className="qp-lede">{copy.lede}</p>}
+
+        <form className="searchbox-form" role="search" onSubmit={onSubmit}>
+          <label className="sr-only" htmlFor={inputId}>
+            {copy.placeholder}
+          </label>
+          <div className="searchbox">
+            <span className="searchbox-mark" aria-hidden="true">
+              {typed.address ? <Rosette key={typed.address} seed={typed.address} size={44} draw /> : <Icon name="search" size={22} />}
+            </span>
+            <input
+              id={inputId}
+              ref={inputRef}
+              type="text"
+              dir="auto"
+              className={`searchbox-input ${typed.kind === 'solana' || typed.kind === 'evm' ? 'searchbox-input--address' : ''}`}
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value)
+                if (inputError) setInputError(null)
+              }}
+              aria-invalid={inputError ? 'true' : undefined}
+              aria-describedby={inputError ? `${inputId}-err` : mode === 'token' ? `${inputId}-hint` : undefined}
+              placeholder={copy.placeholder}
+              disabled={running}
+              autoComplete="off"
+              autoCapitalize="off"
+              spellCheck={false}
+              enterKeyHint="search"
+            />
+            {running ? (
+              // distinct keys: React must REPLACE the node. Re-using one <button> and flipping its type from
+              // "button" to "submit" inside the click made the browser run the new type's activation
+              // behaviour, so "Cancel" re-submitted the form and the query restarted (seen live).
+              <button key="cancel" type="button" className="btn btn-secondary searchbox-btn" onClick={cancel}>
+                Cancel
+              </button>
+            ) : (
+              <button key="submit" type="submit" className="btn btn-primary searchbox-btn">
+                {copy.action}
+              </button>
+            )}
+          </div>
+        </form>
+        {inputError && (
+          <p className="qp-input-error" id={`${inputId}-err`} role="alert">
+            {inputError}
+          </p>
+        )}
+        {mode === 'token' && !hasActivity && !inputError && (
+          <p className="qp-hint" id={`${inputId}-hint`}>
+            {HINTS[typed.kind]}
+          </p>
+        )}
+        {agentOn && <FollowUpContext conversation={convo.conversation} onClear={clearMemory} showHint={hasActivity} />}
       </div>
+
+      {!hasActivity && (mode === 'token' ? <TokenIdle examples={copy.examples} onPick={runExample} /> : <AskIdle examples={copy.examples} onPick={runExample} />)}
 
       {hasActivity && (
         <div className="qp-results" aria-busy={running}>
           <div className="qp-recap">
-            <p className="qp-recap-text">
-              {running ? 'Checking' : effStatus === 'done' ? 'Results for' : 'Query'}
-              <q className="qp-recap-query" dir="auto">{submitted}</q>
-            </p>
-            <button type="button" className="btn btn-ghost btn-sm" onClick={reset}>
+            {progressInRecap ? (
+              progress
+            ) : (
+              <p className="qp-recap-text">
+                {running ? 'Checking' : effStatus === 'done' ? 'Results for' : 'Query'}
+                <q className="qp-recap-query" dir="auto">{submitted}</q>
+              </p>
+            )}
+            <button type="button" className="btn btn-secondary btn-sm" onClick={reset}>
               New check
             </button>
           </div>
@@ -478,66 +501,15 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
             />
           ) : (
             <>
-              <ProcessTrace
-                stages={stages}
-                candidateEvents={candidateEvents}
-                running={running}
-                finished={status === 'done'}
-                failed={status === 'error'}
-                startedAt={startedAt}
-                endedAt={endedAt}
-              />
+              {!progressInRecap && progress}
 
               {status === 'error' && (
                 <ErrorBanner message={error} onRetry={() => submitQuery(submitted)} canRetry={!running} />
               )}
 
-              {(running || result) && !showEmpty && (
-                <section className="answer card" aria-label="AI summary" aria-live="polite">
-                  <header className="answer-head">
-                    <span className="answer-badge">
-                      <Icon name={noCandidates ? 'info' : 'sparkle'} size={14} />
-                      {noCandidates ? 'Seethru' : result?.summary_source === 'deterministic' ? 'Data summary' : 'AI summary'}
-                    </span>
-                    <span className="answer-note">
-                      {noCandidates
-                        ? 'Nothing here is a safety verdict.'
-                        : result?.summary_source === 'deterministic'
-                          ? 'Generated directly from the verified data below, without an AI model. Scores are rule-based.'
-                          : 'Written from the verified data below. Scores are rule-based, not model output.'}
-                    </span>
-                  </header>
-                  {result ? (
-                    <Prose>{result.answer}</Prose>
-                  ) : (
-                    <div className="answer-skeleton" aria-hidden="true">
-                      <span className="skeleton" style={{ width: '92%', height: 14 }} />
-                      <span className="skeleton" style={{ width: '84%', height: 14 }} />
-                      <span className="skeleton" style={{ width: '58%', height: 14 }} />
-                    </div>
-                  )}
-                </section>
-              )}
-
-              {suggestions.length > 0 && (
-                <div className="qp-suggest" role="group" aria-label="Closest matches">
-                  <p className="qp-suggest-label text-label text-tertiary">Did you mean</p>
-                  <ul className="qp-suggest-list">
-                    {suggestions.map((x) => (
-                      <li key={`${x.chain}-${x.contract_address}`}>
-                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => runExample(x.contract_address)}>
-                          {x.ticker || 'token'}
-                          {x.name && x.name !== x.ticker ? ` · ${x.name}` : ''} · {x.chain}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-              {result?.warnings?.length > 0 && (
+              {topNotes.length > 0 && (
                 <div className="qp-stack">
-                  {result.warnings.map((w, i) => (
+                  {topNotes.map((w, i) => (
                     <div key={i} className="banner banner--warn">
                       <Icon name="alert" />
                       <div className="banner-body">{w}</div>
@@ -556,26 +528,38 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
                 </div>
               )}
 
-              {(candidates.length > 0 || pendingCards > 0) && (
-                <div className="qp-candidates">
-                  <h2 className="qp-section-title">
-                    {candidates.length > 0 ? pluralize(candidates.length, 'candidate') + ' checked' : 'Checking candidates'}
-                  </h2>
-                  <div className="card-grid">
-                    {candidates.map((c, i) => (
-                      <CandidateCard key={i} candidate={c} />
+              {/* On Token check the report is the answer, so it comes first and nothing jumps when the summary arrives. */}
+              {mode === 'token' ? (
+                <>
+                  {results}
+                  {summary}
+                </>
+              ) : (
+                <>
+                  {summary}
+                  {results}
+                </>
+              )}
+
+              {suggestions.length > 0 && (
+                <div className="qp-suggest" role="group" aria-label="Closest matches">
+                  <p className="qp-suggest-label">Did you mean</p>
+                  <ul className="qp-suggest-list">
+                    {suggestions.map((x) => (
+                      <li key={`${x.chain}-${x.contract_address}`}>
+                        <button type="button" className="btn btn-secondary btn-sm" onClick={() => runExample(x.contract_address)}>
+                          {x.ticker || 'token'}
+                          {x.name && x.name !== x.ticker ? `, ${x.name}` : ''} on {chainLabel(x.chain)}
+                        </button>
+                      </li>
                     ))}
-                    {Array.from({ length: pendingCards }, (_, i) => (
-                      <CandidateSkeleton key={`sk-${i}`} />
-                    ))}
-                  </div>
+                  </ul>
                 </div>
               )}
 
               {showEmpty && (
                 <div className="zero-result">
-                  <Icon name="search" size={28} />
-                  <p className="zero-result-title">Nothing to verify</p>
+                  <p className="zero-result-title">Nothing to check</p>
                   <p className="zero-result-text">{copy.zero}</p>
                 </div>
               )}
@@ -584,5 +568,70 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
         </div>
       )}
     </div>
+  )
+}
+
+/** Token check before a check: examples, and the questions every report answers with what each can add to the score. */
+function TokenIdle({ examples, onPick }) {
+  return (
+    <>
+      <p className="qp-try">
+        Try{' '}
+        {examples.map((ex) => (
+          <button key={ex.text} type="button" onClick={() => onPick(ex.text)}>
+            {ex.label}
+          </button>
+        ))}
+      </p>
+      <section className="blank" aria-labelledby="blank-title">
+        <div className="blank-intro">
+          <h2 id="blank-title">What a report answers</h2>
+          <p>
+            Every token gets the same nine questions. Fixed rules turn the answers into points, and the points add up to a score from
+            0 to 100. More points mean more warning signs.
+          </p>
+          <p>Zero never means safe. It means nothing was found today.</p>
+          <p>The pattern is drawn from the contract address. A copy has another address, so it gets another pattern.</p>
+        </div>
+        <table className="blank-table">
+          <thead>
+            <tr>
+              <th scope="col">Question</th>
+              <th scope="col">Where the answer comes from</th>
+              <th scope="col">Points it can add</th>
+            </tr>
+          </thead>
+          <tbody>
+            {QUESTIONS.map((r) => (
+              <tr key={r.id}>
+                <th scope="row">{r.q}</th>
+                <td>{r.how}</td>
+                <td>{r.stake}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </>
+  )
+}
+
+/** Ask before a question: things to ask, written the way people ask them. */
+function AskIdle({ examples, onPick }) {
+  return (
+    <section className="asks" aria-label="Example questions">
+      <ul>
+        {examples.map((ex) => (
+          <li key={ex.text}>
+            <button type="button" onClick={() => onPick(ex.text)}>
+              <span className="asks-q" dir="auto">
+                {ex.label ?? ex.text}
+              </span>
+              <span className="asks-runs">{ex.runs}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

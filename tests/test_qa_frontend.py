@@ -7,6 +7,9 @@ import subprocess
 
 import pytest
 
+import app
+import score
+
 FRONTEND = pathlib.Path(__file__).resolve().parent.parent / "frontend" / "src"
 NODE = shutil.which("node")
 pytestmark = pytest.mark.skipif(NODE is None, reason="node not installed")
@@ -33,9 +36,66 @@ console.log(JSON.stringify(cases.map((c) => {{ const r = parseReason(c); return 
 
 def test_sidebar_lists_only_sources_the_pipeline_calls():
     """Solscan was listed as a data source but is never called (creator history runs on Helius)."""
-    src = (FRONTEND / "components" / "SidebarInfo.jsx").read_text()
-    line = next(l for l in src.splitlines() if l.startswith("const SOURCES"))
-    assert "Solscan" not in line and "DexScreener" in line and "GoPlus" in line
+    src = (FRONTEND / "components" / "sources.js").read_text()  # shown on the About page (the sidebar is gone)
+    assert "Solscan" not in src
+    for name in ("DexScreener", "GeckoTerminal", "Birdeye", "Helius", "GoPlus"):
+        assert name in src, name
+
+
+def test_report_points_match_the_weights_that_set_the_score():
+    """Token check tells people how many points each question can add; those numbers must be the real ones."""
+    points = run_js(f"""
+import {{ POINTS }} from '{(FRONTEND / "components" / "findings.js").as_uri()}'
+console.log(JSON.stringify(POINTS))
+""")
+    assert points == {
+        "unsellableFloor": score.UNSELLABLE_FLOOR,
+        "mint": score.WEIGHT_MINT_NOT_RENOUNCED,
+        "freeze": score.WEIGHT_FREEZE_NOT_RENOUNCED,
+        "owner": max(score.MAX_OWNER_POWERS, score.WEIGHT_PERMANENT_DELEGATE, score.WEIGHT_CLOSED_SOURCE),
+        "liquidity": score.WEIGHT_LOW_LIQUIDITY,
+        "nearZero": score.WEIGHT_NEAR_ZERO_LIQUIDITY,
+        "staged": max(score.WEIGHT_STAGED_MARKET_TWO, score.WEIGHT_NO_CORROBORATION),
+        "pool": score.WEIGHT_LP_WITHDRAWABLE,
+        "holders": score.WEIGHT_HOLDER_CONCENTRATION,
+        "copy": app.WEIGHT_IMPERSONATION,
+        "copyShared": app.WEIGHT_IMPERSONATION_CONFIRMED_SOCIAL,
+        "mismatch": score.WEIGHT_TICKER_MISMATCH,
+        "trading": max(score.WEIGHT_YOUNG_PAIR, score.WEIGHT_SELL_PRESSURE, score.WEIGHT_ACCELERATING_SELLOFF, score.WEIGHT_DEAD_PAIRS),
+    }
+
+
+def test_report_shows_every_reason_and_its_points_add_up():
+    """The bar under the score is stacked from the backend's reasons, so none may go missing between the two."""
+    reasons = ["low liquidity ($1,312) (+25)", "young pair (1059 min old) (+6)", "17/18 pairs look dead/abandoned (near-zero liquidity) (+10)",
+               "mint authority NOT renounced (+30)", "a reason nobody has written a question for (+7)"]
+    report = run_js(f"""
+import {{ buildReport }} from '{(FRONTEND / "components" / "findings.js").as_uri()}'
+const candidate = {{ chain: 'solana', tool_results: {{}}, score: {{ risk_score: 78, reasons: {json.dumps(reasons)} }} }}
+console.log(JSON.stringify(buildReport(candidate, null)))
+""")
+    assert sum(s["points"] for s in report["segments"]) == 78
+    shown = json.dumps(report).lower()
+    for text in ("$1,312", "1059 min old", "17/18 pairs", "nobody has written a question for"):
+        assert text in shown, text
+
+
+def test_report_does_not_warn_about_powers_nobody_can_use():
+    """Live: PEPE is renounced, so score.py ignores its pause function, yet the report warned "Transfers can be paused"."""
+    rows = run_js(f"""
+import {{ buildReport }} from '{(FRONTEND / "components" / "findings.js").as_uri()}'
+const row = (extra) => {{
+  const data = {{ found: true, owner_renounced: true, hidden_owner: false, can_take_back_ownership: false, transfer_pausable: true, lp_top_unlocked_percent: 0.2, ...extra }}
+  const r = buildReport({{ chain: 'ethereum', tool_results: {{ goplus: {{ status: 'ok', data }} }}, score: {{ risk_score: 0, reasons: [] }} }}, null)
+  return ['owner', 'pool'].map((id) => r.rows.find((x) => x.id === id))
+}}
+console.log(JSON.stringify([row({{}}), row({{ hidden_owner: true }}), row({{ owner_renounced: false }}), row({{ is_open_source: false }})]))
+""")
+    (owner, pool), (hidden, _), (held, _), (closed, _) = rows
+    assert owner["status"] == "good" and "pause transfers" in owner["notes"][0]
+    assert hidden["status"] == "bad" and held["status"] == "bad"
+    assert closed["status"] == "bad" and "not published" in closed["answer"]
+    assert "0%" not in pool["answer"]
 
 
 def test_query_panel_never_hides_a_backend_answer_behind_the_empty_state():

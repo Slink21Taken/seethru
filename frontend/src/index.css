@@ -2,7 +2,7 @@
    Seethru — index.css
    Fonts, reset, base typography and shared primitives. All values come from
    tokens.css (imported first in main.jsx). Component CSS lives next to each
-   component; the app shell lives in app.css.
+   component; the site shell lives in shell/shell.css.
    ========================================================================== */
 
 /* ---- Fonts (self-hosted, OFL — see public/fonts). No third-party requests. */
@@ -24,7 +24,8 @@
 
 @font-face {
   font-family: 'Source Serif 4';
-  src: url('/fonts/source-serif-4-latin-wght-normal.woff2') format('woff2');
+  /* The optical-size axis matters: at 60pt the serif sharpens into a display cut. */
+  src: url('/fonts/source-serif-4-latin-opsz-normal.woff2') format('woff2');
   font-weight: 200 900;
   font-style: normal;
   font-display: swap;
@@ -60,7 +61,7 @@ html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
   background: var(--surface-base);
-  scroll-padding-top: calc(var(--topbar-height) + var(--ticker-height) + var(--space-4));
+  scroll-padding-top: calc(var(--topbar-height) + var(--space-4));
 }
 
 html,

@@ -252,7 +252,7 @@ export default function AgentResults({ state, onFollowUp, onRetry, zeroText }) {
 
       {(candidates.length > 0 || pendingCards > 0) && (
         <div className="qp-candidates">
-          <h2 className="qp-section-title">{candidates.length > 0 ? `${pluralize(candidates.length, 'candidate')} checked` : 'Checking candidates'}</h2>
+          <h2 className="qp-section-title">{candidates.length > 0 ? `${pluralize(candidates.length, 'token')} checked` : 'Checking tokens'}</h2>
           <div className="card-grid">
             {candidates.map((c) => (
               <div key={c.key} className="ag-cand" id={`ag-cand-${c.key}`.replace(/[^A-Za-z0-9_-]/g, '_')}>

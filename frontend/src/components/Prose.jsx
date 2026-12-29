@@ -50,11 +50,12 @@ const COMPONENTS = {
   },
 }
 
+// Models separate numbers and units with a narrow no-break space, which Geist draws almost without width.
 export default function Prose({ children, className = '' }) {
   return (
     <div className={`prose ${className}`.trim()} dir={textDir(children)}>
       <ReactMarkdown remarkPlugins={[remarkGfm]} components={COMPONENTS}>
-        {String(children ?? '')}
+        {String(children ?? '').replace(/\u202f/g, '\u00a0')}
       </ReactMarkdown>
     </div>
   )

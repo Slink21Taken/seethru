@@ -2,8 +2,11 @@
 
 import { useEffect } from 'react'
 import Icon from '../components/Icon'
+import Rosette from '../components/Rosette'
+import Ruler from '../components/Ruler'
+import { chainLabel } from '../components/candidate'
 import { fmtRelative, fmtUsdCompact, truncateMiddle } from '../components/format'
-import { riskBand, riskTextVar } from '../components/riskBand'
+import { riskBand, riskTextVar, RISK_LABELS } from '../components/riskBand'
 import { linkTelegram, markRead, refresh, removeToken, setNotify, tokenId, unlinkTelegram, useWatch } from './watchStore'
 import './watch.css'
 
@@ -12,14 +15,14 @@ const SEVERITY = { critical: 'Critical', warning: 'Warning', info: 'Notice' }
 function Delivery({ w }) {
   const canNotify = typeof Notification !== 'undefined'
   return (
-    <section className="card wt-card" aria-labelledby="wt-delivery">
-      <h2 className="qp-section-title" id="wt-delivery">Where alerts go</h2>
+    <section className="wt-part" aria-labelledby="wt-delivery">
+      <h2 className="wt-h" id="wt-delivery">Where alerts go</h2>
       <p className="wt-note">Alerts always appear here. Telegram also works when this page is closed.</p>
       <div className="wt-actions">
         {w.telegram.available &&
           (w.telegram.linked ? (
             <button type="button" className="btn btn-secondary btn-sm" onClick={unlinkTelegram} disabled={w.busy === 'telegram'}>
-              <Icon name="check" size={14} /> Telegram connected · Disconnect
+              <Icon name="close" size={14} /> Disconnect Telegram
             </button>
           ) : (
             <button type="button" className="btn btn-primary btn-sm" onClick={linkTelegram} disabled={w.busy === 'telegram'}>
@@ -39,10 +42,10 @@ function Delivery({ w }) {
 function Alerts({ w }) {
   if (w.items.length === 0 && w.alerts.length === 0) return null
   return (
-    <section className="card wt-card" aria-labelledby="wt-alerts">
+    <section className="wt-part" aria-labelledby="wt-alerts">
       <div className="wt-head">
-        <h2 className="qp-section-title" id="wt-alerts">
-          Alerts {w.unread > 0 && <span className="wt-badge">{w.unread} new</span>}
+        <h2 className="wt-h" id="wt-alerts">
+          {w.unread > 0 ? `${w.unread} new ${w.unread === 1 ? 'alert' : 'alerts'}` : 'Alerts'}
         </h2>
         {w.unread > 0 && (
           <button type="button" className="btn btn-ghost btn-sm" onClick={markRead} disabled={w.busy === 'read'}>
@@ -55,15 +58,18 @@ function Alerts({ w }) {
       ) : (
         <ul className="wt-alerts" aria-live="polite">
           {w.alerts.map((a) => (
-            <li key={a.id} className={`wt-alert wt-alert--${SEVERITY[a.severity] ? a.severity : 'info'} ${a.read ? '' : 'wt-alert--new'}`}>
+            <li key={a.id} className={`wt-alert wt-alert--${SEVERITY[a.severity] ? a.severity : 'info'} ${a.read ? '' : 'wt-alert--new lit'}`}>
               <Icon name={a.severity === 'info' ? 'info' : 'alert'} size={18} />
               <div>
                 <p className="wt-alert-msg">
                   <strong>{a.label}</strong> <span className="wt-sev">{SEVERITY[a.severity] ?? 'Notice'}</span>
                 </p>
                 <p>{a.message}</p>
-                <p className="wt-meta">{a.chain} · {truncateMiddle(a.address, 6, 4)} · {fmtRelative(a.created_at)}</p>
+                <p className="wt-meta">
+                  {chainLabel(a.chain)} <code>{truncateMiddle(a.address, 6, 4)}</code>
+                </p>
               </div>
+              <span className="wt-alert-when">{fmtRelative(a.created_at)}</span>
             </li>
           ))}
         </ul>
@@ -74,30 +80,37 @@ function Alerts({ w }) {
 
 function Items({ w, onCheck }) {
   return (
-    <section className="card wt-card" aria-labelledby="wt-items">
-      <h2 className="qp-section-title" id="wt-items">
-        Saved tokens <span className="wt-count tnum">{w.items.length} of {w.limits.max_items}</span>
-      </h2>
+    <section className="wt-part" aria-labelledby="wt-items">
+      <div className="wt-head">
+        <h2 className="wt-h" id="wt-items">Saved tokens</h2>
+        <span className="wt-count tnum">
+          {w.items.length} of {w.limits.max_items}
+        </span>
+      </div>
       <ul className="wt-items">
         {w.items.map((i) => (
           <li key={tokenId(i.chain, i.address)} className="wt-item">
+            <Rosette seed={i.address} size={56} />
             <div className="wt-item-id">
               <strong>{i.label}</strong>
               <span className="wt-meta">
-                {i.chain} · <code title={i.address}>{truncateMiddle(i.address, 6, 4)}</code>
+                {chainLabel(i.chain)} <code title={i.address}>{truncateMiddle(i.address, 6, 4)}</code>
               </span>
             </div>
-            <div className="wt-item-facts">
-              <span className="tnum" style={{ color: riskTextVar(riskBand(i.risk_score)) }}>
-                {i.risk_score == null ? 'Not scored' : `Risk ${i.risk_score}/100`}
-              </span>
-              <span className="wt-meta tnum">Liquidity {fmtUsdCompact(i.liquidity_usd)}</span>
-              <span className="wt-meta">
-                {i.failures > 0 ? 'Last check got no data' : i.confirming ? 'Change seen, confirming' : `Checked ${fmtRelative(i.checked_at) || 'just now'}`}
-              </span>
+            <div className="wt-item-score" style={{ color: riskTextVar(riskBand(i.risk_score)) }}>
+              {i.risk_score == null ? 'Not scored' : `${i.risk_score}, ${RISK_LABELS[riskBand(i.risk_score)].toLowerCase()}`}
+              <Ruler score={i.risk_score} compact />
+            </div>
+            <div className="wt-item-fact">
+              <span className="wt-meta">Liquidity</span>
+              {fmtUsdCompact(i.liquidity_usd)}
+            </div>
+            <div className="wt-item-fact">
+              <span className="wt-meta">Last check</span>
+              {i.failures > 0 ? 'Got no data' : i.confirming ? 'Change seen, confirming' : fmtRelative(i.checked_at) || 'Just now'}
             </div>
             <div className="wt-item-actions">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => onCheck(i.address)}>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={(e) => onCheck(i.address, e)}>
                 Full check
               </button>
               <button
@@ -126,8 +139,8 @@ export default function WatchView({ onCheck }) {
   return (
     <div className="wt">
       <header>
-        <h1 className="wt-title text-display-sm">Watchlist</h1>
-        <p className="wt-note">
+        <h1 className="wt-title">Watchlist</h1>
+        <p className="wt-lede">
           Saved tokens are re-checked about every {w.limits.interval_minutes} minutes. You get an alert when liquidity drains, the
           risk score jumps, an authority comes back or selling may be blocked. Each change is confirmed by a second check first.
         </p>
@@ -142,7 +155,6 @@ export default function WatchView({ onCheck }) {
 
       {w.status === 'off' ? (
         <div className="zero-result">
-          <Icon name="bell" size={28} />
           <p className="zero-result-title">The watchlist is switched off on this server</p>
         </div>
       ) : (
@@ -155,10 +167,9 @@ export default function WatchView({ onCheck }) {
             </>
           ) : (
             <div className="zero-result">
-              <Icon name="bell" size={28} />
-              <p className="zero-result-title">No saved tokens yet</p>
-              <p className="zero-result-text">Check a token, then choose Watch on its card.</p>
-              <button type="button" className="btn btn-primary" onClick={() => onCheck('')}>
+                  <p className="zero-result-title">No saved tokens yet</p>
+              <p className="zero-result-text">Check a token, then choose Watch in its report.</p>
+              <button type="button" className="btn btn-primary" onClick={(e) => onCheck('', e)}>
                 Check a token
               </button>
             </div>

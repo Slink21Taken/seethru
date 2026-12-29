@@ -1,0 +1,74 @@
+/* Coins: a logo disc inside a milled rim. Size comes from the parent through width. */
+
+.coin {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 0.01px solid transparent;
+  border-radius: 50%;
+  background: var(--rim);
+  container-type: inline-size;
+}
+
+.coin > :is(img, svg) {
+  position: absolute;
+  inset: 7%;
+  display: block;
+  width: 86%;
+  height: 86%;
+  border-radius: 50%;
+  background: #14142a;
+}
+
+/* The milled edge: short strokes around the rim. */
+.coin::after {
+  content: '';
+  position: absolute;
+  inset: 1.4%;
+  border: 2.6cqw dotted rgb(255 255 255 / 0.34);
+  border-radius: 50%;
+}
+
+.coin3d {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  transform-style: preserve-3d;
+}
+
+.coin3d > * {
+  position: absolute;
+  inset: 0;
+}
+
+.coin3d-edge {
+  border-radius: 50%;
+  background: var(--rim);
+  transform: translateZ(calc(var(--z) * 1px));
+}
+
+.coin3d-front {
+  backface-visibility: hidden;
+  transform: translateZ(5px);
+}
+
+.coin.coin3d-back {
+  --rim: #b4b7cf;
+  border: 0;
+  background: var(--lit-bg);
+  box-shadow: inset 0 0 0 5px var(--border-default);
+  backface-visibility: hidden;
+  transform: rotateY(180deg) translateZ(5px);
+}
+
+.coin.coin3d-back::after {
+  border-color: var(--lit-bg);
+}
+
+.coin3d-back > .rosette {
+  background: none;
+}
