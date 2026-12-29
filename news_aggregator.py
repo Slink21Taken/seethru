@@ -37,6 +37,7 @@ log = logging.getLogger("sentinel.news")
 CACHE_TTL = 300.0            # seconds a source / result is "fresh"
 STALE_MAX = 6 * 3600.0       # how long stale data may still be served on error
 GLOBAL_DEADLINE = 12.0       # seconds one aggregation wave waits for its sources
+MARKET_WAIT = 6.0              # header prices: wait this long for CoinGecko, then use the fallback
 THIN_DEADLINE = 18.0         # ... and while fewer than THIN_SHARE of them are in (a cold start on a slow host)
 THIN_SHARE = 0.8
 PATIENT_DEADLINE = 40.0      # the News page and the start-up warm-up have no 30 s limit of their own: they wait longer, until
@@ -292,6 +293,24 @@ def _market_block(used: dict[str, nf.FetchResult], mode: str, t_start: float) ->
     if frag.get("trending"):
         block["trending"] = frag["trending"]
     return block
+
+
+def market_prices() -> dict:
+    """{"BTC": {"usd", "change_24h_pct"}, ...} for the page header: one small cached source, not a news wave. {} when unknown."""
+    src = ns.BY_ID["coingecko_price"]
+    key = (src.id,)
+    res = _cache_get(key)
+    if src.enabled and (res is None or time.time() - res.fetched_at >= _fresh_for(src, False)):
+        try:
+            new = _submit_fetch(key, src, "", 1, False).result(timeout=MARKET_WAIT)     # shared with a wave that is running
+        except Exception:  # noqa: BLE001 - incl. TimeoutError: it ends in the background and lands in the cache
+            new = None
+        if new is not None and new.error is None:
+            res = new
+        elif res is not None and time.time() - res.fetched_at >= STALE_MAX:
+            res = None
+    block = _market_block({src.id: res} if res is not None else {}, "full", time.time())
+    return (block or {}).get("prices") or {}
 
 
 # --------------------------------------------------------------------------

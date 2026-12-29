@@ -1,8 +1,8 @@
-// BTC / ETH / SOL prices for the header, from the news briefing's `market` block (refreshed every 5 minutes, matching
-// the server cache). Null until there is something real to show.
+// BTC / ETH / SOL prices for the header, from GET /market (refreshed every 5 minutes, matching the server cache). Empty
+// until there is something real to show.
 
 import { useEffect, useState } from 'react'
-import { fetchNewsBriefing } from '../api'
+import { fetchMarket } from '../api'
 
 const SYMBOLS = ['BTC', 'ETH', 'SOL']
 const REFRESH_MS = 5 * 60 * 1000
@@ -22,8 +22,8 @@ export function useMarket() {
   useEffect(() => {
     const ctl = new AbortController()
     const load = () =>
-      fetchNewsBriefing(undefined, { hours: 24, limit: 1, signal: ctl.signal })
-        .then((d) => setPrices(parsePrices(d?.market)))
+      fetchMarket({ signal: ctl.signal })
+        .then((d) => setPrices(parsePrices(d)))
         .catch(() => {})
     load()
     const id = setInterval(load, REFRESH_MS)

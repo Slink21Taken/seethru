@@ -149,6 +149,7 @@ WEIGHT_IMPERSONATION_CONFIRMED_SOCIAL = 25
 KEEPALIVE_SECONDS = 10.0            # SSE comment frame cadence while work is in flight
 CANDIDATE_CONCURRENCY = 4           # candidates verified in parallel (bounded semaphore)
 CANDIDATE_TIMEOUT_SECONDS = 45.0    # hard ceiling for ONE candidate's verify+score
+NEWS_WARM_EVERY_SECONDS = 300.0     # the aggregator's own cache lives this long
 NEWS_CONTEXT_WAIT_SECONDS = 2.5     # max extra wait for news_context after scoring (Ask, which quotes it, and the sync path)
 NEWS_CONTEXT_GRACE_SECONDS = 0.3    # token stream: long enough for a cached lookup only; a fresh one takes 2.6-8 s
 NEWS_CONTEXT_LATE_SECONDS = 20.0    # GET /news/context: how long the page may wait for the headlines it was promised
@@ -170,12 +171,21 @@ import prod  # production guard rails (rate limits, CORS lockdown, /ready); perm
 app = FastAPI(title="Seethru API", **prod.docs_kwargs())
 
 
+_news_warmed_at: float | None = None
+
+
 @app.on_event("startup")
 def _prewarm_news() -> None:
     """Warm the news pool in a daemon thread so the first user's News/Ask request is a cache hit, not a ~6 s cold wave.
-    Never blocks or fails start-up; SENTINEL_NEWS_PREWARM=0 turns it off (the test-suite does, to stay offline)."""
+    Runs at start-up and when a page is opened (GET /market), at most once per NEWS_WARM_EVERY_SECONDS for all visitors together.
+    Never blocks or fails its caller; SENTINEL_NEWS_PREWARM=0 turns it off (the test-suite does, to stay offline)."""
+    global _news_warmed_at
     if os.environ.get("SENTINEL_NEWS_PREWARM", "1") == "0":
         return
+    now = time.monotonic()
+    if _news_warmed_at is not None and now - _news_warmed_at < NEWS_WARM_EVERY_SECONDS:
+        return
+    _news_warmed_at = now
     try:
         import news_aggregator
         news_aggregator.prewarm()
@@ -1002,6 +1012,29 @@ async def news_briefing(
     payload = await asyncio.to_thread(
         news_service.fetch_news, q, hours=hours, max_stories=limit, category=category, refresh=refresh)
     return {**payload, "briefing": None}
+
+
+_market_lookup: "asyncio.Task | None" = None
+
+
+async def _market_prices() -> dict:
+    try:
+        import news_aggregator
+        return await asyncio.to_thread(news_aggregator.market_prices)
+    except Exception as exc:  # noqa: BLE001
+        log.warning("market prices failed: %s", type(exc).__name__)
+        return {}
+
+
+@app.get("/market")
+async def market():
+    """Prices for the page header. Every open page asks, so it is never counted as a check (prod._EXEMPT); in return all
+    requests share one running lookup, so any number of them takes one thread and at most one call to the price source."""
+    global _market_lookup
+    _prewarm_news()
+    if _market_lookup is None or _market_lookup.done():
+        _market_lookup = asyncio.create_task(_market_prices())
+    return {"prices": await asyncio.shield(_market_lookup)}
 
 
 @app.get("/news/context")

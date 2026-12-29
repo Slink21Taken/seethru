@@ -30,6 +30,54 @@ const STREAM_PATHS = {
  * the connection early (e.g. if the user navigates away mid-query).
  */
 export function streamQuery(mode, query, onEvent) {
+  return retryWhileBusy((emit) => openQuery(mode, query, emit), onEvent, 'retrieve')
+}
+
+// The server takes a few checks at a time, in all and per internet address (several people can share one). When it is full it
+// says so before doing any work, so asking again is safe: wait as long as it asks for, a few times, before showing an error.
+const BUSY_TRIES = 6
+const LONGEST_WAIT_S = 10
+
+/** Milliseconds to wait when an answer means "not now", else 0. Slightly random, so waiting pages do not all return at once. */
+function notNow(kind, retryAfter) {
+  if (kind !== 'busy' && kind !== 'rate_limit') return 0
+  const seconds = Number(retryAfter) > 0 ? Number(retryAfter) : 3
+  return seconds <= LONGEST_WAIT_S ? seconds * 1000 * (0.9 + Math.random() * 0.4) : 0
+}
+
+/**
+ * Opens a stream with `start(onEvent)` (which returns its abort function) and opens it again while the server is busy.
+ * `step`: the stage under which the page shows that it is waiting; without it the wait is silent.
+ */
+function retryWhileBusy(start, onEvent, step) {
+  let stop = null
+  let timer = 0
+  let tries = 0
+  const run = () => {
+    let turnedAway = false
+    stop = start((name, data) => {
+      if (turnedAway) return
+      const kind = name === 'error' ? data?.step : name === 'connection-error' ? data?.kind : null
+      const wait = tries < BUSY_TRIES ? notNow(kind, data?.retry_after ?? data?.retryAfter) : 0
+      if (!wait) {
+        onEvent(name, data)
+        return
+      }
+      turnedAway = true
+      tries += 1
+      stop()
+      if (step) onEvent('stage', { step, status: 'running', label: 'The server is busy, trying again' })
+      timer = setTimeout(run, wait)
+    })
+  }
+  run()
+  return () => {
+    clearTimeout(timer)
+    stop()
+  }
+}
+
+function openQuery(mode, query, onEvent) {
   const path = STREAM_PATHS[mode]
   if (!path) throw new Error(`Unknown query mode: ${mode}`)
 
@@ -112,6 +160,7 @@ async function getJson(path, signal) {
   if (!res.ok) {
     const err = new Error(`HTTP ${res.status}`)
     err.status = res.status
+    err.retryAfter = (await readHttpFailure(res)).retryAfter
     throw err
   }
   return res.json()
@@ -130,8 +179,22 @@ export function fetchNewsBriefing(query, opts = {}) {
 }
 
 /** The headlines a token report was sent without: { term, news_context: {...} | null }. */
-export function fetchNewsContext(term, opts = {}) {
-  return getJson(`/news/context?${new URLSearchParams({ term })}`, opts.signal)
+export async function fetchNewsContext(term, { signal } = {}) {
+  for (let tries = 0; ; tries += 1) {
+    try {
+      return await getJson(`/news/context?${new URLSearchParams({ term })}`, signal)
+    } catch (err) {
+      const wait = tries < BUSY_TRIES ? notNow({ 503: 'busy', 429: 'rate_limit' }[err?.status], err?.retryAfter) : 0
+      if (!wait || signal?.aborted) throw err
+      await new Promise((resolve) => setTimeout(resolve, wait))
+      signal?.throwIfAborted()
+    }
+  }
+}
+
+/** Prices for the header: { prices: { BTC: { usd, change_24h_pct }, ... } }. */
+export function fetchMarket(opts = {}) {
+  return getJson('/market', opts.signal)
 }
 
 /** GET /sources -> { count, sources: [...] } */
@@ -343,13 +406,9 @@ export function sseFetch(path, options = {}, onEvent) {
  */
 export function streamNewsBriefing(query, opts = {}, onEvent) {
   const qs = newsQueryString(query, opts)
-  return sseFetch(
-    `/news/briefing/stream${qs ? `?${qs}` : ''}`,
-    {
-      unfinishedMessage: 'The connection closed before the briefing finished.',
-    },
-    onEvent,
-  )
+  const path = `/news/briefing/stream${qs ? `?${qs}` : ''}`
+  const options = { unfinishedMessage: 'The connection closed before the briefing finished.' }
+  return retryWhileBusy((emit) => sseFetch(path, options, emit), onEvent, 'fetch')
 }
 
 // ---------------------------------------------------------------------------
@@ -400,19 +459,16 @@ export async function fetchAgentTools(opts = {}) {
  * kind 'rate_limit' / 'busy' and retryAfter). Returns an abort function.
  */
 export function streamAgent(body, onEvent) {
-  return sseFetch(
-    '/agent/stream',
-    {
-      method: 'POST',
-      body,
-      expectSse: true,
-      friendlyHttp: true,
-      idleMs: 60_000,
-      unfinishedMessage: 'The connection closed before the agent finished.',
-      unreachableMessage: 'Could not reach the Seethru service. Check your connection (or that the server is running) and try again.',
-    },
-    onEvent,
-  )
+  const options = {
+    method: 'POST',
+    body,
+    expectSse: true,
+    friendlyHttp: true,
+    idleMs: 60_000,
+    unfinishedMessage: 'The connection closed before the agent finished.',
+    unreachableMessage: 'Could not reach the Seethru service. Check your connection (or that the server is running) and try again.',
+  }
+  return retryWhileBusy((emit) => sseFetch('/agent/stream', options, emit), onEvent)
 }
 
 // ---------------------------------------------------------------------------

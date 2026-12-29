@@ -256,6 +256,28 @@ def test_ttl_expiry_refetches(net, monkeypatch):
     assert len(net.calls) > n
 
 
+def test_market_prices_ask_one_source_and_use_the_cache(net):
+    prices = na.market_prices()
+    assert set(prices) >= {"BTC", "ETH"} and prices["BTC"]["usd"] > 0
+    assert len(net.calls) == 1 and "cg.test/price" in net.calls[0]          # not a news wave
+    assert na.market_prices() == prices and len(net.calls) == 1
+    assert na.aggregate_news()["market"]["prices"] == prices and net.count("cg.test/price") == 1
+
+
+def test_market_prices_fall_back_then_keep_old_prices_then_are_empty(net, monkeypatch):
+    net.fail["cg.test"] = "HTTP 500"
+    assert na.market_prices()["BTC"]["usd"] > 0 and net.count("paprika.test") == 1
+    na.clear_caches()
+    net.fail["paprika.test"] = "HTTP 500"
+    assert na.market_prices() == {}
+    na.clear_caches()
+    net.fail.clear()
+    good = na.market_prices()
+    monkeypatch.setattr(na, "CACHE_TTL", 0.0)
+    net.fail.update({"cg.test": "HTTP 500", "paprika.test": "HTTP 500"})
+    assert na.market_prices() == good
+
+
 def test_slow_moving_sources_stay_fresh_longer():
     by = ns.BY_ID
     assert ns.refresh_factor(by["sec_press"]) > ns.refresh_factor(by["cointelegraph"]) > ns.refresh_factor(by["coingecko_price"])

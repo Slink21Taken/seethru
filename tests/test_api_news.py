@@ -234,3 +234,52 @@ def test_unexpected_generator_failure_ends_with_sanitized_error_and_done(client,
     # generate_briefing raising is absorbed into an extractive briefing; the stream still completes
     assert events[-1][0] == "done"
     assert "hunter2" not in r.text
+
+
+# ---------------------------------------------------------------- GET /market
+def test_market_shares_one_lookup_between_all_open_pages(app_module, monkeypatch):
+    import asyncio
+
+    import httpx
+    import news_aggregator
+    calls = []
+
+    def slow_prices():
+        calls.append(1)
+        time.sleep(0.2)
+        return {"BTC": {"usd": 1.0, "change_24h_pct": 0.5}}
+
+    monkeypatch.setattr(news_aggregator, "market_prices", slow_prices)
+
+    async def run():
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app_module.app), base_url="http://t") as ac:
+            return await asyncio.gather(*(ac.get("/market") for _ in range(25)))
+
+    answers = asyncio.run(run())
+    assert len(calls) == 1
+    assert all(r.status_code == 200 and r.json() == {"prices": {"BTC": {"usd": 1.0, "change_24h_pct": 0.5}}} for r in answers)
+
+
+def test_market_failure_is_an_empty_answer_without_details(client, monkeypatch):
+    import news_aggregator
+
+    def broken():
+        raise RuntimeError("kaboom ?api-key=SECRET123")
+
+    monkeypatch.setattr(news_aggregator, "market_prices", broken)
+    r = client.get("/market")
+    assert r.status_code == 200 and r.json() == {"prices": {}}
+
+
+def test_opening_pages_warms_the_news_at_most_once_per_interval(app_module, monkeypatch):
+    import news_aggregator
+    started = []
+    monkeypatch.setenv("SENTINEL_NEWS_PREWARM", "1")
+    monkeypatch.setattr(news_aggregator, "prewarm", lambda *a, **k: started.append(1))
+    monkeypatch.setattr(app_module, "_news_warmed_at", None)
+    for _ in range(5):
+        app_module._prewarm_news()
+    assert len(started) == 1
+    monkeypatch.setattr(app_module, "_news_warmed_at", time.monotonic() - app_module.NEWS_WARM_EVERY_SECONDS - 1)
+    app_module._prewarm_news()
+    assert len(started) == 2

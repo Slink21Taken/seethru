@@ -43,7 +43,9 @@ access_log = logging.getLogger("sentinel.access")
 _STARTED = time.time()
 
 # Paths that never cost third-party quota.
-_EXEMPT = {"/health", "/ready", "/sources", "/"}
+_EXEMPT = {"/health", "/ready", "/sources", "/market", "/"}
+# A turned-away page tries again by itself after this long (frontend/src/api.js).
+BUSY_RETRY_SECONDS = 3
 # Hidden entirely in prod.
 _DISABLED_IN_PROD = {"/feed"}
 
@@ -122,7 +124,7 @@ async def _respond_json(send, status: int, body: dict, extra: list | None = None
 
 
 async def _respond_sse_error(send, step: str, message: str, retry_after: int, extra: list | None = None) -> None:
-    raw = _sse("error", {"step": step, "message": message}) + _sse(
+    raw = _sse("error", {"step": step, "message": message, "retry_after": retry_after}) + _sse(
         "done", {"ok": False, "answer": message, "warnings": [message], "candidates": []})
     headers = [(b"content-type", b"text/event-stream"), (b"cache-control", b"no-cache"),
                (b"retry-after", str(retry_after).encode()), (b"content-length", str(len(raw)).encode())]
@@ -160,6 +162,13 @@ class GuardMiddleware:
                 cutoff = now - 600
                 self._buckets = {k: v for k, v in self._buckets.items() if v[1] > cutoff}
             return allowed
+
+    def _give_back(self, key: tuple[str, str]) -> None:
+        """Undo one _take: a request refused as "busy" did no work, and the page will ask again."""
+        with self._lock:
+            if key in self._buckets:
+                tokens, last = self._buckets[key]
+                self._buckets[key] = (tokens + 1.0, last)     # _take caps it
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -238,11 +247,13 @@ class GuardMiddleware:
                 self._inflight_total += 1
                 self._inflight_ip[ip] = self._inflight_ip.get(ip, 0) + 1
         if busy:
+            self._give_back((ip, cls))
             msg = "The server is busy with other requests. Please retry in a few seconds."
             if is_sse:
-                await _respond_sse_error(send_wrapper, "busy", msg, 5)
+                await _respond_sse_error(send_wrapper, "busy", msg, BUSY_RETRY_SECONDS)
             else:
-                await _respond_json(send_wrapper, 503, {"detail": msg, "retry_after": 5}, [(b"retry-after", b"5")])
+                await _respond_json(send_wrapper, 503, {"detail": msg, "retry_after": BUSY_RETRY_SECONDS},
+                                    [(b"retry-after", str(BUSY_RETRY_SECONDS).encode())])
             await log_line("busy")
             return
 

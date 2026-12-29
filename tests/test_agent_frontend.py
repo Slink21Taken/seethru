@@ -559,14 +559,14 @@ console.log(JSON.stringify({ calls, events }))""")
 def test_stream_agent_surfaces_http_429_and_503_json_with_retry_after():
     res = run_api("""
 const out = {}
-for (const [status, body, hdr] of [[429, { detail: 'Too many agent requests', retry_after: 11.2 }, {}], [503, { detail: 'Busy' }, { 'Retry-After': '9' }], [500, 'boom', {}], [404, { detail: 'Not Found' }, {}]]) {
+for (const [status, body, hdr] of [[429, { detail: 'Too many agent requests', retry_after: 11.2 }, {}], [503, { detail: 'Busy' }, { 'Retry-After': '19' }], [500, 'boom', {}], [404, { detail: 'Not Found' }, {}]]) {
   globalThis.fetch = async () => respond(status, typeof body === 'string' ? { body, headers: hdr } : { json: body, headers: { 'content-type': 'application/json', ...hdr } })
   const { events } = await collect((cb) => A.streamAgent({ query: 'x' }, cb), { ms: 80 })
   out[status] = events
 }
 console.log(JSON.stringify(out))""")
     assert res["429"] == [["connection-error", {"message": "Too many agent requests", "status": 429, "kind": "rate_limit", "detail": "Too many agent requests", "retryAfter": 12}]]
-    assert res["503"] == [["connection-error", {"message": "Busy", "status": 503, "kind": "busy", "detail": "Busy", "retryAfter": 9}]]  # header used when the body has none
+    assert res["503"] == [["connection-error", {"message": "Busy", "status": 503, "kind": "busy", "detail": "Busy", "retryAfter": 19}]]  # header used when the body has none
     assert res["500"] == [["connection-error", {"message": "The backend answered HTTP 500.", "status": 500, "kind": "http"}]]
     assert res["404"][0][1]["status"] == 404 and res["404"][0][1]["kind"] == "http"
 
@@ -623,7 +623,7 @@ const out = {}
 const urls = []
 globalThis.fetch = async (url, init) => { urls.push([url, init.method]); return respond(200, { body: streamBody(['event: stage\\ndata: {"step":"fetch"}\\n\\n', 'event: stories\\ndata: {"stories":[]}\\n\\nevent: done\\ndata: {"ok":true}\\n\\n']) }) }
 out.ok = (await collect((cb) => A.streamNewsBriefing('btc', { hours: 24, limit: 5 }, cb))).events.map((e) => e[0])
-globalThis.fetch = async () => respond(429, { json: { detail: 'Slow down', retry_after: 5 } })
+globalThis.fetch = async () => respond(429, { json: { detail: 'Slow down', retry_after: 45 } })
 out.limited = (await collect((cb) => A.streamNewsBriefing('btc', {}, cb), { ms: 80 })).events
 globalThis.fetch = async () => respond(200, { body: streamBody(['event: stage\\ndata: {"step":"fetch"}\\n\\n']) })
 out.cut = (await collect((cb) => A.streamNewsBriefing('btc', {}, cb))).events.map((e) => [e[0], e[1].message])
@@ -633,6 +633,66 @@ console.log(JSON.stringify({ ...out, urls }))""")
     # same wording as before the refactor: news keeps "The backend answered HTTP n." (the agent uses the server's own text)
     assert res["limited"][0][1]["message"] == "The backend answered HTTP 429." and res["limited"][0][1]["status"] == 429
     assert res["cut"][-1] == ["connection-error", "The connection closed before the briefing finished."]
+
+
+FAST_WAITS = """
+const realTimeout = globalThis.setTimeout
+const waits = []
+globalThis.setTimeout = (f, ms, ...a) => { const wait = ms >= 1000 && ms < 20_000; if (wait) waits.push(ms); return realTimeout(f, wait ? ms / 100 : ms, ...a) }
+"""
+
+
+def test_a_busy_server_is_asked_again_before_an_error_is_shown():
+    res = run_api(FAST_WAITS + """
+const out = {}
+const sse = (text) => respond(200, { headers: { 'content-type': 'text/event-stream' }, body: streamBody([text]) })
+const busy = 'event: error\\ndata: {"step":"busy","message":"Busy","retry_after":3}\\n\\nevent: done\\ndata: {"ok":false}\\n\\n'
+let n = 0
+globalThis.fetch = async () => (++n < 3 ? sse(busy) : sse('event: stories\\ndata: {}\\n\\nevent: done\\ndata: {"ok":true}\\n\\n'))
+out.news = (await collect((cb) => A.streamNewsBriefing('', {}, cb))).events
+out.waits = [...waits]
+n = 0
+globalThis.fetch = async () => (++n < 2 ? respond(503, { json: { detail: 'Busy', retry_after: 3 } }) : sse('event: done\\ndata: {"ok":true}\\n\\n'))
+out.agent = (await collect((cb) => A.streamAgent({ query: 'x' }, cb))).events
+n = 0
+globalThis.fetch = async () => { n += 1; return sse(busy) }
+out.never = (await collect((cb) => A.streamNewsBriefing('', {}, cb), { ms: 900 })).events.map(([k, d]) => d.step ?? k)
+out.neverCalls = n
+n = 0
+const { stop } = await collect((cb) => A.streamNewsBriefing('', {}, cb), { ms: 12 })
+stop(); const at = n; await sleep(200); out.afterStop = n - at
+console.log(JSON.stringify(out))""")
+    assert [e[0] for e in res["news"]] == ["stage", "stage", "stories", "done"]        # no error, and no "done" of a refused try
+    assert res["news"][0][1] == {"step": "fetch", "status": "running", "label": "The server is busy, trying again"}
+    assert len(res["waits"]) == 2 and all(2700 <= w <= 3900 for w in res["waits"])
+    assert res["agent"] == [["done", {"ok": True}]]
+    assert res["neverCalls"] == 7 and res["never"][-2:] == ["busy", "done"] and res["never"].count("busy") == 1   # gives up in the end
+    assert res["afterStop"] == 0
+
+
+def test_a_busy_token_check_is_asked_again():
+    res = run_api(FAST_WAITS + """
+const opened = []
+globalThis.EventSource = class {
+  constructor(url) {
+    this.on = {}; opened.push(this)
+    const refused = opened.length === 1
+    realTimeout(() => (refused ? [['error', { step: 'busy', message: 'Busy', retry_after: 3 }], ['done', { ok: false }]] : [['candidate', { index: 0 }], ['done', { ok: true }]])
+      .forEach(([k, d]) => this.on[k]?.({ data: JSON.stringify(d) })), 2)
+  }
+  addEventListener(k, f) { this.on[k] = f }
+  close() { this.closed = true }
+}
+const { events } = await collect((cb) => A.streamQuery('token', '0xabc', cb))
+let k = 0
+globalThis.fetch = async () => (++k < 3 ? respond(503, { json: { detail: 'Busy', retry_after: 3 } }) : respond(200, { json: { term: 'PEPE', news_context: null } }))
+const late = await A.fetchNewsContext('PEPE')
+globalThis.fetch = async () => respond(504, { json: { detail: 'late' } })
+const failed = await A.fetchNewsContext('PEPE').catch((e) => e.status)
+console.log(JSON.stringify({ events, closed: opened.map((o) => !!o.closed), late, k, failed }))""")
+    assert [e[0] for e in res["events"]] == ["stage", "candidate", "done"] and res["events"][0][1]["step"] == "retrieve"
+    assert res["closed"] == [True, True]                      # a refused EventSource must not reconnect by itself
+    assert res["late"] == {"term": "PEPE", "news_context": None} and res["k"] == 3 and res["failed"] == 504
 
 
 def test_existing_exports_of_api_js_are_unchanged():

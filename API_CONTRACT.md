@@ -92,6 +92,12 @@ All existing routes keep working with the same response shapes
   - `error`  `{step, message}` (non-fatal where possible; `stories` should still arrive if only the LLM failed)
   - `done`   `{ok: bool, duration_ms}`
 - `GET /sources` -> `{"count": n, "sources": list_sources()}`
+- `GET /market` -> `{"prices": {"BTC": {"usd", "change_24h_pct"}, ...}}`, `{}` when
+  unknown. For the page header: cached, never rate limited, and it keeps the news
+  pool warm.
+- When the server is full or a visitor is too fast, streams answer
+  `error {step: "busy"|"rate_limit", message, retry_after}` + `done`, other routes
+  503 / 429 with `{detail, retry_after}`. The page retries by itself.
 - Token pipeline: every scored candidate may carry an optional
   `news_context`: `{"story_count": int, "outlet_count": int,
   "stories": [{"id","headline","url","source_count","published_at","sentiment"}]}`
