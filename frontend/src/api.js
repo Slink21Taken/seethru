@@ -117,6 +117,12 @@ async function getJson(path, signal) {
   return res.json()
 }
 
+/** GET /health. True when the server itself answered; a 5xx is the host speaking for a server that is not up. */
+export async function pingServer(signal) {
+  const res = await fetch(`${BASE_URL}/health`, { signal, cache: 'no-store' })
+  return res.status < 500
+}
+
 /** One-shot (no LLM) briefing: the aggregate_news payload with briefing: null. */
 export function fetchNewsBriefing(query, opts = {}) {
   const qs = newsQueryString(query, opts)

@@ -17,7 +17,8 @@
    findings, Geist for everything else (heavy Geist = other people's claims).
    Geist Mono only for addresses and raw data. Sentence case, never tracked caps.
    MOTION: a page change opens like a lens (shell/transition.js); a verdict
-   sheet lights up when its data arrives; the home lens crosses once. Nothing
+   sheet lights up when its data arrives; the home lens crosses once; the server
+   note (shell/ServerNote.jsx) shows only while the server is down. Nothing
    else moves without being asked.
    DARK IS THE DEFAULT, ALWAYS (crypto lives in dark mode). Light is opt-in:
    <html data-theme="light">, set by the toggle in the header and persisted

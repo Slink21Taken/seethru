@@ -4,7 +4,9 @@ import Icon from '../components/Icon'
 import ThemeToggle from '../components/ThemeToggle'
 import { useWatch } from '../watch/watchStore'
 import { hrefOf, NAV } from './routes'
+import ServerNote from './ServerNote'
 import { useMarket } from './useMarket'
+import { useServer } from './useServer'
 
 const NARROW = '(max-width: 860px)'
 
@@ -19,11 +21,11 @@ function useNarrow() {
   return narrow
 }
 
-function MarketReadout() {
+function MarketReadout({ hidden }) {
   const prices = useMarket()
   if (prices.length === 0) return null
   return (
-    <ul className="market" aria-label="Market prices, 24 hour change">
+    <ul className="market" hidden={hidden} aria-label="Market prices, 24 hour change">
       {prices.map(({ sym, usd, change }) => (
         <li key={sym}>
           <span className="market-sym">{sym}</span>
@@ -43,6 +45,7 @@ function MarketReadout() {
 export default function Header({ route, onNavigate, menuOpen, setMenuOpen }) {
   const narrow = useNarrow()
   const { unread } = useWatch()
+  const server = useServer()
   const menuRef = useRef(null)
   const navRef = useRef(null)
   const open = narrow && menuOpen
@@ -96,7 +99,8 @@ export default function Header({ route, onNavigate, menuOpen, setMenuOpen }) {
         </nav>
 
         <div className="site-header-end">
-          <MarketReadout />
+          <MarketReadout hidden={server.phase !== 'quiet'} />
+          <ServerNote server={server} />
           <ThemeToggle />
           <button
             type="button"

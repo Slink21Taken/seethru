@@ -14,7 +14,7 @@ port 8000 of its own host.
 
 | Folder | What |
 | --- | --- |
-| `src/shell` | Header, footer, routes and the lens transition between pages |
+| `src/shell` | Header, footer, routes, the lens transition between pages, and the note shown while the server sleeps |
 | `src/pages` | Home and About. Token logos are in `public/coins`, with their licence |
 | `src/components` | Search, the token report and its parts |
 | `src/agent` | Ask: live trace, evidence, follow-ups |

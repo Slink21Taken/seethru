@@ -312,3 +312,138 @@
     padding: var(--space-6) var(--space-4) var(--space-10);
   }
 }
+
+/* ---- Server note: in the header, only while the server is asleep or unreachable ---- */
+.server-slot {
+  position: relative; /* takes no room itself; the note hangs to the left of the theme button */
+  align-self: stretch;
+  width: 0;
+  margin-left: calc(-1 * var(--space-5));
+}
+
+.server-note {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 18px 5px 7px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-full);
+  background: var(--surface-raised);
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-85%);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out), visibility 0s linear var(--dur-slow);
+}
+
+.server-note--open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-50%);
+  transition: opacity var(--dur-slow) var(--ease-out), transform var(--dur-slow) var(--ease-out), visibility 0s;
+}
+
+.server-note p {
+  margin: 0;
+}
+
+.server-note-full {
+  min-width: 142px; /* the pill keeps its width as the seconds change */
+}
+
+.server-note-brief {
+  display: none;
+}
+
+.server-note-title,
+.server-note-detail {
+  display: block;
+  font-size: 13px;
+  line-height: 17px;
+}
+
+.server-note-title {
+  color: var(--text-primary);
+  font-weight: 500;
+}
+
+.server-note-detail {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.server-eye {
+  flex: none;
+  width: 30px;
+  height: 30px;
+}
+
+.server-eye-track,
+.server-eye-left {
+  stroke-width: 2.25;
+}
+
+.server-eye-track {
+  stroke: var(--border-default);
+}
+
+.server-eye-left {
+  stroke: var(--brand-400);
+  transform: rotate(-90deg);
+  transform-origin: 50% 50%;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.server-eye-shut {
+  stroke: var(--text-secondary);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+
+.server-eye-open {
+  opacity: 0;
+}
+
+.server-eye-lids {
+  transform: scaleY(0.08);
+  transform-origin: 50% 50%;
+}
+
+.server-note--awake .server-eye-open {
+  opacity: 1;
+  transition: opacity var(--dur-base) var(--ease-out);
+}
+
+.server-note--awake .server-eye-lids {
+  transform: none;
+  transition: transform var(--dur-slow) var(--ease-spring) var(--dur-base);
+}
+
+@media (max-width: 1000px) {
+  .server-note-full {
+    display: none;
+  }
+
+  .server-note-brief {
+    display: block;
+  }
+}
+
+@media (max-width: 480px) {
+  .server-note {
+    gap: 7px;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+}
+
+/* Very small phones: the eye and the seconds. */
+@media (max-width: 359px) {
+  .server-note-brief .server-note-title {
+    display: none;
+  }
+}
