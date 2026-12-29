@@ -185,7 +185,8 @@ def jupiter(monkeypatch):
 
 def test_solana_sales_are_simulated(jupiter):
     """critiques.txt: on Solana no sale was ever tried."""
-    assert jupiter.run() == {"found": True, "verdict": "sellable", "tested": 3, "rejected": 0}
+    out = jupiter.run()
+    assert (out["verdict"], out["tested"], out["rejected"]) == ("sellable", 3, 0) and out["sales"] == [{"holder": SOL2, "ok": True}] * 3
     jupiter.logs = ["Error: Account is frozen"]
     assert jupiter.run()["verdict"] == "blocked"
     jupiter.logs = ["custom program error: slippage tolerance exceeded"]
@@ -203,6 +204,29 @@ def test_no_route_and_a_busy_jupiter_are_different_answers(jupiter):
     jupiter.quote = [(429, {}), (429, {})]
     with pytest.raises(Exception):
         jupiter.run()
+
+
+@needs_node
+def test_the_picture_of_the_sell_test_shows_every_holder_as_tested():
+    """One lane per real holder, a silent one stays silent, and no picture when it would not match the count beside it."""
+    sales = [{"holder": SOL, "ok": True}, {"holder": SOL2, "ok": False}, {"holder": EVM, "ok": None}]
+    sec = {"found": True, "holder_count": 9, "top10_holder_percent": 20, "transfer_fee_percent": 5,
+           "top_holders": [{"address": SOL, "percent": 10, "label": "Binance"}, {"address": SOL2, "percent": 5}]}
+
+    def picture(**sale):
+        candidate = {"claim_type": "contract_address", "chain": "solana", "contract_address": SOL, "score": {"reasons": []}, "tool_results": {
+            "goplus_solana": {"status": "ok", "data": sec}, "sell_test": {"status": "ok", "data": {"found": True, "verdict": "mixed", **sale}}}}
+        return run_js(f"""const {{ buildReport }} = await import('{js("components/findings.js")}')
+console.log(JSON.stringify(buildReport({json.dumps(candidate)}, null).rows.find((r) => r.id === 'sell').picture))""")
+    out = picture(tested=2, rejected=1, sales=sales)
+    assert [(s["name"], s["state"]) for s in out["sales"]] == [("Binance", "ok"), ("DezXA…B263", "no"), ("0x698…1933", "unknown")]
+    assert out["seed"] == SOL and out["tax"] == 5
+    assert picture(tested=6, rejected=1, sales=sales) is None and picture(tested=2, rejected=1) is None        # an older stored report
+
+
+def test_the_ai_is_not_told_whose_wallets_were_tested():
+    data = {"found": True, "verdict": "sellable", "tested": 1, "rejected": 0, "sales": [{"holder": SOL, "ok": True}]}
+    assert syn._prompt_tool_data("sell_test", data, merged=None) == {"found": True, "verdict": "sellable", "tested": 1, "rejected": 0}
 
 
 # ------------------------------------------------------------------ what the text may say

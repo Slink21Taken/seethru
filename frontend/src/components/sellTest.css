@@ -1,0 +1,311 @@
+/* The sell test, drawn: see SellTest.jsx. Every animation runs from its first frame to the resting style below it, so the
+   result is what remains when motion is off. */
+
+@property --cut-now {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.sale {
+  --who: 104px; /* the names */
+  --gate: 62%; /* of the track */
+  --coin: 34px;
+  --lane: 44px;
+  --run-ms: 1100ms;
+
+  grid-column: 1 / -1;
+  margin: var(--space-3) 0 4px;
+}
+
+.sale-scene {
+  position: relative;
+  padding-top: 30px;
+}
+
+.sale-scene ul {
+  position: relative;
+  margin: 0;
+  padding: 0 0 6px;
+  list-style: none;
+}
+
+/* What gets through ends up in the light. */
+.sale-exit {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: calc(var(--who) + (100% - var(--who)) * 0.62);
+  padding: 6px 12px;
+  border-radius: 0 6px 6px 0;
+  background: var(--lit-bg);
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sale-lane {
+  display: grid;
+  grid-template-columns: var(--who) minmax(0, 1fr);
+  align-items: center;
+  height: var(--lane);
+  --d: calc(var(--i) * 260ms + 150ms);
+}
+
+.sale-who {
+  overflow: hidden;
+  padding-right: 10px;
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sale-who--named {
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sale-track {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* The contract: two leaves per lane. */
+.sale-gate::before,
+.sale-gate::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--gate) - 3px);
+  width: 6px;
+  height: calc(50% + 0.5px);
+  background: var(--border-strong);
+}
+
+.sale-gate::before {
+  top: 0;
+  transform-origin: top;
+}
+
+.sale-gate::after {
+  bottom: 0;
+  transform-origin: bottom;
+}
+
+.sale-lane--ok .sale-gate::before,
+.sale-lane--ok .sale-gate::after {
+  transform: scaleY(0.1);
+  animation: sale-open 260ms var(--ease-out) calc(var(--d) + var(--run-ms) * 0.4) backwards;
+}
+
+.sale-lane--no .sale-gate::before,
+.sale-lane--no .sale-gate::after {
+  background: var(--risk-severe);
+  animation: sale-shut 200ms linear calc(var(--d) + var(--run-ms) * 0.5) backwards;
+}
+
+/* As wide as the way the coin goes, so moving it by its own width takes the coin to the end. The line is the way behind it. */
+.sale-run {
+  position: absolute;
+  top: calc(50% - var(--coin) / 2);
+  left: 0;
+  height: var(--coin);
+  transform: translateX(100%);
+}
+
+.sale-run::before {
+  content: '';
+  position: absolute;
+  top: calc(50% - 1px);
+  right: 100%;
+  width: 100%;
+  height: 2px;
+  background: var(--border-strong);
+}
+
+.sale-lane--ok .sale-run {
+  width: calc(81% - var(--coin) / 2);
+  animation: sale-through var(--run-ms) cubic-bezier(0.45, 0.05, 0.35, 1) var(--d) backwards;
+}
+
+.sale-lane--no .sale-run {
+  width: calc(var(--gate) - var(--coin) - 14px);
+  animation: sale-stopped var(--run-ms) linear var(--d) backwards;
+}
+
+.sale-lane--unknown .sale-run {
+  width: 0;
+}
+
+.sale-coin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: var(--coin);
+  height: var(--coin);
+  overflow: hidden;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: #fff;
+  place-items: center;
+}
+
+.sale-coin .rosette {
+  width: 100%;
+  height: 100%;
+  stroke-width: 3.4;
+}
+
+.sale-lane--ok .sale-coin {
+  --cut-now: var(--cut);
+  mask: conic-gradient(#0000 calc(var(--cut-now) * 1%), #000 0);
+  animation: sale-tax 300ms var(--ease-out) calc(var(--d) + var(--run-ms) * 0.5) backwards;
+}
+
+.sale-lane--no .sale-coin .rosette {
+  opacity: 0.3;
+  animation: sale-fade 200ms linear calc(var(--d) + var(--run-ms) * 0.5) backwards;
+}
+
+.sale-lane--unknown .sale-coin {
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.sale-silent {
+  position: absolute;
+  top: 0;
+  left: calc(var(--coin) + 10px);
+  color: var(--text-tertiary);
+  font-size: 14px;
+  line-height: var(--lane);
+}
+
+.sale-mark {
+  position: absolute;
+  animation: sale-mark 180ms var(--ease-out) calc(var(--d) + var(--run-ms)) backwards;
+}
+
+.sale-lane--ok .sale-mark {
+  top: 20px;
+  left: 22px;
+  width: 17px;
+  height: 17px;
+}
+
+.sale-lane--no .sale-mark {
+  top: 6px;
+  left: 8px;
+  width: 18px;
+  height: 22px;
+  animation-delay: calc(var(--d) + var(--run-ms) * 0.5);
+}
+
+.sale figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px var(--space-4);
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.sale-again {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-link);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.sale-again:hover {
+  text-decoration: underline;
+}
+
+.sale-again:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.sale--waiting *,
+.sale--waiting *::before,
+.sale--waiting *::after {
+  animation-play-state: paused !important;
+}
+
+@keyframes sale-open {
+  from {
+    transform: none;
+  }
+}
+
+@keyframes sale-shut {
+  from {
+    background: var(--border-strong);
+  }
+}
+
+@keyframes sale-fade {
+  from {
+    opacity: 1;
+  }
+}
+
+@keyframes sale-through {
+  from {
+    transform: none;
+  }
+}
+
+/* Runs into the gate at half time and falls back a little. */
+@keyframes sale-stopped {
+  0% {
+    transform: none;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.7);
+  }
+
+  50% {
+    transform: translateX(calc(100% + 11px));
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+
+  75% {
+    transform: translateX(calc(100% - 5px));
+  }
+}
+
+@keyframes sale-tax {
+  from {
+    --cut-now: 0;
+  }
+}
+
+@keyframes sale-mark {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sale *,
+  .sale *::before,
+  .sale *::after {
+    animation: none !important;
+  }
+
+  .sale-again {
+    display: none;
+  }
+}

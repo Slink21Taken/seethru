@@ -3,6 +3,7 @@
 
 import { StatusIcon } from './StatusChip'
 import { POINTS } from './findings'
+import SellTest from './SellTest'
 import './report.css'
 
 export default function Findings({ rows, loose = [], active, onActive, scored, footnote = true }) {
@@ -41,6 +42,7 @@ export default function Findings({ rows, loose = [], active, onActive, scored, f
                 <span className="sr-only">{r.points === 0 && r.status === 'unavailable' ? ' not counted' : ' risk points'}</span>
               </span>
             )}
+            {r.picture && <SellTest {...r.picture} />}
           </li>
         ))}
       </ul>

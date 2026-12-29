@@ -149,6 +149,8 @@ def _taxes_in_percent(data: dict[str, Any]) -> dict[str, Any]:
 def _prompt_tool_data(name: str, data: Any, *, merged: dict[str, Any] | None) -> Any:
     if name == "goplus" and isinstance(data, dict):
         return _taxes_in_percent(data)
+    if name == "sell_test" and isinstance(data, dict):
+        return {k: v for k, v in data.items() if k != "sales"}          # who was tested is for the picture; the counts are the finding
     if merged is None or not isinstance(data, dict):
         return data
     if name in ("geckoterminal", "birdeye_market"):

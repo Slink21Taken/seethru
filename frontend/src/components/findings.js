@@ -6,7 +6,7 @@
 //
 // `points` in QUESTIONS mirrors the weights in score.py and app.py (tests/test_qa_frontend.py keeps them in step).
 
-import { fmtInt, fmtUsdCompact, parseReason } from './format.js'
+import { fmtInt, fmtUsdCompact, parseReason, truncateMiddle } from './format.js'
 
 export const POINTS = {
   unsellableFloor: 90,
@@ -137,6 +137,23 @@ const unknown = (answer = 'Not known') => ({ status: 'unavailable', answer })
 const onSolana = (candidate) =>
   candidate?.chain ? String(candidate.chain).toLowerCase() === 'solana' : !String(candidate?.contract_address ?? '').startsWith('0x')
 
+/** What SellTest.jsx draws: the holders whose sale was simulated, each with their own result. Null for reports without them. */
+function saleScene(sale, sec, seed, tax) {
+  const sales = (Array.isArray(sale.sales) ? sale.sales : []).filter((s) => typeof s?.holder === 'string')
+  if (!seed || sales.filter((s) => s.ok != null).length !== sale.tested) return null // the picture and the count must agree
+  const label = (a) => (sec?.top_holders ?? []).find((h) => h?.address === a)?.label
+  return {
+    seed,
+    tax: Math.max(tax, 0),
+    sales: sales.map(({ holder, ok }) => ({
+      address: holder,
+      name: label(holder) ?? truncateMiddle(holder, 5, 4),
+      named: Boolean(label(holder)),
+      state: ok == null ? 'unknown' : ok ? 'ok' : 'no',
+    })),
+  }
+}
+
 function answers(candidate, dex) {
   const tools = candidate?.tool_results ?? {}
   const score = candidate?.score ?? {}
@@ -172,6 +189,7 @@ function answers(candidate, dex) {
     if (tax >= 0) notes.push(tax === 0 ? 'No sell tax.' : `Sell tax ${tax}%.`)
     if (sale && chain?.is_honeypot === false) notes.push('GoPlus has no honeypot flag on it.')
     if (tax > 10 && base.status !== 'flag') base.status = 'bad'
+    if (sale) base.picture = saleScene(sale, sec, candidate?.contract_address, tax)
     if (score.unsellable) return { ...base, status: 'flag', answer: 'Holders may be unable to sell', notes: sale ? [`${base.answer}.`, ...notes] : notes }
     return { ...base, notes }
   }
@@ -330,7 +348,7 @@ export function buildReport(candidate, dex) {
     const notes = [...(a.notes ?? []), ...said.filter(Boolean)]
     // A power was found, but who the owner is and what else they can do was not: the row says why it is counted as open.
     if (id === 'owner' && missing.has(id) && status === 'bad') notes.push('Whether there is an owner with more powers is not known.')
-    return { id, q, status, answer, notes, source: a.source, points }
+    return { id, q, status, answer, notes, source: a.source, points, picture: a.picture ?? null }
   })
 
   extra.forEach((r, i) =>

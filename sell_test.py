@@ -81,7 +81,10 @@ def _outcome(reply: dict[str, Any]) -> bool | None:
 
 
 def simulate_sales(chain: str | None, token: str, holders: list[str], pools: list[str], exclude: set[str] | None = None) -> dict[str, Any]:
-    """{"found", "verdict": "blocked|sellable|mixed|unknown", "tested", "rejected"}. Raises only on transport failure."""
+    """
+    {"found", "verdict": "blocked|sellable|mixed|unknown", "tested", "rejected", "sales"}. ``sales`` has one entry per holder,
+    {"holder", "ok": True | False | None}, None when the node could not say. Raises only on transport failure.
+    """
     unknown = {"found": False, "verdict": "unknown", "tested": 0, "rejected": 0}
     url = rpc_url(chain)
     skip = {a.lower() for a in (exclude or set()) | set(pools) | {token} if a}
@@ -100,9 +103,10 @@ def simulate_sales(chain: str | None, token: str, holders: list[str], pools: lis
         return unknown
     # 1% of each balance: large enough to be a real sale, small enough to stay under ordinary max-transaction limits
     replies = _calls(url, [{"from": h, "to": token, "data": _TRANSFER + _word(pool) + _word(max(1, b // 100))} for h, b in sellers])
-    results = [r for r in (_outcome(x) for x in replies) if r is not None]
+    sales = [{"holder": h, "ok": _outcome(reply)} for (h, _), reply in zip(sellers, replies)]
+    results = [s["ok"] for s in sales if s["ok"] is not None]
     if len(results) < MIN_HOLDERS_FOR_VERDICT:
         return unknown
     rejected = results.count(False)
     verdict = "blocked" if rejected == len(results) else "sellable" if rejected == 0 else "mixed"
-    return {"found": True, "verdict": verdict, "tested": len(results), "rejected": rejected}
+    return {"found": True, "verdict": verdict, "tested": len(results), "rejected": rejected, "sales": sales}

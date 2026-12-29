@@ -141,13 +141,15 @@ def simulate_sales_solana(mint: str, holders: list[dict[str, str]], helius_api_k
     if quote is None:
         frozen = sum(1 for *_, f in sellers if f)
         if frozen == len(sellers):
-            return {"found": True, "verdict": "blocked", "tested": frozen, "rejected": frozen}
+            return {"found": True, "verdict": "blocked", "tested": frozen, "rejected": frozen,
+                    "sales": [{"holder": owner, "ok": False} for owner, *_ in sellers]}
         return {**unknown, "verdict": "no_route"}
     with ThreadPoolExecutor(max_workers=len(sellers), thread_name_prefix="sentinel-sell") as pool:
         outcomes = list(pool.map(lambda s: False if s[2] else _simulate(url, quote, s[0]), sellers))
+    sales = [{"holder": owner, "ok": ok} for (owner, *_), ok in zip(sellers, outcomes)]
     results = [r for r in outcomes if r is not None]
     if len(results) < MIN_HOLDERS_FOR_VERDICT:
         return unknown
     rejected = results.count(False)
     verdict = "blocked" if rejected == len(results) else "sellable" if rejected == 0 else "mixed"
-    return {"found": True, "verdict": verdict, "tested": len(results), "rejected": rejected}
+    return {"found": True, "verdict": verdict, "tested": len(results), "rejected": rejected, "sales": sales}

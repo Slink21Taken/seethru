@@ -41,11 +41,19 @@ def test_reading_one_reply(reply, expected):
 
 def test_verdicts(node):
     node(lambda i: REVERT)
-    assert run() == {"found": True, "verdict": "blocked", "tested": 6, "rejected": 6}
+    assert run() == {"found": True, "verdict": "blocked", "tested": 6, "rejected": 6, "sales": [{"holder": h, "ok": False} for h in HOLDERS[:6]]}
     node(lambda i: OK)
     assert run()["verdict"] == "sellable"
     node(lambda i: REVERT if i == 0 else OK)
     assert run()["verdict"] == "mixed"
+
+
+def test_each_holder_keeps_their_own_result(node):
+    """The report draws one lane per holder, so a result must not move to another wallet when one could not be tested."""
+    node(lambda i: [REVERT, {}, OK, OK, OK, OK][i])
+    out = run()
+    assert [s["ok"] for s in out["sales"]] == [False, None, True, True, True, True] and [s["holder"] for s in out["sales"]] == HOLDERS[:6]
+    assert (out["tested"], out["rejected"], out["verdict"]) == (5, 1, "mixed")
 
 
 def test_a_busy_node_or_too_little_data_is_unknown_never_a_verdict(node):

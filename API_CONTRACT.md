@@ -277,6 +277,8 @@ Coinbase's contract list, VARA's register) | `reported` (news only; never proof)
   value is ignored. `fresh=true` (Re-check) skips stored answers.
 - `sell_test` also runs on Solana (`sell_test_solana.py`: Jupiter builds the sale, a node simulates it, nothing is signed or sent).
   New verdict `no_route`: Jupiter knows no way to sell the token.
+- `sell_test.sales [{holder, ok: true|false|null}]` (both kinds): each holder's own result, `null` when no answer came. The report draws
+  it (`SellTest.jsx`) only when it agrees with `tested`. It is left out of the AI's prompt.
 
 ### Watchlist
 - Scores are compared only when both checks used the same `score.RULES_VERSION`, so new rules never raise an alert.
