@@ -2,6 +2,7 @@
 // See API_CONTRACT.md for the /news/briefing(/stream) and /sources shapes.
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Develop from '../components/Develop'
 import BriefingPanel from './BriefingPanel'
 import CoverageCard from './CoverageCard'
 import { summarizeCoverage } from './coverage'
@@ -152,7 +153,11 @@ export default function NewsView() {
       <StatusBar state={state} onRefresh={refresh} />
 
       <div className="nv-layout">
-        {loadingFirst ? <MarketStripSkeleton /> : !failed && <MarketStrip market={state.market} />}
+        {!failed && (loadingFirst || state.market) && (
+          <Develop ready={!loadingFirst} placeholder={<MarketStripSkeleton />} className="nv-market-slot">
+            <MarketStrip market={state.market} />
+          </Develop>
+        )}
 
         <div className="nv-main" aria-busy={state.streaming}>
           {showBriefing && (
@@ -175,82 +180,82 @@ export default function NewsView() {
 
           {failed ? (
             <ErrorPanel error={state.error} onRetry={retry} />
-          ) : loadingFirst ? (
-            <FeedSkeleton />
           ) : (
-            <section className={`nv-feedwrap${state.refreshing ? ' nv-dim' : ''}`} aria-labelledby="nv-feed-title">
-              <div className="nv-feedhead">
-                <h2 className="nv-feedtitle" id="nv-feed-title">
-                  Stories
-                  {q && <span className="nv-feedquery"> on “{q}”</span>}
-                  {cat && <span className="nv-feedquery"> · {CATEGORY_LABELS[cat]}</span>}
-                </h2>
-                <span className="nv-quiet">
-                  {visible.length === stories.length ? `${stories.length}` : `${visible.length} of ${stories.length}`}
-                </span>
-                {visible.length > 1 && (
-                <div className="nv-sortbox">
-                  <label className="nv-label" htmlFor="nv-sort">
-                    Sort
-                  </label>
-                  <select id="nv-sort" className="nv-select" value={filters.sort} onChange={(e) => update({ sort: e.target.value })}>
-                    {SORT_OPTIONS.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.label}
-                      </option>
-                    ))}
-                  </select>
+            <Develop ready={!loadingFirst} placeholder={<FeedSkeleton />}>
+              <section className={`nv-feedwrap${state.refreshing ? ' nv-dim' : ''}`} aria-labelledby="nv-feed-title">
+                <div className="nv-feedhead">
+                  <h2 className="nv-feedtitle" id="nv-feed-title">
+                    Stories
+                    {q && <span className="nv-feedquery"> on “{q}”</span>}
+                    {cat && <span className="nv-feedquery"> · {CATEGORY_LABELS[cat]}</span>}
+                  </h2>
+                  <span className="nv-quiet">
+                    {visible.length === stories.length ? `${stories.length}` : `${visible.length} of ${stories.length}`}
+                  </span>
+                  {visible.length > 1 && (
+                  <div className="nv-sortbox">
+                    <label className="nv-label" htmlFor="nv-sort">
+                      Sort
+                    </label>
+                    <select id="nv-sort" className="nv-select" value={filters.sort} onChange={(e) => update({ sort: e.target.value })}>
+                      {SORT_OPTIONS.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  )}
+                  <div className="nv-active">
+                    {filters.region !== 'all' && (
+                      <button type="button" className="nv-tag" onClick={() => update({ region: 'all' })} aria-label={`Remove region filter: ${regionLabel}`}>
+                        {regionLabel}
+                        <CloseIcon width={12} height={12} />
+                      </button>
+                    )}
+                    {filters.ticker && (
+                      <button type="button" className="nv-tag" onClick={() => update({ ticker: '' })} aria-label={`Remove ticker filter: ${filters.ticker}`}>
+                        ${filters.ticker}
+                        <CloseIcon width={12} height={12} />
+                      </button>
+                    )}
+                  </div>
                 </div>
+
+                {state.data?.stats?.windowWidened && state.data.windowHours > h && (
+                  <p className="nv-quiet nv-widened" role="status">
+                    Only a few stories matched in the last {formatWindow(h)}, so Seethru widened this search to the last{' '}
+                    {formatWindow(state.data.windowHours)}.
+                  </p>
                 )}
-                <div className="nv-active">
-                  {filters.region !== 'all' && (
-                    <button type="button" className="nv-tag" onClick={() => update({ region: 'all' })} aria-label={`Remove region filter: ${regionLabel}`}>
-                      {regionLabel}
-                      <CloseIcon width={12} height={12} />
-                    </button>
-                  )}
-                  {filters.ticker && (
-                    <button type="button" className="nv-tag" onClick={() => update({ ticker: '' })} aria-label={`Remove ticker filter: ${filters.ticker}`}>
-                      ${filters.ticker}
-                      <CloseIcon width={12} height={12} />
-                    </button>
-                  )}
-                </div>
-              </div>
+                {state.data?.stats?.stale && (
+                  <p className="nv-quiet nv-widened" role="status">
+                    No news source answered just now, so this is the last good result
+                    {state.data.stats.staleAgeS != null ? ` (about ${Math.max(1, Math.round(state.data.stats.staleAgeS / 60))} min old)` : ''}.
+                  </p>
+                )}
 
-              {state.data?.stats?.windowWidened && state.data.windowHours > h && (
-                <p className="nv-quiet nv-widened" role="status">
-                  Only a few stories matched in the last {formatWindow(h)}, so Seethru widened this search to the last{' '}
-                  {formatWindow(state.data.windowHours)}.
-                </p>
-              )}
-              {state.data?.stats?.stale && (
-                <p className="nv-quiet nv-widened" role="status">
-                  No news source answered just now, so this is the last good result
-                  {state.data.stats.staleAgeS != null ? ` (about ${Math.max(1, Math.round(state.data.stats.staleAgeS / 60))} min old)` : ''}.
-                </p>
-              )}
-
-              {visible.length > 0 ? (
-                <div className="nv-feed">
-                  {visible.map((s) => (
-                    <StoryCard key={s.id} story={s} onTickerClick={setTicker} activeTicker={filters.ticker} />
-                  ))}
-                </div>
-              ) : (
-                <EmptyState
-                  query={q}
-                  hours={h}
-                  category={cat ? CATEGORY_LABELS[cat] : ''}
-                  region={filters.region}
-                  ticker={filters.ticker}
-                  hasStories={hasStories}
-                  topics={state.topics}
-                  onChange={update}
-                  onClearAll={clearAll}
-                />
-              )}
-            </section>
+                {visible.length > 0 ? (
+                  <div className="nv-feed">
+                    {visible.map((s) => (
+                      <StoryCard key={s.id} story={s} onTickerClick={setTicker} activeTicker={filters.ticker} />
+                    ))}
+                  </div>
+                ) : (
+                  <EmptyState
+                    query={q}
+                    hours={h}
+                    category={cat ? CATEGORY_LABELS[cat] : ''}
+                    region={filters.region}
+                    ticker={filters.ticker}
+                    hasStories={hasStories}
+                    topics={state.topics}
+                    onChange={update}
+                    onClearAll={clearAll}
+                  />
+                )}
+              </section>
+            </Develop>
           )}
 
           {!failed && !loadingFirst && coverage.hasStats && (

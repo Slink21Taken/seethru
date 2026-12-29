@@ -1,6 +1,7 @@
 import { Children, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
+import Develop from '../components/Develop'
 import { AlertIcon, CheckIcon, CopyIcon, RefreshIcon, SparkIcon } from './icons'
 import { briefingToMarkdown, safeUrl, splitCitations } from './newsModel'
 import { RelTime } from './common'
@@ -200,22 +201,28 @@ export default function BriefingPanel({ state, stories, query, hours, onCite, on
         )}
       </div>
 
-      {pending && !briefing && <Skeleton label="Writing the AI briefing from the stories below" />}
-
-      {briefing && (
-        <div className={refreshing ? 'nv-dim' : undefined}>
-          {briefing.headline && <h2 className="nv-briefing-headline">{briefing.headline}</h2>}
-          {briefing.summaryMd.trim() && <BriefingMarkdown markdown={briefing.summaryMd} stories={stories} onCite={onCite} />}
-          {briefing.keyPoints.length > 0 && (
+      {(pending || briefing) && (
+        <Develop
+          ready={Boolean(briefing)}
+          placeholder={<Skeleton label="Writing the AI briefing from the stories below" />}
+          className={refreshing ? 'nv-dim' : ''}
+        >
+          {briefing && (
             <>
-              <h3 className="nv-subhead">Key points</h3>
-              <KeyPoints points={briefing.keyPoints} stories={stories} storyById={storyById} onCite={onCite} />
+              {briefing.headline && <h2 className="nv-briefing-headline">{briefing.headline}</h2>}
+              {briefing.summaryMd.trim() && <BriefingMarkdown markdown={briefing.summaryMd} stories={stories} onCite={onCite} />}
+              {briefing.keyPoints.length > 0 && (
+                <>
+                  <h3 className="nv-subhead">Key points</h3>
+                  <KeyPoints points={briefing.keyPoints} stories={stories} storyById={storyById} onCite={onCite} />
+                </>
+              )}
+              <p className="nv-briefing-disclaimer">
+                Summarised by AI from the stories below. Numbered chips link to the source stories. Sources are shown, not verified.
+              </p>
             </>
           )}
-          <p className="nv-briefing-disclaimer">
-            Summarised by AI from the stories below. Numbered chips link to the source stories. Sources are shown, not verified.
-          </p>
-        </div>
+        </Develop>
       )}
 
       {(briefingState === 'error' || briefingState === 'unavailable') && !briefing && (

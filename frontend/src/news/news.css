@@ -1949,9 +1949,11 @@ a.nv-src-name:hover {
     grid-column: 1;
     grid-row: 1 / span 2;
   }
-  .nv-market {
+  .nv-market-slot {
     grid-column: 2;
     grid-row: 1;
+  }
+  .nv-market {
     margin-bottom: var(--space-3, 12px);
     flex-direction: column;
     align-items: stretch;
@@ -1985,8 +1987,6 @@ a.nv-src-name:hover {
     justify-content: flex-end;
   }
   .nv-market--skeleton {
-    grid-column: 2;
-    grid-row: 1;
     margin-bottom: var(--space-3, 12px);
   }
   .nv-skel--market {

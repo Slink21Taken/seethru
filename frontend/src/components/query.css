@@ -339,6 +339,8 @@
   flex-direction: column;
   gap: var(--space-6);
   margin-top: var(--space-5);
+  --unfold-gap: var(--space-6);
+  animation: soften var(--dur-slow) var(--ease-out);
 }
 
 .qp-recap {
@@ -417,6 +419,7 @@
 
 .trace-steps {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-4) var(--space-8);
   margin: var(--space-4) 0 0;
   padding: 0;
@@ -490,7 +493,11 @@
   color: var(--text-tertiary);
 }
 
+/* One line each: a long address must not push the results down while they load. */
 .trace-step-detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   color: var(--text-secondary);
   font-size: 14px;
   line-height: 20px;
@@ -534,6 +541,15 @@
 
 .trace--done .trace-steps {
   display: none;
+}
+
+/* Folding away: the finished steps stay to be seen while they go; the headline has already moved up to the recap. */
+.unfold--out .trace--done .trace-steps {
+  display: grid;
+}
+
+.unfold--out .trace-head {
+  visibility: hidden;
 }
 
 /* The agent's answer is a card of its own (AgentAnswer.jsx). */

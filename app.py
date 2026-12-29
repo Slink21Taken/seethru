@@ -149,7 +149,9 @@ WEIGHT_IMPERSONATION_CONFIRMED_SOCIAL = 25
 KEEPALIVE_SECONDS = 10.0            # SSE comment frame cadence while work is in flight
 CANDIDATE_CONCURRENCY = 4           # candidates verified in parallel (bounded semaphore)
 CANDIDATE_TIMEOUT_SECONDS = 45.0    # hard ceiling for ONE candidate's verify+score
-NEWS_CONTEXT_WAIT_SECONDS = 2.5     # max extra wait for news_context after scoring
+NEWS_CONTEXT_WAIT_SECONDS = 2.5     # max extra wait for news_context after scoring (Ask, which quotes it, and the sync path)
+NEWS_CONTEXT_GRACE_SECONDS = 0.3    # token stream: long enough for a cached lookup only; a fresh one takes 2.6-8 s
+NEWS_CONTEXT_LATE_SECONDS = 20.0    # GET /news/context: how long the page may wait for the headlines it was promised
 FEED_STALE_AFTER_HOURS = 24.0       # newest Telegram row older than this => feed "offline"
 NEWS_FETCH_TIMEOUT_SECONDS = 70.0     # a cold wave on 0.1 CPU: 40 s of waiting at most, plus grouping the stories
 BRIEFING_TIMEOUT_SECONDS = 45.0
@@ -844,15 +846,17 @@ def _news_primary_ids(candidates: list[dict]) -> set[int]:
     return out
 
 
-def _attach_news_context(scored: dict, ctx: dict | None, *, primary: bool = True) -> dict:
+def _news_belongs_to(scored: dict, primary: bool) -> bool:
     # News is looked up by TICKER, so it cannot be attributed to one contract when several contracts share that ticker:
     # the real token's headlines were shown on four clones (WIF) and on same-named tokens on other chains (BONK, POPCAT).
     # Only the clearly dominant token, or the first-ranked one when nothing shares its ticker, gets it.
     sc = scored.get("score") or {}
     dominant = bool(sc.get("ticker_dominant"))
-    if not dominant and (not primary or (sc.get("impersonation_cluster_size") or 0) > 1):
-        return scored
-    if ctx and ctx.get("stories"):
+    return dominant or (primary and (sc.get("impersonation_cluster_size") or 0) <= 1)
+
+
+def _attach_news_context(scored: dict, ctx: dict | None, *, primary: bool = True) -> dict:
+    if ctx and ctx.get("stories") and _news_belongs_to(scored, primary):
         scored["news_context"] = ctx
     return scored
 
@@ -998,6 +1002,17 @@ async def news_briefing(
     payload = await asyncio.to_thread(
         news_service.fetch_news, q, hours=hours, max_stories=limit, category=category, refresh=refresh)
     return {**payload, "briefing": None}
+
+
+@app.get("/news/context")
+async def news_context(term: str = Query(..., min_length=1, max_length=40, description="The candidate's news_pending")):
+    """Headlines for a token whose report was sent without them. Joins the lookup that report started (single-flight cache)."""
+    clean = _validated_query(term)
+    try:
+        ctx = await asyncio.wait_for(asyncio.to_thread(news_context_for_term, clean), NEWS_CONTEXT_LATE_SECONDS)
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=504, detail="The headlines took too long to load.") from None
+    return {"term": clean, "news_context": ctx}
 
 
 @app.get("/sources")
@@ -1260,20 +1275,25 @@ async def _score_stream(candidates: list[dict], request: Request | None,
     sem = asyncio.Semaphore(CANDIDATE_CONCURRENCY)
 
     async def score_one(candidate: dict) -> dict:
-        term_task = None
+        term, term_task = None, None
         if candidate.get("claim_type") == "contract_address" and candidate.get("ticker"):
             # ticker already known: start the news lookup in parallel with verification
-            term_task = asyncio.ensure_future(asyncio.to_thread(news_context_for_term, str(candidate["ticker"])))
+            term = str(candidate["ticker"])
+            term_task = asyncio.ensure_future(asyncio.to_thread(news_context_for_term, term))
         scored = await asyncio.to_thread(_orchestrate_and_score, candidate, cluster_sizes)
         if term_task is None:
             term = _news_term_for(scored)
             if term:
                 term_task = asyncio.ensure_future(asyncio.to_thread(news_context_for_term, term))
         if term_task is not None:
-            try:  # time-boxed: news context must never slow down or break a scan
-                ctx = await asyncio.wait_for(asyncio.shield(term_task), NEWS_CONTEXT_WAIT_SECONDS)
-                _attach_news_context(scored, ctx, primary=id(candidate) in primary_ids)
-            except Exception:  # noqa: BLE001 - incl. TimeoutError
+            primary = id(candidate) in primary_ids
+            try:  # news context must never slow down or break a scan
+                ctx = await asyncio.wait_for(asyncio.shield(term_task), NEWS_CONTEXT_GRACE_SECONDS)
+                _attach_news_context(scored, ctx, primary=primary)
+            except asyncio.TimeoutError:      # still running: the page asks GET /news/context, which joins this same lookup
+                if _news_belongs_to(scored, primary):
+                    scored["news_pending"] = term
+            except Exception:  # noqa: BLE001
                 pass
         return scored
 

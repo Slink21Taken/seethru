@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import Develop from '../components/Develop'
 import { ChevronIcon, CloseIcon, SearchIcon } from './icons'
 import { CATEGORY_LABELS, FILTER_CATEGORIES, HOURS_OPTIONS, REGION_FILTERS } from './newsModel'
 import { DEFAULT_FILTERS } from './newsState'
@@ -163,41 +164,44 @@ export default function QueryBar({ filters, update, topics, counts, topicsStale,
         </div>
       </div>
 
-      {topics.length === 0 && topicsLoading && (
-        <div className="nv-topics" aria-hidden="true">
-          <span className="nv-label">Trending</span>
-          <div className="nv-skel-row">
-            {[64, 72, 80, 60, 88].map((w) => (
-              <div className="nv-skel nv-skel--chip" style={{ width: w }} key={w} />
-            ))}
+      {(topics.length > 0 || topicsLoading) && (
+        <Develop
+          ready={topics.length > 0}
+          placeholder={
+            <div className="nv-topics" aria-hidden="true">
+              <span className="nv-label">Trending</span>
+              <div className="nv-skel-row">
+                {[64, 72, 80, 60, 88].map((w) => (
+                  <div className="nv-skel nv-skel--chip" style={{ width: w }} key={w} />
+                ))}
+              </div>
+            </div>
+          }
+        >
+          <div className={`nv-topics${topicsStale ? ' nv-dim' : ''}`}>
+            <span className="nv-label" id="nv-lbl-topics">
+              Trending
+            </span>
+            <div className="nv-chips nv-chips--scroll" role="group" aria-labelledby="nv-lbl-topics">
+              {topics.map((t) => {
+                const active = filters.q.toLowerCase() === t.name.toLowerCase()
+                return (
+                  <button
+                    key={`${t.kind}-${t.name}`}
+                    type="button"
+                    className={`nv-chip nv-chip--topic${t.kind === 'ticker' ? ' nv-chip--mono' : ''}`}
+                    aria-pressed={active}
+                    onClick={() => update({ q: active ? '' : t.name })}
+                    title={`Search ${t.name}${t.count != null ? ` (${t.count} mentions)` : ''}`}
+                  >
+                    {t.kind === 'ticker' ? `$${t.name}` : t.name}
+                    {t.count != null && <span className="nv-chip-n">{t.count}</span>}
+                  </button>
+                )
+              })}
+            </div>
           </div>
-        </div>
-      )}
-
-      {topics.length > 0 && (
-        <div className={`nv-topics${topicsStale ? ' nv-dim' : ''}`}>
-          <span className="nv-label" id="nv-lbl-topics">
-            Trending
-          </span>
-          <div className="nv-chips nv-chips--scroll" role="group" aria-labelledby="nv-lbl-topics">
-            {topics.map((t) => {
-              const active = filters.q.toLowerCase() === t.name.toLowerCase()
-              return (
-                <button
-                  key={`${t.kind}-${t.name}`}
-                  type="button"
-                  className={`nv-chip nv-chip--topic${t.kind === 'ticker' ? ' nv-chip--mono' : ''}`}
-                  aria-pressed={active}
-                  onClick={() => update({ q: active ? '' : t.name })}
-                  title={`Search ${t.name}${t.count != null ? ` (${t.count} mentions)` : ''}`}
-                >
-                  {t.kind === 'ticker' ? `$${t.name}` : t.name}
-                  {t.count != null && <span className="nv-chip-n">{t.count}</span>}
-                </button>
-              )
-            })}
-          </div>
-        </div>
+        </Develop>
       )}
     </div>
   )

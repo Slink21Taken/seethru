@@ -192,6 +192,12 @@ def test_news_context_is_not_attributed_to_clones_sharing_the_ticker(client, sse
     _, done = go(client, sse, "/scan/token/stream", "$BONK")
     by = {c["contract_address"]: c for c in done["candidates"]}
     assert "news_context" in by[SOL] and "news_context" not in by[CLONE]
+    # nor are headlines promised to a clone while the lookup is still running
+    monkeypatch.setattr(app_module, "NEWS_CONTEXT_GRACE_SECONDS", 0.01)
+    monkeypatch.setattr(app_module, "news_context_for_term", lambda term: time.sleep(0.3) or ctx)
+    _, slow = go(client, sse, "/scan/token/stream", "$BONK")
+    assert {c["contract_address"]: c.get("news_pending") for c in slow["candidates"]} == {SOL: "BONK", CLONE: None}
+    monkeypatch.setattr(app_module, "news_context_for_term", lambda term: ctx)
     # no cluster at all -> unchanged behaviour
     pipe["search"]["WIFX"] = {"found": True, "candidates": [cand(WIF, "WIFX", vol=5)]}
     _, done2 = go(client, sse, "/scan/token/stream", "$WIFX")

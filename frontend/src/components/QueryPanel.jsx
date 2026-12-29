@@ -6,6 +6,7 @@ import { buildAgentRequest, describeContext } from '../agent/conversationModel'
 import { useAgentCaps } from '../agent/useAgentCaps'
 import { useAgentRun } from '../agent/useAgentRun'
 import { useConversation } from '../agent/useConversation'
+import Develop, { Fold } from './Develop'
 import ProcessTrace from './ProcessTrace'
 import Icon from './Icon'
 import Prose from './Prose'
@@ -336,9 +337,15 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
     inputRef.current?.focus()
   }
 
-  // Cards: stream them in as they are verified; swap to the final list on done.
-  const candidates = result?.candidates ?? candidateEvents.map((c) => c.candidate)
+  // One place per token, in the final (ranked) order from the start; the ones still being checked are null.
   const expected = stages.find((s) => s.step === 'orchestrate')?.total ?? candidateEvents[0]?.total ?? null
+  const slots =
+    result?.candidates ??
+    Array.from(
+      { length: Math.max(expected ?? 0, candidateEvents.length) },
+      (_, i) => candidateEvents.find((c, at) => (c.index ?? at) === i)?.candidate ?? null,
+    )
+  const candidates = slots.filter(Boolean)
   const pending = running ? (expected != null ? Math.max(0, expected - candidateEvents.length) : candidateEvents.length ? 0 : 1) : 0
 
   const hasIncompleteData = candidates.some(
@@ -352,7 +359,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
   const suggestions = Array.isArray(result?.suggestions) ? result.suggestions.filter((x) => x?.contract_address) : []
 
   const results = (candidates.length > 0 || pending > 0) && (
-    <TokenResults candidates={candidates} pending={pending} expected={expected} running={running} seed={detectInput(submitted).address} />
+    <TokenResults slots={slots} running={running} seed={detectInput(submitted).address} />
   )
 
   // Notes about the input belong at the top; notes about the wording of the summary belong with the summary.
@@ -388,24 +395,25 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
               : 'Written from the data in the report. The AI cannot change the score.'}
         </span>
       </header>
-      {result ? (
-        <>
-          <Prose>{result.answer}</Prose>
-          {summaryNotes.length > 0 && (
-            <ul className="answer-notes">
-              {summaryNotes.map((w) => (
-                <li key={w}>{w}</li>
-              ))}
-            </ul>
-          )}
-        </>
-      ) : (
-        <div className="answer-skeleton" aria-hidden="true">
-          <span className="skeleton" style={{ width: '92%', height: 14 }} />
-          <span className="skeleton" style={{ width: '84%', height: 14 }} />
-          <span className="skeleton" style={{ width: '58%', height: 14 }} />
-        </div>
-      )}
+      <Develop
+        ready={Boolean(result)}
+        placeholder={
+          <div className="answer-skeleton">
+            <span className="skeleton" style={{ width: '92%', height: 14 }} />
+            <span className="skeleton" style={{ width: '84%', height: 14 }} />
+            <span className="skeleton" style={{ width: '58%', height: 14 }} />
+          </div>
+        }
+      >
+        <Prose>{result?.answer}</Prose>
+        {summaryNotes.length > 0 && (
+          <ul className="answer-notes">
+            {summaryNotes.map((w) => (
+              <li key={w}>{w}</li>
+            ))}
+          </ul>
+        )}
+      </Develop>
     </section>
   )
 
@@ -501,7 +509,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
             />
           ) : (
             <>
-              {!progressInRecap && progress}
+              <Fold show={!progressInRecap}>{progress}</Fold>
 
               {status === 'error' && (
                 <ErrorBanner message={error} onRetry={() => submitQuery(submitted)} canRetry={!running} />
@@ -518,7 +526,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
                 </div>
               )}
 
-              {hasIncompleteData && status === 'done' && (
+              <Fold show={hasIncompleteData && status === 'done'}>
                 <div className="banner banner--info">
                   <Icon name="info" />
                   <div className="banner-body">
@@ -526,7 +534,7 @@ export default function QueryPanel({ mode, active = true, handoff = null }) {
                     Some checks could not run for this result. Treat unverified or partially verified scores as incomplete, not as a clean bill of health.
                   </div>
                 </div>
-              )}
+              </Fold>
 
               {/* On Token check the report is the answer, so it comes first and nothing jumps when the summary arrives. */}
               {mode === 'token' ? (

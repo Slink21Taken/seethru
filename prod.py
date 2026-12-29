@@ -104,7 +104,7 @@ def classify(path: str, method: str = "GET") -> str | None:
         return None
     if path.startswith(("/agent/", "/claims/")):
         return "agent"
-    if path.startswith(("/scan/", "/query", "/news/briefing")):
+    if path.startswith(("/scan/", "/query", "/news/briefing", "/news/context")):
         return "expensive"
     return None
 

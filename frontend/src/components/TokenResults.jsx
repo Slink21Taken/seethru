@@ -4,6 +4,7 @@
 import { useState } from 'react'
 import CandidateCard from './CandidateCard'
 import CandidateSkeleton from './CandidateSkeleton'
+import Develop from './Develop'
 import Rosette from './Rosette'
 import Ruler from './Ruler'
 import { candidateScore, chainLabel, displayName, isTokenCandidate, marketOf, symbolOf } from './candidate'
@@ -13,10 +14,12 @@ import './report.css'
 
 const keyOf = (c, i) => (c?.contract_address ? `${c.chain}:${c.contract_address}` : `row-${i}`)
 
-function Lineup({ candidates, picked, onPick, expected, running }) {
+function Lineup({ slots, picked, onPick }) {
+  const candidates = slots.filter(Boolean)
   const symbols = new Set(candidates.map((c) => symbolOf(c, marketOf(c))?.toUpperCase()).filter(Boolean))
   const shared = symbols.size === 1 ? [...symbols][0] : null
-  const total = Math.max(expected ?? 0, candidates.length)
+  const total = slots.length
+  const left = total - candidates.length
   return (
     <section className="lineup" aria-label="Tokens checked">
       <h2 className="lineup-title">{shared ? `${total} different tokens call themselves ${shared}` : `${pluralize(total, 'token')} checked`}</h2>
@@ -25,14 +28,15 @@ function Lineup({ candidates, picked, onPick, expected, running }) {
         the one the project publishes.
       </p>
       <ol className="lineup-rows">
-        {candidates.map((c, i) => {
+        {slots.map((c, i) => {
+          if (!c) return <WaitingRow key={`waiting-${i}`} />
           const key = keyOf(c, i)
           const dex = marketOf(c)
           const score = candidateScore(c)
           const band = riskBand(score)
           return (
             <li key={key}>
-              <button type="button" className="lineup-row" aria-pressed={picked === key} onClick={() => onPick(key)}>
+              <button type="button" className="lineup-row" aria-pressed={picked === i} onClick={() => onPick(key)}>
                 <Rosette seed={c.contract_address ?? key} size={56} />
                 <span className="lineup-id">
                   <span className="lineup-name">{displayName(c, dex)}</span>
@@ -56,35 +60,50 @@ function Lineup({ candidates, picked, onPick, expected, running }) {
             </li>
           )
         })}
-        {running && candidates.length < total && (
-          <li className="lineup-waiting">Checking {pluralize(total - candidates.length, 'more token')}…</li>
-        )}
       </ol>
+      {left > 0 && <p className="sr-only">Checking {pluralize(left, 'more token')}…</p>}
     </section>
   )
 }
 
-export default function TokenResults({ candidates, pending, expected, running, seed }) {
-  const [choice, setChoice] = useState(null)
-  const keys = candidates.map(keyOf)
-  const picked = keys.includes(choice) ? choice : keys[0]
-  const many = candidates.every(isTokenCandidate) && Math.max(expected ?? 0, candidates.length) > 1
-
-  if (candidates.length === 0) return pending > 0 ? <CandidateSkeleton seed={seed} /> : null
-
-  if (many) {
-    return (
-      <div className="token-results">
-        <Lineup candidates={candidates} picked={picked} onPick={setChoice} expected={expected} running={running} />
-        {candidates.map((c, i) => (keys[i] === picked ? <CandidateCard key={keys[i]} candidate={c} /> : null))}
-      </div>
-    )
-  }
+/** A token still being checked. It already has its place, so nothing moves when it arrives. */
+function WaitingRow() {
   return (
-    <div className="token-results">
-      {candidates.map((c, i) => (
-        <CandidateCard key={keys[i]} candidate={c} />
-      ))}
-    </div>
+    <li className="lineup-row lineup-row--waiting" aria-hidden="true">
+      <span className="skeleton lineup-blank" />
+      <span className="lineup-id">
+        <span className="skeleton" style={{ width: 120, height: 16 }} />
+        <span className="skeleton" style={{ width: 170, height: 14, marginTop: 10 }} />
+      </span>
+    </li>
+  )
+}
+
+/** `slots`: the tokens in ranked order, null for the ones still being checked. */
+export default function TokenResults({ slots, running, seed }) {
+  const [choice, setChoice] = useState(null)
+  const candidates = slots.filter(Boolean)
+  const ready = candidates.length > 0
+  const many = ready && slots.length > 1 && candidates.every(isTokenCandidate)
+  // Until someone picks another, the report is the top-ranked token's, even if a lesser one is checked sooner.
+  const picked = Math.max(0, slots.findIndex((c, i) => c && keyOf(c, i) === choice))
+  const known = Boolean(seed) && !many
+
+  if (!ready && !running) return null
+  return (
+    <Develop ready={ready} placeholder={<CandidateSkeleton seed={seed} />} lead={many ? undefined : '.sheet'}>
+      <div className={`token-results ${known ? 'token-results--known' : ''}`}>
+        {many ? (
+          <>
+            <Lineup slots={slots} picked={picked} onPick={setChoice} />
+            <Develop key={picked} ready={Boolean(slots[picked])} placeholder={<CandidateSkeleton />} lead=".sheet">
+              {slots[picked] && <CandidateCard candidate={slots[picked]} settled={!running} />}
+            </Develop>
+          </>
+        ) : (
+          slots.map((c, i) => c && <CandidateCard key={keyOf(c, i)} candidate={c} settled={!running} />)
+        )}
+      </div>
+    </Develop>
   )
 }

@@ -96,6 +96,10 @@ All existing routes keep working with the same response shapes
   `news_context`: `{"story_count": int, "outlet_count": int,
   "stories": [{"id","headline","url","source_count","published_at","sentiment"}]}`
   (max 3 stories, looked up by ticker/name; omitted if nothing found).
+  A report never waits for headlines: when the lookup is still running the
+  candidate carries `news_pending: "<term>"` instead, and
+  `GET /news/context?term=<term>` -> `{"term", "news_context": {...}|null}`
+  returns them (it joins the running lookup; 504 after 20 s).
 
 ## 3. Frontend (owners: design agent, news-UX agent)
 

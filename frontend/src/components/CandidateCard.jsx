@@ -12,12 +12,14 @@
 import { Fragment, useId, useMemo, useState } from 'react'
 import StatusChip from './StatusChip'
 import DataCompletenessIndicator from './DataCompletenessIndicator'
+import Develop from './Develop'
 import Findings from './Findings'
 import Icon from './Icon'
 import ReportSheet from './ReportSheet'
 import WatchButton from '../watch/WatchButton'
 import { buildReport, okData, securityOf } from './findings'
 import { riskBand, RISK_LABELS } from './riskBand'
+import { useLateNews } from './useLateNews'
 import {
   fmtAge,
   fmtInt,
@@ -63,9 +65,10 @@ function marketSource(dex) {
     .join(' and ')
 }
 
-export default function CandidateCard({ candidate }) {
+export default function CandidateCard({ candidate, settled = true }) {
   const titleId = useId()
   const [active, setActive] = useState(null) // the finding under the pointer, highlighted on the ruler (and back)
+  const news = useLateNews(candidate, settled)
   const score = candidate?.score ?? {}
   const isToken = isTokenCandidate(candidate)
   const dex = marketOf(candidate)
@@ -104,7 +107,7 @@ export default function CandidateCard({ candidate }) {
           <div className="rep-side">
             <Market dex={dex} />
             <Holders candidate={candidate} />
-            <NewsContext context={candidate?.news_context} />
+            {news && <NewsContext news={news} late={Boolean(candidate?.news_pending)} />}
           </div>
         </div>
       ) : (
@@ -355,15 +358,39 @@ function sentimentOf(s) {
   return ['bullish', 'bearish', 'neutral'].includes(label) ? label : null
 }
 
-function NewsContext({ context }) {
+function NewsContext({ news, late }) {
+  const { context, waiting, failed } = news
+  if (!late) return <Headlines context={context} titled />
+  return (
+    <section aria-label="In the news" aria-busy={Boolean(waiting)}>
+      <h4 className="rep-h">In the news</h4>
+      <Develop
+        ready={!waiting}
+        placeholder={
+          <div className="news-waiting">
+            <p className="rep-note">Looking for headlines</p>
+            <span className="skeleton" style={{ width: '92%' }} />
+            <span className="skeleton" style={{ width: '70%' }} />
+          </div>
+        }
+      >
+        {context?.stories?.length > 0 ? (
+          <Headlines context={context} />
+        ) : (
+          <p className="rep-note">{failed ? 'The headlines did not load.' : 'No recent headlines found.'}</p>
+        )}
+      </Develop>
+    </section>
+  )
+}
+
+function Headlines({ context, titled }) {
   const stories = Array.isArray(context?.stories) ? context.stories : []
   if (!context || (stories.length === 0 && !context.story_count)) return null
   const outlets = context.outlet_count
   const storyCount = context.story_count ?? stories.length
-
-  return (
-    <section aria-label="In the news">
-      <h4 className="rep-h">In the news</h4>
+  const body = (
+    <>
       <p className="rep-note">
         {pluralize(storyCount, 'story', 'stories')}
         {outlets != null && ` from ${pluralize(outlets, 'independent outlet')}`}
@@ -380,6 +407,13 @@ function NewsContext({ context }) {
           ))}
         </ul>
       )}
+    </>
+  )
+  if (!titled) return body
+  return (
+    <section aria-label="In the news">
+      <h4 className="rep-h">In the news</h4>
+      {body}
     </section>
   )
 }

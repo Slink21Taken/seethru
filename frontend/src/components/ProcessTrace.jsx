@@ -81,7 +81,7 @@ export default function ProcessTrace({ stages, candidateEvents, running, finishe
     ? 'Checks finished'
     : failed
       ? 'Stopped before finishing'
-      : active?.ev?.label || 'Starting…'
+      : active?.ev?.label || (stages.length > 0 ? 'Finishing' : 'Starting…')
 
   return (
     <section
@@ -104,20 +104,21 @@ export default function ProcessTrace({ stages, candidateEvents, running, finishe
               <span className="trace-step-detail">
                 {s.state === 'pending' ? s.idle : s.ev?.label || s.idle}
               </span>
-              {s.step === 'orchestrate' && total > 0 && s.state !== 'pending' && (
-                <div className="trace-progress">
+              {s.step === 'orchestrate' && (
+                // Its place is kept while there is nothing to count, so the results below stay put.
+                <div className="trace-progress" style={total > 0 && s.state !== 'pending' ? undefined : { visibility: 'hidden' }}>
                   <div
                     className="trace-progress-bar"
                     role="progressbar"
                     aria-label="Tokens checked"
                     aria-valuemin={0}
-                    aria-valuemax={total}
+                    aria-valuemax={total ?? 0}
                     aria-valuenow={checked}
                   >
                     <span style={{ width: `${s.state === 'done' ? 100 : pct}%` }} />
                   </div>
                   <span className="trace-progress-count tnum">
-                    {checked} of {total}
+                    {checked} of {total ?? 0}
                   </span>
                 </div>
               )}

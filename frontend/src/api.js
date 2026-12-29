@@ -129,6 +129,11 @@ export function fetchNewsBriefing(query, opts = {}) {
   return getJson(`/news/briefing${qs ? `?${qs}` : ''}`, opts.signal)
 }
 
+/** The headlines a token report was sent without: { term, news_context: {...} | null }. */
+export function fetchNewsContext(term, opts = {}) {
+  return getJson(`/news/context?${new URLSearchParams({ term })}`, opts.signal)
+}
+
 /** GET /sources -> { count, sources: [...] } */
 export function fetchSources(opts = {}) {
   return getJson('/sources', opts.signal)

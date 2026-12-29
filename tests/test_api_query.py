@@ -223,18 +223,41 @@ def test_news_context_omitted_when_nothing_relevant_or_aggregator_down(client, s
     assert ev[-1][0] == "done" and "news_context" not in ev[-1][1]["candidates"][0]
 
 
-def test_news_context_never_slows_the_scan(client, sse, pipe, app_module, monkeypatch):
+def test_news_context_never_slows_the_scan_and_can_be_fetched_afterwards(client, sse, pipe, monkeypatch):
     import news_aggregator
-    monkeypatch.setattr(app_module, "NEWS_CONTEXT_WAIT_SECONDS", 0.1)
+    lookups = []
 
     def slow(*a, **k):
+        lookups.append(a or k)
         time.sleep(1.2)
         return make_payload([_story_about("BONK")])
     monkeypatch.setattr(news_aggregator, "aggregate_news", slow)
     t = time.monotonic()
     _, ev = run(client, sse, "/scan/token/stream", query=SOL)
     assert time.monotonic() - t < 0.9
-    assert "news_context" not in next(d for e, d in ev if e == "candidate")["candidate"]
+    first = next(d for e, d in ev if e == "candidate")["candidate"]
+    assert "news_context" not in first and first["news_pending"] == "BONK"
+    late = client.get("/news/context", params={"term": first["news_pending"]})
+    assert late.status_code == 200 and late.json()["news_context"]["stories"][0]["headline"].startswith("BONK surges")
+    assert len(lookups) == 1, "the page must join the lookup that the report started, not start another"
+    _, again = run(client, sse, "/scan/token/stream", query=SOL)
+    second = next(d for e, d in again if e == "candidate")["candidate"]
+    assert second["news_context"]["story_count"] == 1 and "news_pending" not in second
+
+
+def test_news_context_endpoint_nothing_found_bad_input_and_timeout(client, app_module, monkeypatch):
+    monkeypatch.setattr(app_module, "news_context_for_term", lambda t: None)
+    assert client.get("/news/context", params={"term": "ZZZ"}).json() == {"term": "ZZZ", "news_context": None}
+    assert client.get("/news/context").status_code == 422
+    assert client.get("/news/context", params={"term": "x" * 41}).status_code == 422
+    monkeypatch.setattr(app_module, "NEWS_CONTEXT_LATE_SECONDS", 0.05)
+    monkeypatch.setattr(app_module, "news_context_for_term", lambda t: time.sleep(0.3))
+    assert client.get("/news/context", params={"term": "ZZZ"}).status_code == 504
+
+
+def test_news_context_endpoint_is_rate_limited_like_other_lookups():
+    import prod
+    assert prod.classify("/news/context") == "expensive"
 
 
 # --------------------------------------------------------------------- Ask routing

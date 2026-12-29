@@ -1,0 +1,104 @@
+/* How results arrive: see Develop.jsx. */
+
+@property --dv-edge {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+.develop {
+  position: relative;
+  min-width: 0;
+}
+
+.develop-before {
+  animation: soften var(--dur-slow) var(--ease-out);
+}
+
+.develop--on {
+  overflow: clip;
+  animation:
+    develop-height var(--dv-ms) cubic-bezier(0.4, 0, 0.3, 1) both,
+    develop-edge var(--dv-ms) cubic-bezier(0.4, 0, 0.3, 1) var(--dv-wait) both;
+}
+
+.develop--on > .develop-before {
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+  /* Kept whole under the lead part (first layer), wiped out by the passing edge below it (second layer). */
+  mask-image: linear-gradient(#000 0 0), linear-gradient(to bottom, transparent calc(var(--dv-edge) - 96px), #000 var(--dv-edge));
+  mask-size: 100% var(--dv-from), 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.develop--on > .develop-after {
+  position: relative;
+  mask-image: linear-gradient(to bottom, #000 calc(var(--dv-edge) - 96px), transparent var(--dv-edge)), linear-gradient(#000 0 0);
+  mask-size: 100% 100%, 100% var(--dv-from);
+  mask-repeat: no-repeat;
+}
+
+@keyframes develop-height {
+  from {
+    height: var(--dv-h0);
+  }
+
+  to {
+    height: var(--dv-h1);
+  }
+}
+
+@keyframes develop-edge {
+  from {
+    --dv-edge: var(--dv-from);
+  }
+
+  to {
+    --dv-edge: var(--dv-to);
+  }
+}
+
+@keyframes soften {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A flex child that comes and goes; it takes the gap below it along. */
+.unfold {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.unfold > div {
+  min-width: 0;
+  min-height: 0;
+}
+
+.unfold--in,
+.unfold--out {
+  overflow: clip;
+  animation: unfold var(--dur-slow) cubic-bezier(0.4, 0, 0.3, 1) both;
+}
+
+.unfold--out {
+  animation-direction: reverse;
+  animation-name: fold-away; /* a second name, so going from in to out restarts it */
+}
+
+@keyframes unfold {
+  from {
+    grid-template-rows: minmax(0, 0fr);
+    margin-bottom: calc(-1 * var(--unfold-gap, 0px));
+    opacity: 0;
+  }
+}
+
+@keyframes fold-away {
+  from {
+    grid-template-rows: minmax(0, 0fr);
+    margin-bottom: calc(-1 * var(--unfold-gap, 0px));
+    opacity: 0;
+  }
+}

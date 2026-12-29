@@ -16,7 +16,7 @@ port 8000 of its own host.
 | --- | --- |
 | `src/shell` | Header, footer, routes, the lens transition between pages, and the note shown while the server sleeps |
 | `src/pages` | Home and About. Token logos are in `public/coins`, with their licence |
-| `src/components` | Search, the token report and its parts |
+| `src/components` | Search, the token report and its parts. `Develop.jsx` is how every result replaces its placeholder |
 | `src/agent` | Ask: live trace, evidence, follow-ups |
 | `src/news` | News briefing |
 | `src/watch` | Watchlist and alerts |
